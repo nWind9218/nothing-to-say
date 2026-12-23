@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vật cản — Nothing to Say</title><script src="../loader.js" data-preview></script>
+<style>
+#panel{position:fixed;left:18px;top:18px;width:min(330px,calc(100vw - 36px));background:var(--hud);color:#fff;border-radius:16px;padding:14px}
+#panel h1{font-size:21px;margin:0 0 4px;font-weight:800}#panel p{margin:0;font-size:13.5px;font-weight:500;color:#d6ebe2}
+#types{display:block;width:100%;font:inherit;padding:8px 10px;border-radius:10px;border:0;background:var(--paper);color:var(--ink);margin:0 0 12px}
+#vars a{background:var(--paper);color:var(--ink);text-decoration:none;border-radius:12px;padding:10px 14px;min-height:40px}#vars a[aria-current]{background:var(--yel)}#vars b{margin-right:6px}
+#note{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--paper);border-radius:12px;padding:8px 14px;font-size:14px;max-width:min(640px,calc(100vw - 36px));text-align:center}
+#back{position:fixed;right:18px;top:18px;background:var(--paper);color:var(--ink);text-decoration:none;border-radius:12px;padding:10px 14px}
+a:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}.shot #panel,.shot #note,.shot #back{display:none}
+@media(max-width:700px){#panel p,#note{display:none}#back{top:auto;bottom:130px}}
+</style></head><body>
+<div id="panel"><label><select id="types" aria-label="Chọn loại chướng ngại vật"></select></label><h1></h1><p></p></div><a id="back" href="index.html">Vào map</a><div id="note"></div>
+<script>
+(function () {
+  var Q = NTS.query, type = Q.get('type') || 'rock', v = 0, def = NTS.obstacles[type];
+  // đặc tính lấy theo thông số v0.9 trong docs/map/mechanics-and-parameters.md
+  var D = { rock: { y: 0, radius: 1.0 }, gate: { end: 52, mirror: 'left-right', params: { width: 3, offset: 6, rowSpacing: 12 } }, vortex: { y: -2.5, radius: 10, params: { trapRadius: 5, coreRadius: 1.5 } }, rapid: { end: 56, params: { entry: 8, core: 2, exit: 6, coreCurrent: -3.6 } }, boost: { end: 70, params: { addedCurrent: 3 } }, current: { end: 74, params: { role: 'bendPush', lateral: -1.2, longitudinal: 0 } }, shoal: { end: 62, side: 'left', params: { intrusion: 5 } }, pipe: { side: 'left', params: { currentRadius: 6, dirtyRadius: 4, shoreSetback: 0.4 } }, ducks: { end: 48, y: 0, params: { count: 6, flockWidth: 3.4 } }, buffalo: { y: 0, phase: 0, params: { above: 4, below: 3, period: 7 } }, log: { y: 0, params: { period: 12, sweepHalf: 1 } }, softGate: { y: 0, width: 4 }, hyacinth: { end: 62 }, net: { end: 62 }, raft: { y: 0 }, rain: { end: 100 }, wind: { end: 90, params: { forceN: 100, direction: 'right' } }, waves: { end: 90, params: { height: 0.15 } }, narrow: { end: 60, width: 10, params: { width: 10, taper: 10, role: 'pinchChute' } }, rest: { end: 70, side: 'left', params: { kind: 'rest' } } };
+  // góc ngắm mặc định: [alpha, beta, bán kính, xa tâm]
+  var C = { rock: [0.5, 1.2, 9, 0], gate: [0.35, 1.0, 25, 6], vortex: [0.4, 0.92, 23, 0, 2.5], rapid: [0.45, 1.02, 21, 8], boost: [0.4, 1.02, 28, 12], current: [0.4, 0.98, 30, 14], shoal: [0.75, 1.05, 25, 11], pipe: [0.95, 1.18, 14, 0, -5], ducks: [0.5, 1.15, 10, 3], buffalo: [0.7, 1.22, 9, 0], log: [0.4, 1.12, 13, 0], softGate: [0.35, 1.15, 13, 0], hyacinth: [0.5, 1.08, 17, 8], net: [0.45, 1.05, 20, 9], raft: [0.6, 1.12, 12, 0], rain: [0.35, 1.2, 20, 14], wind: [0.4, 1.15, 22, 14], waves: [0.4, 1.12, 20, 12], narrow: [0.3, 1.0, 30, 8], rest: [0.65, 1.05, 29, 14] };
+  var sel = document.getElementById('types'); NTS.types.forEach(function (t) { var o = new Option(NTS.names[t], t, false, t === type); sel.add(o); }); sel.onchange = function () { location.search = '?type=' + sel.value; };
+  document.querySelector('#panel h1').textContent = def ? def.variants[0].name : NTS.names[type]; document.querySelector('#panel p').textContent = (MAP_DATA.mechanics[type] || {}).summary || '';
+  if (!def) { document.getElementById('note').textContent = 'Chưa có mẫu cho loại này.'; return; }
+  document.getElementById('note').textContent = def.variants[v].note;
+  var f = Object.assign({ type: type, s: 40 }, D[type]), feats = [f]; if (type === 'rapid') feats.push({ type: 'narrow', s: 40, end: 56, width: 10.5, params: { taper: 10 } });
+  var c = C[type].slice(); if (def.variants[v].cam) c = def.variants[v].cam;
+  NTS.map({ no: String(v + 1), name: NTS.names[type], tagline: '', noHud: true, speed: 0, startS: Q.has('boat') ? 40 - +Q.get('boat') : 40 - (def.boatBack || 7), view: 'canh', river: { width: f.width && type === 'narrow' ? 14 : type === 'gate' || type === 'vortex' ? 17 : 14, from: 0, to: 110, features: feats }, noBranch: true, lane: function () { return def.boatY == null ? 3.4 : def.boatY; },
+    obstacles: (function () { var o = {}; o[type] = v; return o; })(), theme: { fog: { start: 70, end: 200 } },
+    build: function (k) { k.stock(['duanuoc', 'bui', 'co', 'dua']); k.along({ step: 7, out: [0.2, 1.4], chance: 0.5 }, function (p) { k.put('duanuoc', p.x, p.h, p.z, k.rand() * 6, 0.6 + k.rand() * 0.3); }); k.along({ step: 11, out: [8, 16] }, function (p, i) { k.put(i % 3 ? 'bui' : 'dua', p.x, p.h, p.z, k.rand() * 6, 0.9); }); k.along({ step: 0.9, out: [3.6, 9] }, function (p) { k.put('co', p.x, p.h, p.z, k.rand() * 6, 1 + k.rand()); });
+      if (type === 'rest') k.addObstacle('rest', 0, f); } });
+  var k = window.NTS_KIT; document.title = NTS.names[type] + ' · ' + def.variants[0].name; k._follow = function () { if (!this._set) { this._set = 1; var cm = this.camera; cm.fov = 0.72; cm.alpha = -Math.PI / 2 - c[0]; cm.beta = c[1]; cm.radius = c[2]; cm.target.set(c[4] || -(f.y || 0), 0.6, 40 + c[3]); this.sun.position.set(20, 60, 40 + c[3] - 40); this.sun.position.copyFrom(new BABYLON.Vector3(0, 0, 40 + c[3])).subtractInPlace(this.sun.direction.scale(85)); } };
+})();
+</script></body></html>

@@ -2,3 +2,8 @@ node_modules/
 .DS_Store
 Thumbs.db
 *.log
+dist/
+# Chỉ dùng trên máy: mẫu không chọn và ảnh nhân vật gốc
+prototypes/
+src/environment/assets/khoa.jpg
+.claude/launch.json

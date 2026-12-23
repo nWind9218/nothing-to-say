@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Ví dụ nhúng vào game</title><style>html,body,canvas{margin:0;width:100%;height:100%;display:block;overflow:hidden}</style><script src="../loader.js"></script></head>
+<body><canvas id="game"></canvas><script>
+// Ví dụ tối thiểu: game giữ engine, scene, camera và xuồng của mình; gói chỉ dựng khung cảnh.
+var engine = new BABYLON.Engine(document.getElementById('game'), true), scene = new BABYLON.Scene(engine);
+var camera = new BABYLON.UniversalCamera('cam', new BABYLON.Vector3(0, 5, -9), scene); camera.fov = 0.84; camera.minZ = 0.15; camera.maxZ = 900;
+var env = NTS.createEnvironment(scene, { map: 'rach-dua-ben-tre', leg: 1, camera: camera });
+var boat = BABYLON.MeshBuilder.CreateBox('xuongCuaGame', { width: 1.1, height: 0.5, depth: 5.5 }, scene); env.addCaster(boat);
+var s = env.leg.start, frames = 0;
+engine.runRenderLoop(function () {
+  var dt = Math.min(0.05, engine.getDeltaTime() / 1000); s = s + 3.2 * dt; if (s > env.leg.to) s = env.leg.start;
+  boat.position.copyFrom(env.toWorld(s, 0, 0.2)); boat.rotation.y = env.heading(s);
+  var back = env.heading(s); camera.position.copyFrom(boat.position).addInPlaceFromFloats(-9 * Math.sin(back), 4.6, -9 * Math.cos(back)); camera.setTarget(env.toWorld(s + 5, 0, 0.8));
+  env.update(dt, s, 0); scene.render(); if (++frames > 14 && scene.isReady()) window.NTS_READY = true;
+});
+addEventListener('resize', function () { engine.resize(); });
+</script></body></html>

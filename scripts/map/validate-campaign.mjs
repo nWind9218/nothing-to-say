@@ -75,9 +75,8 @@ function validateCampaign(d, isPrimary) {
         assert(warnS >= 30, `${prefix}/${f.id} warning line at s=${warnS.toFixed(2)} falls inside start dock (<30m)`);
       }
       if (f.type === 'current') {
-        const delta = f.params?.longitudinal ? Math.abs(f.params.longitudinal - 0.5) : Math.abs(f.params?.lateral || 0);
-        const ramp = f.params?.ramp || 0;
-        assert(ramp > 0 && (delta / ramp) * 10 <= 0.51, `${prefix}/${f.id} current ramp ${(delta / (ramp || 1) * 10).toFixed(2)} m/s per 10m > 0.5`);
+        // v0.10: bỏ giới hạn đổi dòng 0,5 m/s mỗi 10 m theo chỉ đạo của chủ dự án
+        assert((f.params?.ramp || 0) > 0, `${prefix}/${f.id} current missing ramp`);
       }
     }
 
@@ -120,7 +119,7 @@ function validateCampaign(d, isPrimary) {
     for (const g of allGates) {
       const gp = g.params || {};
       assert(g.end === g.s + 12 && gp.width === 3 && gp.offset === 6 && gp.rowSpacing === 12, `${prefix}/${g.id}: gate dimensions`);
-      assert(gp.corridorWidth === 4 && gp.corridorLength === 10 && gp.current === 1 && gp.ramp === 4, `${prefix}/${g.id}: gate corridor/current params`);
+      assert(gp.corridorWidth === 4 && gp.corridorLength === 10 && gp.current === 1.4 && gp.ramp === 4, `${prefix}/${g.id}: gate corridor/current params`);
       assert(gp.branchWidth >= 6 && gp.branchRadius >= 12, `${prefix}/${g.id}: bypass dimensions`);
       assert(gp.branchStart >= g.s - 20 && gp.branchStart < g.s && gp.branchEnd >= g.end + 25, `${prefix}/${g.id}: bypass split/merge`);
       const priorDock = l.sections.filter(sec => ['start', 'rest'].includes(sec.kind) && sec.end <= g.s).at(-1);
@@ -136,12 +135,12 @@ function validateCampaign(d, isPrimary) {
     const pinches = group(l, 'narrow').filter(n => n.params?.role === 'pinchChute');
     assert(pinches.length >= 2, `${prefix}: needs >=2 v0.8 strong-current pinch chutes`);
     for (const r of group(l, 'rapid')) {
-      assert(r.end === r.s + 16 && r.params?.entry === 8 && r.params?.core === 2 && r.params?.exit === 6 && r.params?.coreCurrent === -3.6, `${prefix}/${r.id}: rapid profile`);
+      assert(r.end === r.s + 16 && r.params?.entry === 8 && r.params?.core === 2 && r.params?.exit === 6 && r.params?.coreCurrent === -5.04, `${prefix}/${r.id}: rapid profile`);
       assert(pinches.some(n => n.s <= r.s && n.end >= r.end && n.width <= l.pinchWidth + 0.05), `${prefix}/${r.id}: rapid missing v0.8 pinch chute <= ${l.pinchWidth}m`);
     }
 
     for (const boost of group(l, 'boost')) {
-      assert(boost.end - boost.s >= 30 && boost.end - boost.s <= 50 && boost.params?.addedCurrent === 3, `${prefix}/${boost.id}: boost span/current`);
+      assert(boost.end - boost.s >= 30 && boost.end - boost.s <= 50 && boost.params?.addedCurrent === 4.2, `${prefix}/${boost.id}: boost span/current`);
       for (const h of nonGateHazards.filter(x => x.id !== boost.id)) {
         assert(!overlaps(h.s, h.end ?? h.s, boost.s, boost.end), `${prefix}/${boost.id}: hazard ${h.id} inside boost`);
       }
@@ -187,7 +186,7 @@ function validateCampaign(d, isPrimary) {
     assert(bendPushes.length >= 2, `${prefix}: needs >=2 random outer-push bend currents`);
     const pipesAll = group(l, 'pipe');
     for (const bp of bendPushes) {
-      assert(Math.abs(bp.params.lateral || 0) <= 1.45, `${prefix}/${bp.id}: bendPush lateral ${bp.params.lateral} exceeds 1.45 m/s cap`);
+      assert(Math.abs(bp.params.lateral || 0) <= 2.03, `${prefix}/${bp.id}: bendPush lateral ${bp.params.lateral} exceeds 2.03 m/s cap`);
       for (const pf of pipesAll) assert(!overlaps(bp.s, bp.end, pf.s - 6, pf.s + 6), `${prefix}/${bp.id}: bendPush stacks onto pipe ${pf.id}`);
       for (const df of duckFlocks) assert(!overlaps(bp.s, bp.end, df.s, df.end ?? df.s), `${prefix}/${bp.id}: bendPush stacks onto ducks ${df.id}`);
     }

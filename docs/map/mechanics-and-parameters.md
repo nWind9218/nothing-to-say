@@ -38,17 +38,19 @@ Tài liệu tra cứu nhanh toàn bộ thông số cấu hình hiện hành tron
 
 ### Nhóm B — Chướng ngại vật & Dòng chảy
 
-- `gate`: 2 hàng đá cách `12 m`, khe rộng `3 m` lệch ngang `6 m` (`±3 m`), hành lang vào `4 × 10 m`, dòng ngang `1 m/s` chống hướng lách (dốc `4 m` hai đầu). Nhánh vòng `C¹ R12` (`branchStart = s - 20`, `branchEnd = s + 37`), rộng `≥ 6 m`, sạch mối nguy (dài hơn `~14 m`) nhưng mất Sao 2.
-- `vortex`: Đỉnh cua `R16` trong vũng `17 m`, tâm `y = ±2,5 m` (cách bờ trong `6 m`). Vòng hút `r10 m` (`radial 0,8 m/s`, `swirl max 3 m/s`), vòng kẹt `r5 m` (`8 s` là `F3`), lõi `r1,5 m` (`F7`). Lối ngoài vòng kẹt đúng `6,0 m`.
-- `rapid`: `16 m` (`8 m` vào / `2 m` lõi / `6 m` ra), dòng lõi tổng **`−3,6 m/s`** (không cộng nền), đặt trong eo `10–10,5 m`. Cần ga `≥ 90%`.
-- `boost`: `30 m`, cộng **`+3,0 m/s`** (dốc `10 m` hai đầu), mở tầm nhìn `60 m`, đặt trong eo `10,5 m`. Luôn cách mối nguy tiếp theo (`ducks`) `55 m` với lối tránh `≥ 9,0 m`.
+> **Cập nhật v0.10 (`2026-12-24`):** theo chỉ đạo của chủ dự án, mọi dòng nước tăng `40%` (`FLOW_SCALE = 1.4` trong `scripts/map/build-levels.mjs`). Dòng nền `+0,7 m/s` (`level.baseFlow`). Bề rộng sông và vị trí vật cản giữ nguyên v0.9. Gió không đổi.
+
+- `gate`: 2 hàng đá cách `12 m`, khe rộng `3 m` lệch ngang `6 m` (`±3 m`), hành lang vào `4 × 10 m`, dòng ngang `1,4 m/s` chống hướng lách (dốc `4 m` hai đầu). Nhánh vòng `C¹ R12` (`branchStart = s - 20`, `branchEnd = s + 37`), rộng `≥ 6 m`, sạch mối nguy (dài hơn `~14 m`) nhưng mất Sao 2.
+- `vortex`: Đỉnh cua `R16` trong vũng `17 m`, tâm `y = ±2,5 m` (cách bờ trong `6 m`). Vòng hút `r10 m` (`radial 1,12 m/s`, `swirl max 4,2 m/s`), vòng kẹt `r5 m` (`8 s` là `F3`), lõi `r1,5 m` (`F7`). Lối ngoài vòng kẹt đúng `6,0 m`.
+- `rapid`: `16 m` (`8 m` vào / `2 m` lõi / `6 m` ra), dòng lõi tổng **`−5,04 m/s`** (không cộng nền), đặt trong eo `10–10,5 m`. Cần ga `≥ 90%`.
+- `boost`: `30 m`, cộng **`+4,2 m/s`** (dốc `10 m` hai đầu), mở tầm nhìn `60 m`, đặt trong eo `10,5 m`. Luôn cách mối nguy tiếp theo (`ducks`) `55 m` với lối tránh `≥ 9,0 m`.
 - `current`:
-  - **Ngược dòng** (`longitudinal: -1.2`, `ramp: 34`): Đặt trong eo `10–10,5 m`.
-  - **Dòng xiên bãi cạn** (`lateral: ±1.2`, `ramp: 26`): Đẩy trực tiếp vào bãi cạn.
-  - **Dòng cua đẩy bờ ngẫu nhiên** (`params.role === 'bendPush'`): Xuất hiện ngẫu nhiên trên `35% → 45%` khúc cua hợp lệ, `lateral: ±1,15..1,45 m/s` đẩy ra bờ cát ngoài, tốc độ chuyển dòng `≤ 0,5 m/s` mỗi `10 m`, không chồng `pipe` / `ducks` / `rapid` / `boost` / `current` khác.
+  - **Ngược dòng** (`longitudinal: -1.68`, `ramp: 34`): Đặt trong eo `10–10,5 m`.
+  - **Dòng xiên bãi cạn** (`lateral: ±1.68`, `ramp: 26`): Đẩy trực tiếp vào bãi cạn.
+  - **Dòng cua đẩy bờ ngẫu nhiên** (`params.role === 'bendPush'`): Xuất hiện ngẫu nhiên trên `35% → 45%` khúc cua hợp lệ, `lateral: ±1,61..2,03 m/s` đẩy ra bờ cát ngoài, không chồng `pipe` / `ducks` / `rapid` / `boost` / `current` khác.
 - `rock`: Cụm 2–3 hòn chữ chi (`r = 0,80–1,15 m`), vòng bọt trắng báo từ `45 m`, chống chèo giảm `2 m/s` tốc độ va.
 - `shoal`: Bãi cạn lấn `4,5–5,0 m` (hoặc `3,1–4,6 m` khi ghép đối diện `pipe`), kết hợp dải cát nông `1,5 m` dọc cả hai bờ (`F5` mắc cạn / `C2` kẹt chân vịt khi ga `> 30%`).
-- `pipe`: Đặt cách bờ `0,4 m`; vùng đẩy `+1,5 m/s` bán kính `6 m`, vùng bẩn bán kính `4 m` (`+25` Giận / `+40` nếu khách Bám sau `0,5 s`). Ghép đối diện `shoal` tạo hành lang sạch đúng `6,0 m`.
+- `pipe`: Đặt cách bờ `0,4 m`; vùng đẩy `+2,1 m/s` bán kính `6 m`, vùng bẩn bán kính `4 m` (`+25` Giận / `+40` nếu khách Bám sau `0,5 s`). Ghép đối diện `shoal` tạo hành lang sạch đúng `6,0 m`.
 - `ducks`: 6 con bơi `0,3 m/s` theo cụm gọn `3,4 m` lệch sát mép cạn; né ở khoảng cách `4 m` sau `0,4 s` với tốc độ `1,2 m/s`. Tông chết 3 con là `F4`. Lối mở đối diện `≥ 6,8 m` (`≥ 9,00 m` sau `boost`). Khoảng cách giữa hai đàn `≥ 60 m`.
 - `buffalo`: Chu kỳ `7 s` (`4 s` nổi / `3 s` lặn), bong bóng báo trồi trước `1,5 s`. Chỉ va chạm cứng khi nổi. Hai trâu cách nhau `≥ 50 m`.
 - `log`: Khúc gỗ dài `5,5 m` trôi ngang chu kỳ `12 s` (biên độ `±0,8–1,0 m`), có vết nước & cờ đỏ; lối đối diện `≥ 6,2 m`.
@@ -76,11 +78,11 @@ Tài liệu tra cứu nhanh toàn bộ thông số cấu hình hiện hành tron
 | Mã `theme` | Chuỗi cơ chế liên hoàn |
 | :--- | :--- |
 | `boostSlalom` | Eo luồng xuôi `10,5 m` → Đàn vịt (đoạn mở `16,5 m`, cách `55 m`, lối `≥ 9 m`) → 1–2 đá chữ chi. |
-| `rapidLog` | Eo ghềnh ngược `10 m` (`−3,6 m/s`) → Gỗ trôi ngang sau `20 m`. |
+| `rapidLog` | Eo ghềnh ngược `10 m` (`−5,0 m/s`) → Gỗ trôi ngang sau `20 m`. |
 | `rapidPipeShoal` | Eo ghềnh ngược `10 m` → Ống xả ↔ Bãi cạn (hành lang sạch `6 m`). |
 | `rapidDuck` | Eo ghềnh ngược `10 m` → Hãm tốc né đàn 6 vịt. |
-| `reverseBuffaloRock` | Eo ngược dòng `10 m` (`−1,2 m/s`) → Trâu ngầm → 2 đá chữ chi. |
-| `shoalLogDomino` | Bãi cạn + dòng xiên `+1,2 m/s` → Gỗ trôi ngang. |
+| `reverseBuffaloRock` | Eo ngược dòng `10 m` (`−1,7 m/s`) → Trâu ngầm → 2 đá chữ chi. |
+| `shoalLogDomino` | Bãi cạn + dòng xiên `+1,7 m/s` → Gỗ trôi ngang. |
 | `pipeRockDomino` | Ống xả ↔ Bãi cạn (`6 m`) → 2 đá chữ chi. |
 
 ---
@@ -91,5 +93,5 @@ Mọi seed trong dải `1 .. 99_999_998` đều tuân thủ nghiêm ngặt các 
 
 - **Vùng đệm 40 m sạch mối nguy** trước mọi `rest` và `finish` (tính cả biên `[branchStart, branchEnd]` và dốc dòng của `gate`).
 - **Cự ly cảnh báo `≥ 45 m`** (`≥ 55 m` sau `boost`), vạch cảnh báo không rơi vào Bến đi (`s ≥ 30 m`), tính theo chuẩn chặt `QĐ-65` (từ mũi xuồng `+2,75 m` tới mép va chạm gần nhất).
-- **Lối thoát tối thiểu `≥ 6 m`** (`≥ 9 m` sau `boost`), tốc độ chuyển dòng `≤ 0,5 m/s` mỗi `10 m`.
-- **6 mục truy vết xung đột minh bạch trong `MAP_DATA.conflicts`:** `V09-01`, `V08-01`, `V07-01`, `V07-02`, `SRC-QD65-B147`, `SRC-GATE-REJOIN`.
+- **Lối thoát tối thiểu `≥ 6 m`** (`≥ 9 m` sau `boost`). Giới hạn chuyển dòng `≤ 0,5 m/s` mỗi `10 m` và trần dòng cua `1,45 m/s` đã bỏ từ v0.10.
+- **7 mục truy vết xung đột minh bạch trong `MAP_DATA.conflicts`:** `V10-01`, `V09-01`, `V08-01`, `V07-01`, `V07-02`, `SRC-QD65-B147`, `SRC-GATE-REJOIN`.

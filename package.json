@@ -2,14 +2,20 @@
   "name": "nothing-to-say",
   "version": "0.9.0",
   "private": true,
-  "description": "Nothing to Say (Hai Người Một Xuồng) — game co-op lái xuồng hai người. Bao gồm gói cấu hình chiến dịch 6 màn v0.9, bộ sinh bản đồ xác định theo Seed, hình học 3D và bộ kiểm định tự động.",
+  "description": "Nothing to Say (Hai Người Một Xuồng) — game co-op lái xuồng hai người. Bao gồm gói cấu hình chiến dịch 6 màn, dòng nước v0.10, vật lý xuồng, template khung cảnh 3D, bộ sinh bản đồ xác định theo Seed, hình học 3D và bộ kiểm định tự động.",
   "scripts": {
     "map:solve": "node scripts/map/solve-v09-spines.mjs",
     "map:build": "node scripts/map/build-levels.mjs",
     "map:snapshot": "node scripts/map/export-snapshot.mjs",
     "map:validate": "node scripts/map/validate-campaign.mjs",
     "map:check-geometry": "node scripts/map/check-campaign-geometry.mjs",
-    "map:rebuild": "npm run map:build && npm run map:snapshot && npm run map:validate"
+    "map:rebuild": "npm run map:build && npm run map:snapshot && npm run map:validate",
+    "env:check": "node scripts/environment/check-package.mjs",
+    "env:check:browser": "node scripts/environment/check-package.mjs --browser",
+    "env:export": "node scripts/environment/export-assets.mjs",
+    "physics:check": "node scripts/physics/check-physics.cjs",
+    "physics:record": "node scripts/physics/record-evidence.mjs dist/physics-evidence",
+    "physics:flow": "node scripts/physics/check-flow.cjs"
   },
   "engines": {
     "node": ">=18.0.0"

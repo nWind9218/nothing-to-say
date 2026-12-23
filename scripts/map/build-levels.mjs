@@ -39,23 +39,26 @@ const code = `/* Chiến dịch v0.9 · Sông siêu hẹp ~14 m (eo 10 m, mở 1
 'use strict';
 const SPEC='Cơ chế tab 5 v0.5; bố cục v0.9 sông siêu hẹp ~14 m (eo 10 m), chặng dài 1–2 trạm nghỉ, dòng cua đẩy bờ ngẫu nhiên & chuỗi Combo Domino theo chỉ đạo chủ dự án';
 const DEFAULT_SEED=20261223;
+// v0.10: chủ dự án yêu cầu tăng 40% mọi dòng nước. Đổi FLOW_SCALE rồi chạy npm run map:rebuild để thử mức khác; chữ mô tả tự đổi theo.
+const FLOW_SCALE=1.4, flowOf=v=>+(v*FLOW_SCALE).toFixed(2);
+const FLOW={base:flowOf(.5),rapid:flowOf(-3.6),boost:flowOf(3),reverse:flowOf(-1.2),cross:flowOf(1.2),pipe:flowOf(1.5),gate:flowOf(1),suction:flowOf(.8),swirl:flowOf(3)};
 const viNum=(n,d=1)=>Number(n).toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/-/g,'−');
 
 const mechanics={
   rest:{name:'Trạm nghỉ',source:'5.2 · B-13, B-147 · v0.9',summary:'Trạm dài 30 m, cờ xanh và phao vàng. v0.9 cắt giảm còn 1–2 trạm/màn (10 trạm toàn chiến dịch) tạo các chặng liền mạch 593–805 m để mỗi lần về trạm đều mang cảm giác chinh phục thật sự. Dừng ≤1 m/s đủ 2 s để sửa thuyền, nhận chèo, hạ Giận 25; vùng 40 m trước trạm sạch mối nguy.'},
   gate:{name:'Cửa gắt và nhánh vòng',source:'5.6 · B-170, B-186, QĐ-73',summary:'Hai hàng đá cách 12 m trên đoạn mở 16–17 m; khe 3 m lệch ngang 6 m, hành lang vào 4×10 m, dòng ngang 1 m/s chống hướng lách. Nhánh vòng C¹ R12 rộng ≥6 m đi qua không mối nguy (dài hơn ~13–15 m) nhưng mất sao 2.'},
   softGate:{name:'Cặp phao mềm',source:'5.8 · B-177',summary:'Hai cổng phao mềm rộng 4 m đặt cách nhau 12 m, lệch ngang 5 m trên lòng sông hẹp ~14 m để đổi hướng liên hoàn; chạm phao không gây hư hại.'},
-  rapid:{name:'Ghềnh ngược eo siêu hẹp',source:'5.6 · B-171, QĐ-56 · v0.9',summary:'16 m (8/2/6, dòng lõi −3,6 m/s) đặt trong eo thắt cổ chai ~10 m (nước sâu chỉ còn 7–7,5 m giữa hai mép cát nông 1,5 m) và thường nối domino ngay sau đó với gỗ trôi, đàn vịt hoặc ống xả ↔ bãi cạn. Lệch mũi khi ép ga ≥90% sẽ trồi ngay lên bờ cát (F5/C2).'},
-  boost:{name:'Luồng xuôi eo 10,5 m',source:'5.5 · D-11, B-155 · v0.9',summary:'Dải nước 30 m cộng +3,0 m/s siết qua eo 10,5 m rồi đổ vào đoạn mở 16,5 m có đàn vịt (cách 55 m, lối tránh ≥9 m) và nối tiếp chuỗi đá ngầm domino buộc hãm tốc và bẻ mũi liên hoàn.'},
+  rapid:{name:'Ghềnh ngược eo siêu hẹp',source:'5.6 · B-171, QĐ-56 · v0.9',summary:'16 m (8/2/6, dòng lõi '+viNum(FLOW.rapid)+' m/s) đặt trong eo thắt cổ chai ~10 m (nước sâu chỉ còn 7–7,5 m giữa hai mép cát nông 1,5 m) và thường nối domino ngay sau đó với gỗ trôi, đàn vịt hoặc ống xả ↔ bãi cạn. Lệch mũi khi ép ga ≥90% sẽ trồi ngay lên bờ cát (F5/C2).'},
+  boost:{name:'Luồng xuôi eo 10,5 m',source:'5.5 · D-11, B-155 · v0.9',summary:'Dải nước 30 m cộng '+viNum(FLOW.boost).replace(/^/,"+")+' m/s siết qua eo 10,5 m rồi đổ vào đoạn mở 16,5 m có đàn vịt (cách 55 m, lối tránh ≥9 m) và nối tiếp chuỗi đá ngầm domino buộc hãm tốc và bẻ mũi liên hoàn.'},
   ducks:{name:'Đàn vịt',source:'5.3 · D-12, D-25 · v0.9',summary:'Sáu con bơi 0,3 m/s theo cụm gọn 3,4 m lệch về phía mép cạn, mở lối an toàn ≥6 m (≥9 m sau luồng xuôi) phía đối diện. Chọn nhầm bên sát cát hoặc tông chết 3 con (F4) đều trả giá đắt trên chặng dài.'},
   buffalo:{name:'Trâu ngầm',source:'5.3 · D-12 · v0.9',summary:'Chu kỳ 7 s: trồi 4 s, lặn 3 s, bong bóng báo trước 1,5 s. Thường xuất hiện trong chuỗi domino sau ngược dòng hoặc nối đá ngầm trên lòng sông hẹp 13,5–15 m.'},
-  pipe:{name:'Ống xả',source:'5.3 · D-09, D-14 · v0.9',summary:'Dòng ngang +1,5 m/s bán kính 6 m, vùng bẩn r4 m (+25/+40 Giận sau 0,5 s). Trên sông hẹp 13,5–15 m, dòng đẩy ép thẳng xuồng sang bãi cạn đối diện trong hành lang sạch đúng 6,0 m.'},
+  pipe:{name:'Ống xả',source:'5.3 · D-09, D-14 · v0.9',summary:'Dòng ngang '+viNum(FLOW.pipe).replace(/^/,"+")+" m/s"+' bán kính 6 m, vùng bẩn r4 m (+25/+40 Giận sau 0,5 s). Trên sông hẹp 13,5–15 m, dòng đẩy ép thẳng xuồng sang bãi cạn đối diện trong hành lang sạch đúng 6,0 m.'},
   rock:{name:'Cụm đá ngầm',source:'5.3 · D-10, D-23 · v0.9',summary:'Cụm 2–3 hòn bán kính 0,80–1,15 m xếp chữ chi trên sông hẹp 13,5–15 m (bọt báo 45 m); thường đóng vai mắt xích domino sau xoáy, vịt, trâu hoặc ống xả. Lách quá tay dễ trồi mép cát nông 1,5 m.'},
-  shoal:{name:'Bãi cạn & bờ cát mắc cạn',source:'5.3 · D-22, D-26 · v0.9',summary:'Cả hai bờ luôn có dải cát nông 1,5 m (F5 nếu kẹt đáy; C2 nếu chân vịt cày cát >30% ga). Bãi cạn lấn 4,5–5,0 m kèm dòng xiên mạnh +1,2 m/s khiến nước sâu chỉ còn 7,5–8,5 m.'},
+  shoal:{name:'Bãi cạn & bờ cát mắc cạn',source:'5.3 · D-22, D-26 · v0.9',summary:'Cả hai bờ luôn có dải cát nông 1,5 m (F5 nếu kẹt đáy; C2 nếu chân vịt cày cát >30% ga). Bãi cạn lấn 4,5–5,0 m kèm dòng xiên mạnh '+viNum(FLOW.cross).replace(/^/,"+")+" m/s"+' khiến nước sâu chỉ còn 7,5–8,5 m.'},
   vortex:{name:'Xoáy nước R16 (đầu ra đa dạng)',source:'5.3 · D-13, D-24, D-28 · v0.9',summary:'Tăng lên 18 xoáy toàn chiến dịch (2–4 xoáy/màn) trong vũng xoáy 17 m (lối ngoài vòng kẹt r5 đúng 6,0 m). Đầu ra xoáy biến thiên ngẫu nhiên để không đoán trước được: ~55% (10/18) nối thẳng vào cua gắt phản chiều đẩy bờ/đá, ~45% (8/18) nối domino sang gỗ trôi, cụm đá, đàn vịt hoặc ống xả ↔ bãi cạn.'},
   log:{name:'Gỗ trôi ngang',source:'5.3 · Tab 5 · v0.9',summary:'Khúc gỗ 5,5 m trôi ngang chu kỳ 12 s trên sông hẹp 13,5–15 m (lối thoáng đối diện ≥6,2 m), thường đặt làm mắt xích domino ngay sau ghềnh ngược, bãi cạn hoặc xoáy nước.'},
   narrow:{name:'Eo siêu hẹp 10 m / Đoạn mở 16–17 m',source:'5.3 · Tab 5 · v0.9',summary:'Lòng sông nền trung bình ~14 m (15→13,5 m). Tại ghềnh ngược, ngược dòng và luồng xuôi, sông thắt cổ chai còn 10–10,5 m (nước sâu chỉ 7–7,5 m) cực kỳ dễ trồi bờ cát; tại cửa gắt, xoáy R16 và đàn vịt sau tăng tốc, sông mở mượt 16–17 m.'},
-  current:{name:'Dòng chảy mạnh & Dòng cua đẩy bờ',source:'5.3 · D-09 · v0.9',summary:'Gồm dòng ngược −1,2 m/s trong eo 10 m, dòng xiên +1,2 m/s vào bãi cạn và DÒNG CUA ĐẨY BỜ (+1,15–1,45 m/s) xuất hiện ngẫu nhiên ở ~45% khúc cua: nếu không chèo ngược lực đẩy vào bờ ngoài sẽ lập tức trồi lên bờ cát mắc cạn.'},
+  current:{name:'Dòng chảy mạnh & Dòng cua đẩy bờ',source:'5.3 · D-09 · v0.9',summary:'Gồm dòng ngược '+viNum(FLOW.reverse)+' m/s trong eo 10 m, dòng xiên '+viNum(FLOW.cross).replace(/^/,"+")+" m/s"+' vào bãi cạn và DÒNG CUA ĐẨY BỜ ('+"+"+viNum(flowOf(1.15))+"–"+viNum(flowOf(1.45))+' m/s) xuất hiện ngẫu nhiên ở ~45% khúc cua: nếu không chèo ngược lực đẩy vào bờ ngoài sẽ lập tức trồi lên bờ cát mắc cạn.'},
   wind:{name:'Gió xiên',source:'5.3 · D-09 · v0.9',summary:'Gió ngang 75–135 N (tăng/giảm 3 s) phủ lên cụm thử thách trên lòng sông 13,5–15 m (tránh eo 10 m và xoáy R16); không bù chèo kịp sẽ bị thổi dạt vào dải cát nông 1,5 m.'},
   rain:{name:'Mưa giảm tầm nhìn',source:'5.3 · D-09, B-149',summary:'Mưa kéo dài phủ lên cụm thử thách, làm mờ nền còn 60% (cảnh báo trước 5 s) nhưng dấu báo mối nguy vẫn rõ từ 45/55 m. Không chồng lên trâu, xoáy hay trạm.'},
   waves:{name:'Sóng mặt nước',source:'5.3 · D-09, QĐ-36',summary:'Sóng cao 0,15 m giúp đọc hướng gió và dòng chảy; chỉ có hình và tiếng, không gây Độ sốc.'},
@@ -130,7 +133,7 @@ const ENC_NAMES={
   buffalo:'Trâu ngầm sát mép cạn',
   pipeShoal:'Ống xả ↔ Bãi cạn (lối 6 m)',
   log:'Gỗ trôi ngang',
-  shoal:'Bãi cạn & dòng xiên +1,2 m/s',
+  shoal:'Bãi cạn & dòng xiên '+viNum(FLOW.cross).replace(/^/,"+")+" m/s"+'',
   soft4:'Cặp phao mềm lệch',
   reverse:'Eo ngược dòng 10 m',
   bendPush:'Dòng đẩy bờ cua ngẫu nhiên',
@@ -188,8 +191,8 @@ function createLevel(spine,seed){
     const side=rng()<0.5?'right':'left',opp=side==='right'?'left':'right',setback=0.4;
     const depth=+(Math.max(3.1,Math.min(4.6,width-setback-4-6.0))).toFixed(1);
     const cleanW=+(width-setback-4-depth).toFixed(1);
-    fs.push(push(feature(id,'pipe',sAt+10,null,{key:keySuffix||'',side,description:\`Ống xả bờ \${side==='left'?'trái':'phải'} trên sông hẹp \${viNum(width,1)} m: bẩn r4 m (+25/+40 Giận) và dòng đẩy +1,5 m/s ép thẳng sang bãi cạn đối diện; hành lang sạch đúng \${viNum(cleanW,1)} m.\`,params:{crossCurrent:1.5,currentRadius:6,dirtyRadius:4,dirtyDwell:.5,cleanWidth:cleanW,warningDistance:45,shoreSetback:setback}})));
-    fs.push(push(feature(id,'shoal',sAt,sAt+len,{key:keySuffix||'',side:opp,description:\`Bãi cạn đối diện ống xả lấn \${viNum(depth,1)} m từ bờ \${opp==='left'?'trái':'phải'}; không bù lực đẩy +1,5 m/s kịp sẽ trồi ngay lên cát mắc cạn (F5).\`,params:{intrusion:depth,warningDistance:45,escapeWidth:cleanW}})));
+    fs.push(push(feature(id,'pipe',sAt+10,null,{key:keySuffix||'',side,description:\`Ống xả bờ \${side==='left'?'trái':'phải'} trên sông hẹp \${viNum(width,1)} m: bẩn r4 m (+25/+40 Giận) và dòng đẩy \${viNum(FLOW.pipe).replace(/^/,"+")+" m/s"} ép thẳng sang bãi cạn đối diện; hành lang sạch đúng \${viNum(cleanW,1)} m.\`,params:{crossCurrent:FLOW.pipe,currentRadius:6,dirtyRadius:4,dirtyDwell:.5,cleanWidth:cleanW,warningDistance:45,shoreSetback:setback}})));
+    fs.push(push(feature(id,'shoal',sAt,sAt+len,{key:keySuffix||'',side:opp,description:\`Bãi cạn đối diện ống xả lấn \${viNum(depth,1)} m từ bờ \${opp==='left'?'trái':'phải'}; không bù lực đẩy \${viNum(FLOW.pipe).replace(/^/,"+")+" m/s"} kịp sẽ trồi ngay lên cát mắc cạn (F5).\`,params:{intrusion:depth,warningDistance:45,escapeWidth:cleanW}})));
     return sAt+len;
   }
   function addDucks(sAt,fs,isPostBoost,localWidth){
@@ -210,7 +213,7 @@ function createLevel(spine,seed){
     const gf=push(feature(id,'gate',g.s,g.s+12,{
       mirror,name:\`Cửa gắt CG\${gateCount} · \${g.s} m\`,
       description:\`Cửa gắt thứ \${gateCount} trên đoạn mở \${viNum(openWidth,1)} m: hai hàng đá cách 12 m, khe 3 m đổi bên 6 m, hành lang vào 4×10 m; nhánh vòng C¹ R12 rộng ≥6 m, dài hơn ~14 m.\`,
-      params:{branchStart:g.s-20,branchEnd:g.s+37,branchEndInterpretation:'25 m sau hàng đá thứ hai (s + 12 + 25)',width:3,offset:6,rowSpacing:12,corridorWidth:4,corridorLength:10,branchWidth:6,branchRadius:12,extraDistance:14,current:1,ramp:4,warningDistance:45,cleanContactRequired:true}
+      params:{branchStart:g.s-20,branchEnd:g.s+37,branchEndInterpretation:'25 m sau hàng đá thứ hai (s + 12 + 25)',width:3,offset:6,rowSpacing:12,corridorWidth:4,corridorLength:10,branchWidth:6,branchRadius:12,extraDistance:14,current:FLOW.gate,ramp:4,warningDistance:45,cleanContactRequired:true}
     }));
     const pf=push(feature(id,'narrow',g.s-20,g.s+37,{
       key:\`GP\${gateCount}\`,width:openWidth,name:\`Đoạn mở cửa gắt · \${viNum(openWidth,1)} m · \${g.s-20}–\${g.s+37} m\`,
@@ -232,7 +235,7 @@ function createLevel(spine,seed){
     fs.push(push(feature(id,'vortex',v.s,null,{
       y:vy,radius:10,
       description:\`Xoáy R16 ở đỉnh cua \${v.dir==='left'?'trái':'phải'}; tâm cách bờ trong 6 m (y = \${viNum(vy,1)} m) trong vũng xoáy 17 m, giữ lối ngoài vòng kẹt r5 đúng 6,0 m.\`,
-      params:{trapRadius:5,coreRadius:1.5,suctionSpeed:.8,maxSwirl:3,escapeWidth:6,warningDistance:45,atBendApex:true,bendDirection:v.dir}
+      params:{trapRadius:5,coreRadius:1.5,suctionSpeed:FLOW.suction,maxSwirl:FLOW.swirl,escapeWidth:6,warningDistance:45,atBendApex:true,bendDirection:v.dir}
     })));
     fs.push(push(feature(id,'narrow',v.s-22,v.s+22,{
       key:\`VP\${v.s}\`,width:17,name:\`Vũng xoáy R16 · 17 m · \${v.s-22}–\${v.s+22} m\`,
@@ -245,9 +248,9 @@ function createLevel(spine,seed){
       // Sharp counter-bend immediately after vortex exit: randomly pair with outward bend-push OR post-apex offset rock!
       const bs=Math.round(v.followBendStart+4),be=Math.min(safeEnd,Math.round(v.followBendEnd)-2);
       if(rng()<0.65&&be-bs>=22){
-        const latSpeed=+(1.20+(id-1)*0.05).toFixed(2);
+        const latBase=+(1.20+(id-1)*0.05).toFixed(2),latSpeed=flowOf(latBase);
         const outerSign=v.followDir==='left'?-1:1;
-        const ramp=Math.max(26,Math.ceil(latSpeed/0.48*10));
+        const ramp=Math.max(26,Math.ceil(latBase/0.48*10));
         fs.push(push(feature(id,'current',bs,be,{
           key:\`VBP\${v.s}\`,name:\`Dòng cua đẩy bờ sau xoáy · \${bs}–\${be} m\`,
           description:\`Combo Domino: ngay sau khi ép ga thoát xoáy R16, xuồng lao vào cua gắt R\${v.followRadius} có dòng đẩy bờ ngoài +\${viNum(latSpeed,2)} m/s — phải hạ ga và chèo ngược dòng ngay để không đâm lên bờ cát.\`,
@@ -402,7 +405,7 @@ function createLevel(spine,seed){
           const bLen=30,gap=55,ds=s+bLen+gap,boostW=+(pinchWidth+0.5).toFixed(1),duckOpenW=Math.max(16.5,openWidth);
           const dpEnd=Math.min(fb,ds+20);
           add(feature(id,'narrow',s,s+bLen,{key:'CHUTE',width:boostW,name:\`Eo hẹp luồng xuôi · \${viNum(boostW,1)} m · \${s}–\${s+bLen} m\`,description:\`Eo thắt cổ chai \${viNum(boostW,1)} m (nước sâu \${viNum(boostW-2*SHALLOW_EDGE,1)} m giữa hai mép cát 1,5 m): sai mũi ở tốc độ cao rất dễ lao thẳng lên cát.\`,params:{width:boostW,taper:10,role:'pinchChute',deepWidth:+(boostW-2*SHALLOW_EDGE).toFixed(1)}}));
-          add(feature(id,'boost',s,s+bLen,{description:\`Luồng xuôi \${bLen} m (+3,0 m/s) qua eo \${viNum(boostW,1)} m mở chuỗi domino: tăng tốc → hãm né đàn vịt → bẻ mũi qua đá ngầm.\`,params:{addedCurrent:3,entryRamp:10,exitRamp:10,lookAhead:60,warningDistance:45,chuteWidth:boostW,domino:true}}));
+          add(feature(id,'boost',s,s+bLen,{description:\`Luồng xuôi \${bLen} m (\${viNum(FLOW.boost).replace(/^/,"+")} m/s) qua eo \${viNum(boostW,1)} m mở chuỗi domino: tăng tốc → hãm né đàn vịt → bẻ mũi qua đá ngầm.\`,params:{addedCurrent:FLOW.boost,entryRamp:10,exitRamp:10,lookAhead:60,warningDistance:45,chuteWidth:boostW,domino:true}}));
           add(feature(id,'narrow',ds-8,dpEnd,{key:'DP',width:duckOpenW,name:\`Đoạn mở đàn vịt · \${viNum(duckOpenW,1)} m · \${ds-8}–\${dpEnd} m\`,description:\`Đoạn mở \${viNum(duckOpenW,1)} m sau luồng xuôi giữ đúng lối tránh ≥9,0 m trước khi thắt lại vào chuỗi đá.\`,params:{width:duckOpenW,taper:10,role:'openPocket'}}));
           ce=addDucks(ds,fs,true,duckOpenW);
           if(avail>=132)ce=addRockPair(ds+26,2,18,fs,'BS');
@@ -411,28 +414,28 @@ function createLevel(spine,seed){
         } else if(tok==='rapidLog'){
           isDomino=true;
           add(feature(id,'narrow',s,s+16,{key:'CHUTE',width:pinchWidth,name:\`Eo siêu hẹp ghềnh ngược · \${viNum(pinchWidth,1)} m · \${s}–\${s+16} m\`,description:\`Eo thắt \${viNum(pinchWidth,1)} m (nước sâu chỉ \${viNum(pinchWidth-2*SHALLOW_EDGE,1)} m): ép ga ≥90% mà lệch mũi sẽ lập tức trồi bờ cát.\`,params:{width:pinchWidth,taper:10,role:'pinchChute',deepWidth:+(pinchWidth-2*SHALLOW_EDGE).toFixed(1)}}));
-          add(feature(id,'rapid',s,s+16,{description:\`Ghềnh ngược 16 m (−3,6 m/s) trong eo \${viNum(pinchWidth,1)} m mở chuỗi domino vào khúc gỗ trôi ngang ngay sau 20 m.\`,params:{entry:8,core:2,exit:6,coreCurrent:-3.6,notAdditiveToBackground:true,warningDistance:45,chuteWidth:pinchWidth,domino:true}}));
+          add(feature(id,'rapid',s,s+16,{description:\`Ghềnh ngược 16 m (\${viNum(FLOW.rapid)} m/s) trong eo \${viNum(pinchWidth,1)} m mở chuỗi domino vào khúc gỗ trôi ngang ngay sau 20 m.\`,params:{entry:8,core:2,exit:6,coreCurrent:FLOW.rapid,notAdditiveToBackground:true,warningDistance:45,chuteWidth:pinchWidth,domino:true}}));
           ce=addLog(s+36,fs,'RL');
           purpose='Combo Domino: ép ga ≥90% thoát eo ghềnh 10 m (máy đang nóng, trớn lớn) rồi né ngay khúc gỗ trôi ngang sau 20 m';
         } else if(tok==='rapidPipeShoal'){
           isDomino=true;
           add(feature(id,'narrow',s,s+16,{key:'CHUTE',width:pinchWidth,name:\`Eo siêu hẹp ghềnh ngược · \${viNum(pinchWidth,1)} m · \${s}–\${s+16} m\`,description:\`Eo thắt \${viNum(pinchWidth,1)} m (nước sâu \${viNum(pinchWidth-2*SHALLOW_EDGE,1)} m) ép xuồng vào thẳng cụm ống xả ↔ bãi cạn phía trước.\`,params:{width:pinchWidth,taper:10,role:'pinchChute',deepWidth:+(pinchWidth-2*SHALLOW_EDGE).toFixed(1)}}));
-          add(feature(id,'rapid',s,s+16,{description:\`Ghềnh ngược 16 m (−3,6 m/s) trong eo \${viNum(pinchWidth,1)} m nối domino ngay sang ống xả + bãi cạn cách 20 m.\`,params:{entry:8,core:2,exit:6,coreCurrent:-3.6,notAdditiveToBackground:true,warningDistance:45,chuteWidth:pinchWidth,domino:true}}));
+          add(feature(id,'rapid',s,s+16,{description:\`Ghềnh ngược 16 m (\${viNum(FLOW.rapid)} m/s) trong eo \${viNum(pinchWidth,1)} m nối domino ngay sang ống xả + bãi cạn cách 20 m.\`,params:{entry:8,core:2,exit:6,coreCurrent:FLOW.rapid,notAdditiveToBackground:true,warningDistance:45,chuteWidth:pinchWidth,domino:true}}));
           ce=addPipeShoal(s+36,30,fs,'RP');
           purpose='Combo Domino: vượt eo ghềnh 10 m rồi giữ thẳng hành lang sạch 6 m giữa ống xả đẩy ngang và bãi cạn';
         } else if(tok==='rapidDuck'){
           isDomino=true;
           const ds=s+16+46;
           add(feature(id,'narrow',s,s+16,{key:'CHUTE',width:pinchWidth,name:\`Eo siêu hẹp ghềnh ngược · \${viNum(pinchWidth,1)} m · \${s}–\${s+16} m\`,description:\`Eo thắt \${viNum(pinchWidth,1)} m (nước sâu \${viNum(pinchWidth-2*SHALLOW_EDGE,1)} m): lệch góc khi vượt ghềnh sẽ trồi cát.\`,params:{width:pinchWidth,taper:10,role:'pinchChute',deepWidth:+(pinchWidth-2*SHALLOW_EDGE).toFixed(1)}}));
-          add(feature(id,'rapid',s,s+16,{description:\`Ghềnh ngược 16 m (−3,6 m/s) trong eo \${viNum(pinchWidth,1)} m; vừa kéo ga qua ghềnh phải lập tức hãm né đàn vịt phía trước.\`,params:{entry:8,core:2,exit:6,coreCurrent:-3.6,notAdditiveToBackground:true,warningDistance:45,chuteWidth:pinchWidth,domino:true}}));
+          add(feature(id,'rapid',s,s+16,{description:\`Ghềnh ngược 16 m (\${viNum(FLOW.rapid)} m/s) trong eo \${viNum(pinchWidth,1)} m; vừa kéo ga qua ghềnh phải lập tức hãm né đàn vịt phía trước.\`,params:{entry:8,core:2,exit:6,coreCurrent:FLOW.rapid,notAdditiveToBackground:true,warningDistance:45,chuteWidth:pinchWidth,domino:true}}));
           ce=addDucks(ds,fs,false,width);
           purpose='Combo Domino: tăng ga cực đại vượt eo ghềnh 10 m rồi hãm tốc né đàn 6 vịt';
         } else if(tok==='reverseBuffaloRock'){
           isDomino=true;
           const bs=s+56,phase=(buffaloCount++%2)?3.5:0,by=+((rng()<0.5?1:-1)*(half-3.2)).toFixed(1);
           const escW=+(half+Math.abs(by)-1.4).toFixed(1);
-          add(feature(id,'narrow',s,s+34,{key:'CHUTE',width:pinchWidth,name:\`Eo siêu hẹp ngược dòng · \${viNum(pinchWidth,1)} m · \${s}–\${s+34} m\`,description:\`Eo hẹp \${viNum(pinchWidth,1)} m (nước sâu \${viNum(pinchWidth-2*SHALLOW_EDGE,1)} m) ép dòng ngược −1,2 m/s; sai tay lái dễ trồi bờ cát.\`,params:{width:pinchWidth,taper:10,role:'pinchChute',deepWidth:+(pinchWidth-2*SHALLOW_EDGE).toFixed(1)}}));
-          add(feature(id,'current',s,s+34,{description:\`Đoạn ngược dòng −1,2 m/s trong eo \${viNum(pinchWidth,1)} m (dốc 34 m) mở chuỗi domino 3 nhịp sang trâu ngầm và đá chữ chi.\`,params:{longitudinal:-1.2,lateral:0,ramp:34,warningDistance:45,chuteWidth:pinchWidth,domino:true}}));
+          add(feature(id,'narrow',s,s+34,{key:'CHUTE',width:pinchWidth,name:\`Eo siêu hẹp ngược dòng · \${viNum(pinchWidth,1)} m · \${s}–\${s+34} m\`,description:\`Eo hẹp \${viNum(pinchWidth,1)} m (nước sâu \${viNum(pinchWidth-2*SHALLOW_EDGE,1)} m) ép dòng ngược \${viNum(FLOW.reverse)} m/s; sai tay lái dễ trồi bờ cát.\`,params:{width:pinchWidth,taper:10,role:'pinchChute',deepWidth:+(pinchWidth-2*SHALLOW_EDGE).toFixed(1)}}));
+          add(feature(id,'current',s,s+34,{description:\`Đoạn ngược dòng \${viNum(FLOW.reverse)} m/s trong eo \${viNum(pinchWidth,1)} m (dốc 34 m) mở chuỗi domino 3 nhịp sang trâu ngầm và đá chữ chi.\`,params:{longitudinal:FLOW.reverse,lateral:0,ramp:34,warningDistance:45,chuteWidth:pinchWidth,domino:true}}));
           add(feature(id,'buffalo',bs,null,{y:by,phase,description:\`Trâu ngầm ngay sau eo ngược dòng (y = \${viNum(by,1)} m, pha \${viNum(phase,1)} s), báo trước 45 m & bong bóng 1,5 s; lối thoáng \${viNum(escW,1)} m.\`,params:{above:4,below:3,period:7,warningTime:1.5,escapeWidth:escW,warningDistance:45,domino:true}}));
           buffaloPositions.push(bs);
           ce=addRockPair(bs+22,2,18,fs,'RBR');
@@ -440,10 +443,10 @@ function createLevel(spine,seed){
         } else if(tok==='shoalLogDomino'){
           isDomino=true;
           const side=rng()<0.5?'left':'right',depth=width>=14.5?5.0:4.5,esc=+(width-depth).toFixed(1),deepEsc=+(esc-SHALLOW_EDGE).toFixed(1);
-          add(feature(id,'shoal',s,s+28,{side,description:\`Bãi cạn lấn \${viNum(depth,1)} m trên sông hẹp \${viNum(width,1)} m kèm dòng xiên +1,2 m/s (nước sâu còn \${viNum(deepEsc,1)} m) nối domino vào gỗ trôi ngang.\`,params:{intrusion:depth,warningDistance:45,escapeWidth:esc,deepWidth:deepEsc,domino:true}}));
-          add(feature(id,'current',s,s+28,{key:'LAT',name:\`Dòng xiên kéo vào cạn · \${s}–\${s+28} m\`,description:\`Dòng xiên +1,2 m/s (dốc 26 m, ≤0,5 m/s mỗi 10 m) đẩy thẳng vào bãi cạn bờ \${side==='left'?'trái':'phải'}.\`,params:{longitudinal:0,lateral:side==='left'?1.2:-1.2,ramp:26,warningDistance:45,domino:true}}));
+          add(feature(id,'shoal',s,s+28,{side,description:\`Bãi cạn lấn \${viNum(depth,1)} m trên sông hẹp \${viNum(width,1)} m kèm dòng xiên \${viNum(FLOW.cross).replace(/^/,"+")+" m/s"} (nước sâu còn \${viNum(deepEsc,1)} m) nối domino vào gỗ trôi ngang.\`,params:{intrusion:depth,warningDistance:45,escapeWidth:esc,deepWidth:deepEsc,domino:true}}));
+          add(feature(id,'current',s,s+28,{key:'LAT',name:\`Dòng xiên kéo vào cạn · \${s}–\${s+28} m\`,description:\`Dòng xiên \${viNum(FLOW.cross).replace(/^/,"+")+" m/s"} (dốc 26 m) đẩy thẳng vào bãi cạn bờ \${side==='left'?'trái':'phải'}.\`,params:{longitudinal:0,lateral:side==='left'?FLOW.cross:-FLOW.cross,ramp:26,warningDistance:45,domino:true}}));
           ce=addLog(s+46,fs,'SL');
-          purpose='Combo Domino: chèo ngược dòng xiên +1,2 m/s né bãi cạn rồi lập tức chuyển hướng né khúc gỗ trôi ngang';
+          purpose='Combo Domino: chèo ngược dòng xiên '+viNum(FLOW.cross).replace(/^/,"+")+" m/s"+' né bãi cạn rồi lập tức chuyển hướng né khúc gỗ trôi ngang';
         } else if(tok==='pipeRockDomino'){
           isDomino=true;
           addPipeShoal(s,30,fs,'PR');
@@ -454,8 +457,8 @@ function createLevel(spine,seed){
           ce=addRockPair(s,count,18,fs,'');
           purpose='Đọc cụm đá chữ chi trên sông hẹp ~14 m, giữ mũi gọn tránh trồi mép cát nông 1,5 m';
         } else if(tok==='rapid'){
-          add(feature(id,'narrow',s,s+16,{key:'CHUTE',width:pinchWidth,name:\`Eo siêu hẹp ghềnh ngược · \${viNum(pinchWidth,1)} m · \${s}–\${s+16} m\`,description:\`Eo hẹp \${viNum(pinchWidth,1)} m (nước sâu chỉ \${viNum(pinchWidth-2*SHALLOW_EDGE,1)} m): lệch góc khi vượt ghềnh −3,6 m/s sẽ trồi ngay lên bờ cát.\`,params:{width:pinchWidth,taper:10,role:'pinchChute',deepWidth:+(pinchWidth-2*SHALLOW_EDGE).toFixed(1)}}));
-          add(feature(id,'rapid',s,s+16,{description:\`Ghềnh ngược 16 m (8/2/6, lõi −3,6 m/s) trong eo \${viNum(pinchWidth,1)} m; cần ≥90% ga và giữ mũi cực thẳng tránh dạt cát.\`,params:{entry:8,core:2,exit:6,coreCurrent:-3.6,notAdditiveToBackground:true,warningDistance:45,chuteWidth:pinchWidth}}));
+          add(feature(id,'narrow',s,s+16,{key:'CHUTE',width:pinchWidth,name:\`Eo siêu hẹp ghềnh ngược · \${viNum(pinchWidth,1)} m · \${s}–\${s+16} m\`,description:\`Eo hẹp \${viNum(pinchWidth,1)} m (nước sâu chỉ \${viNum(pinchWidth-2*SHALLOW_EDGE,1)} m): lệch góc khi vượt ghềnh \${viNum(FLOW.rapid)} m/s sẽ trồi ngay lên bờ cát.\`,params:{width:pinchWidth,taper:10,role:'pinchChute',deepWidth:+(pinchWidth-2*SHALLOW_EDGE).toFixed(1)}}));
+          add(feature(id,'rapid',s,s+16,{description:\`Ghềnh ngược 16 m (8/2/6, lõi \${viNum(FLOW.rapid)} m/s) trong eo \${viNum(pinchWidth,1)} m; cần ≥90% ga và giữ mũi cực thẳng tránh dạt cát.\`,params:{entry:8,core:2,exit:6,coreCurrent:FLOW.rapid,notAdditiveToBackground:true,warningDistance:45,chuteWidth:pinchWidth}}));
           ce=s+16;
           purpose='Đẩy ga ≥90% giữ thẳng mũi trong eo ghềnh 10 m để không bị dòng xiết đánh trồi bờ cát';
         } else if(tok==='buffalo'){
@@ -466,16 +469,16 @@ function createLevel(spine,seed){
           purpose='Quan sát bong bóng báo trồi 1,5 s và né gọn vào luồng nước sâu giữa hai mép cát';
         } else if(tok==='pipeShoal'){
           ce=addPipeShoal(s,30,fs,'');
-          purpose='Chống lực đẩy +1,5 m/s trong hành lang sạch 6 m để không bị ép trồi lên bãi cạn đối diện';
+          purpose='Chống lực đẩy '+viNum(FLOW.pipe).replace(/^/,"+")+" m/s"+' trong hành lang sạch 6 m để không bị ép trồi lên bãi cạn đối diện';
         } else if(tok==='log'){
           ce=addLog(s,fs,'');
           purpose='Đọc quỹ đạo tuần hoàn 12 s của gỗ trôi ngang và đi gọn trong lối thoáng tránh mép cát';
         } else if(tok==='shoal'){
           const side=rng()<0.5?'left':'right',depth=width>=14.5?5.0:4.5,esc=+(width-depth).toFixed(1),deepEsc=+(esc-SHALLOW_EDGE).toFixed(1);
-          add(feature(id,'shoal',s,s+28,{side,description:\`Bãi cạn lấn \${viNum(depth,1)} m từ bờ \${side==='left'?'trái':'phải'} trên sông hẹp \${viNum(width,1)} m kèm dòng xiên +1,2 m/s; nước sâu chỉ còn \${viNum(deepEsc,1)} m.\`,params:{intrusion:depth,warningDistance:45,escapeWidth:esc,deepWidth:deepEsc}}));
-          add(feature(id,'current',s,s+28,{key:'LAT',name:\`Dòng xiên kéo vào cạn · \${s}–\${s+28} m\`,description:\`Dòng xiên +1,2 m/s (dốc 26 m, ≤0,5 m/s mỗi 10 m) hướng thẳng về bãi cạn bờ \${side==='left'?'trái':'phải'}.\`,params:{longitudinal:0,lateral:side==='left'?1.2:-1.2,ramp:26,warningDistance:45}}));
+          add(feature(id,'shoal',s,s+28,{side,description:\`Bãi cạn lấn \${viNum(depth,1)} m từ bờ \${side==='left'?'trái':'phải'} trên sông hẹp \${viNum(width,1)} m kèm dòng xiên \${viNum(FLOW.cross).replace(/^/,"+")+" m/s"}; nước sâu chỉ còn \${viNum(deepEsc,1)} m.\`,params:{intrusion:depth,warningDistance:45,escapeWidth:esc,deepWidth:deepEsc}}));
+          add(feature(id,'current',s,s+28,{key:'LAT',name:\`Dòng xiên kéo vào cạn · \${s}–\${s+28} m\`,description:\`Dòng xiên \${viNum(FLOW.cross).replace(/^/,"+")+" m/s"} (dốc 26 m) hướng thẳng về bãi cạn bờ \${side==='left'?'trái':'phải'}.\`,params:{longitudinal:0,lateral:side==='left'?FLOW.cross:-FLOW.cross,ramp:26,warningDistance:45}}));
           ce=s+28;
-          purpose='Chống dòng xiên +1,2 m/s trong luồng nước sâu hẹp 7,5–8,5 m để không bị kéo lên bãi cạn';
+          purpose='Chống dòng xiên '+viNum(FLOW.cross).replace(/^/,"+")+" m/s"+' trong luồng nước sâu hẹp 7,5–8,5 m để không bị kéo lên bãi cạn';
         } else if(tok==='soft4'){
           const sgn=rng()<0.5?1:-1;
           add(feature(id,'softGate',s,null,{key:'A',width:4,y:2.5*sgn,name:\`Phao mềm 1/2 · \${s} m\`,description:\`Cổng phao mềm rộng 4 m đầu tiên trên sông hẹp \${viNum(width,1)} m; bẻ lái quá tay dễ chạm mép cát.\`,params:{harmless:true,warningDistance:45}}));
@@ -483,8 +486,8 @@ function createLevel(spine,seed){
           ce=s+14;
           purpose='Phối hợp chèo + ga bẻ mũi gọn qua cặp phao mềm lệch 5 m không dạt mép cát';
         } else {
-          add(feature(id,'narrow',s,s+34,{key:'CHUTE',width:pinchWidth,name:\`Eo siêu hẹp ngược dòng · \${viNum(pinchWidth,1)} m · \${s}–\${s+34} m\`,description:\`Eo hẹp \${viNum(pinchWidth,1)} m (nước sâu chỉ \${viNum(pinchWidth-2*SHALLOW_EDGE,1)} m): giữ thẳng mũi trong dòng ngược −1,2 m/s để không dạt lên bờ cát.\`,params:{width:pinchWidth,taper:10,role:'pinchChute',deepWidth:+(pinchWidth-2*SHALLOW_EDGE).toFixed(1)}}));
-          add(feature(id,'current',s,s+34,{description:\`Đoạn ngược dòng −1,2 m/s trong eo \${viNum(pinchWidth,1)} m (dốc 34 m, ≤0,5 m/s mỗi 10 m); cần tăng ga ổn định và giữ thẳng mũi.\`,params:{longitudinal:-1.2,lateral:0,ramp:34,warningDistance:45,chuteWidth:pinchWidth}}));
+          add(feature(id,'narrow',s,s+34,{key:'CHUTE',width:pinchWidth,name:\`Eo siêu hẹp ngược dòng · \${viNum(pinchWidth,1)} m · \${s}–\${s+34} m\`,description:\`Eo hẹp \${viNum(pinchWidth,1)} m (nước sâu chỉ \${viNum(pinchWidth-2*SHALLOW_EDGE,1)} m): giữ thẳng mũi trong dòng ngược \${viNum(FLOW.reverse)} m/s để không dạt lên bờ cát.\`,params:{width:pinchWidth,taper:10,role:'pinchChute',deepWidth:+(pinchWidth-2*SHALLOW_EDGE).toFixed(1)}}));
+          add(feature(id,'current',s,s+34,{description:\`Đoạn ngược dòng \${viNum(FLOW.reverse)} m/s trong eo \${viNum(pinchWidth,1)} m (dốc 34 m); cần tăng ga ổn định và giữ thẳng mũi.\`,params:{longitudinal:FLOW.reverse,lateral:0,ramp:34,warningDistance:45,chuteWidth:pinchWidth}}));
           ce=s+34;
           purpose='Điều ga ổn định và giữ thẳng mũi qua eo ngược dòng 10 m tránh trồi bờ cát';
         }
@@ -533,12 +536,12 @@ function createLevel(spine,seed){
     }
     if(!tries.length)continue;
     const [bs,be]=tries[Math.floor(rng()*tries.length)];
-    const latSpeed=Math.min(1.45,+(1.15+(id-1)*0.05+(rng()*0.05)).toFixed(2));
+    const latBase=Math.min(1.45,+(1.15+(id-1)*0.05+(rng()*0.05)).toFixed(2)),latSpeed=flowOf(latBase);
     const outerSign=b.direction==='left'?-1:1; // left bend pushes outward toward right bank (-y); right bend toward left bank (+y)!
-    const ramp=Math.max(26,Math.ceil(latSpeed/0.48*10));
+    const ramp=Math.max(26,Math.ceil(latBase/0.48*10));
     const bf=push(feature(id,'current',bs,be,{
       key:\`BP\${++bendPushCount}\`,name:\`Dòng đẩy bờ cua R\${Math.round(b.radius)} · \${bs}–\${be} m\`,
-      description:\`Dòng cua mạnh +\${viNum(latSpeed,2)} m/s xuất hiện ngẫu nhiên tại khúc cua \${b.direction==='left'?'trái':'phải'} R\${Math.round(b.radius)} m (dốc \${ramp} m, ≤0,5 m/s mỗi 10 m), đẩy thẳng xuồng về bờ cát ngoài — phải chèo ngược chiều dòng mới không bị trồi lên cát.\`,
+      description:\`Dòng cua mạnh +\${viNum(latSpeed,2)} m/s xuất hiện ngẫu nhiên tại khúc cua \${b.direction==='left'?'trái':'phải'} R\${Math.round(b.radius)} m (dốc \${ramp} m), đẩy thẳng xuồng về bờ cát ngoài — phải chèo ngược chiều dòng mới không bị trồi lên cát.\`,
       params:{role:'bendPush',longitudinal:0,lateral:+(outerSign*latSpeed).toFixed(2),ramp,warningDistance:45,bendRadius:b.radius,bendDirection:b.direction}
     }));
     flowBlocked.push({s:bs-8,end:be+8});
@@ -700,7 +703,7 @@ function createLevel(spine,seed){
   ];
 
   return {
-    id,name:spine.name,subtitle:spine.subtitle,length,width,pinchWidth,openWidth,shallowEdge:SHALLOW_EDGE,
+    id,name:spine.name,subtitle:spine.subtitle,length,width,pinchWidth,openWidth,shallowEdge:SHALLOW_EDGE,baseFlow:FLOW.base,
     deadline,standardTime:cleanSeconds,sections,features,encounters,bends,notes,timing,
     seed,mixedAllMechanics:true
   };
@@ -728,6 +731,7 @@ function buildCampaign(seed=DEFAULT_SEED){
     }
   };
   const conflicts=[
+    {id:'V10-01',severity:'material',levels:[1,2,3,4,5,6],location:'Mọi dòng nước tăng 40%',sourceRules:'Chỉ đạo của chủ dự án ngày 2026-12-24',issue:'Dòng nước v0.9 chưa đủ gây mất lái; giới hạn đổi dòng ≤0,5 m/s mỗi 10 m và trần dòng cua 1,45 m/s cản việc tăng dòng.',demoDecision:'Nhân '+viNum(FLOW_SCALE)+' cho dòng nền, ghềnh, luồng xuôi, ngược dòng, dòng xiên, dòng cua, ống xả, cửa gắt và xoáy. Bỏ hai giới hạn trên. Giữ nguyên bề rộng sông và vị trí vật cản.'},
     {id:'V09-01',severity:'material',levels:[1,2,3,4,5,6],location:'Sông siêu hẹp ~14 m (eo 10 m, mở 16–17 m), cắt còn 1–2 trạm nghỉ, dòng cua đẩy bờ ngẫu nhiên & 18 xoáy nối Combo Domino',sourceRules:'Chỉ đạo v0.9 của chủ dự án (nâng độ khó, kéo dài mạch chơi liên tục giữa checkpoint, tránh lặp lại đầu ra xoáy)',issue:'Bản cũ có 22 trạm nghỉ khiến mỗi chặng chỉ ~350 m bị ngắt quãng, ít xoáy (9) và sông 15–18 m vẫn có thể siết thêm.',demoDecision:'Thu hẹp sông nền trung bình ~14 m (15→13,5 m), eo dòng mạnh 10–10,5 m (nước sâu chỉ 7–7,5 m), đoạn mở cửa/xoáy/vịt 16–17 m, cắt còn 10 trạm nghỉ (16 chặng dài 593–805 m), thêm dòng cua đẩy bờ ngẫu nhiên ở ~45% khúc cua và tăng lên 18 xoáy R16 với đầu ra domino đa dạng (cua gắt đẩy bờ / gỗ / đá / vịt / ống xả) cùng nhiều chuỗi Combo Domino khác nhau.'},
     {id:'V08-01',severity:'material',levels:[1,2,3,4,5,6],location:'Mép cát nông liên tục & điều chỉnh ngưỡng gió theo sông hẹp',sourceRules:'Chỉ đạo v0.8–v0.9 của chủ dự án, điều chỉnh dải rộng 18–30 m & ngưỡng gió ≥20 m của v0.5',issue:'Lòng sông hẹp hơn ngưỡng v0.5 để tạo rủi ro trồi bờ cát thực sự khi điều hướng sai.',demoDecision:'Phủ dải cát nông 1,5 m dọc cả hai bờ, giữ đầy đủ lối tránh ≥6 m (≥9 m sau luồng xuôi), giữ vũng xoáy R16 rộng 17 m (lối ngoài đúng 6,0 m) và giữ gió tránh eo 10 m cùng xoáy R16.'},
     {id:'V07-01',severity:'material',levels:[1,2,3,4,5,6],location:'Trộn ngẫu nhiên toàn cơ chế trên cả 6 màn',sourceRules:'Chỉ đạo v0.7 của chủ dự án, thay cấu trúc chia cơ chế theo từng màn của tab 5.8',issue:'Bản đặc tả v0.5 tách mỗi màn một nhóm cơ chế riêng. Chủ dự án yêu cầu mọi màn và mọi chặng đều trộn ngẫu nhiên toàn bộ cơ chế.',demoDecision:'Dùng bộ sinh ngẫu nhiên theo Seed (#20261223 mặc định, đổi trực tiếp trên UI) xáo trộn thứ tự chặng, chuỗi domino, đầu ra xoáy, dòng cua đẩy bờ và thời tiết.'},
@@ -741,7 +745,7 @@ function buildCampaign(seed=DEFAULT_SEED){
     {id:'archive',title:'Bản lưu trữ tọa độ v0.5 nguyên bản (src/map/archive/levels-source-v05.js)',url:'./archive/levels-source-v05.js'}
   ];
   return {
-    version:\`v0.9 · sông siêu hẹp ~14 m & Combo Domino (Seed #\${cleanSeed})\`,
+    version:\`v0.10 · dòng nước ×\${viNum(FLOW_SCALE)} · sông siêu hẹp ~14 m & Combo Domino (Seed #\${cleanSeed})\`,
     seed:cleanSeed,
     defaultSeed:DEFAULT_SEED,
     coordinateSystem:{s:'mét dọc theo đường giữa sông từ bến đi',y:'mét ngang, dương = trái khi đi xuôi dòng',scene:'tích phân cung tròn chính xác theo mét'},
