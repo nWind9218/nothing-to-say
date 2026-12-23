@@ -2,6 +2,23 @@
 
 ## Chưa phát hành
 
+- Tái cấu trúc kho mã chuyên nghiệp để tiếp nhận gói bàn giao **Map v0.9 Final**: tách rõ tài liệu Markdown (`docs/map/`), mã nguồn & dữ liệu bản đồ (`src/map/`) và chuỗi công cụ build/kiểm định (`scripts/map/`, `package.json`, `.gitignore`).
+- Chuẩn hóa toàn bộ tài liệu thiết kế bản đồ sang định dạng Markdown (`.md`), cập nhật liên kết chéo và nhúng sơ đồ tổng quan 6 tuyến sông ([`docs/map/assets/six-river-routes-v09.png`](docs/map/assets/six-river-routes-v09.png)).
+- Cập nhật đường dẫn tương đối theo thư mục gốc kho mã cho các script `solve-v09-spines.mjs`, `build-levels.mjs`, `validate-campaign.mjs`, `check-campaign-geometry.mjs` và bổ sung `export-snapshot.mjs` để tái xuất JSON tĩnh đồng bộ với `src/map/levels.js`.
+- Đăng ký bộ tài liệu và bộ sinh **Map v0.9 Final** làm nguồn `active` trong [danh mục tài liệu](docs/README.md); đánh dấu `deprecated` (kể từ `2026-12-23`) đối với bản tọa độ bố cục Tab 5.8 v0.5 ([`src/map/archive/levels-source-v05.js`](src/map/archive/levels-source-v05.js) và [`docs/map/history/source-spec-tab5-v05.md`](docs/map/history/source-spec-tab5-v05.md)) để truy vết lịch sử.
+- Cập nhật [README.md](README.md) và [skill nothing-to-say](.agents/skills/nothing-to-say/SKILL.md) phản ánh cấu trúc và nguồn `active` mới.
+
+## Thiết kế & Cấu hình Map v0.9 · 2026-12-23
+
+Đây là mốc **tài liệu thiết kế, dữ liệu hình học và bộ sinh bản đồ chiến dịch** (chưa phải bản dựng game vật lý/co-op hoàn chỉnh).
+
+- **Chiến dịch 6 màn `12 km` siêu hẹp & Combo Domino:** Chiều dài `1.500 → 2.500 m`, bề rộng sông nền trung bình `~14 m` (`15,0 → 13,5 m`), eo dòng mạnh `10,0–10,5 m` (nước sâu `7,0–7,5 m`), đoạn mở `16,0–17,0 m`, dải cát nông liên tục `1,5 m` hai bờ.
+- **Nhịp độ chặng dài & chống lặp:** Rút còn `10` trạm nghỉ (`1–2` trạm/màn, `16` chặng dài `593–805 m`), tăng lên `18` xoáy nước R16 với đầu ra đa dạng (`10/18` cua gắt, `8/18` cua thoáng nối domino), bổ sung dòng cua đẩy bờ ngẫu nhiên (`35%–45%` khúc cua) và `7` mẫu chuỗi Combo Domino động.
+- **Bộ sinh theo Seed xác định (`src/map/levels.js`):** Cung cấp `MAP_DATA.buildCampaign(seed)` trên xương sống bất biến [`src/map/data/v09-spines-domino.json`](src/map/data/v09-spines-domino.json) cùng ảnh chụp tĩnh [`src/map/data/map-config-snapshot.json`](src/map/data/map-config-snapshot.json) (Seed mặc định `#20261223`), hỗ trợ đổi Seed không trùng lặp khi hồi sinh tại checkpoint và đồng bộ co-op qua 1 số nguyên Seed.
+- **Kiểm định:** Vượt qua `npm run map:validate` (`50/50` seed + `15`-seed đa dạng chéo: `12.000 m`, `10` trạm nghỉ, `224` cụm, dự toán `64,5 phút` đi sạch / `70,8–86,3 phút` lần đầu) và Hội đồng 3 giám khảo độc lập chấm **`9,80 / 10`** (`500/500` seed, `150/150` màn `NullEngine`, `0` lỗi Blocking/Material).
+
+## Khởi tạo kho mã · 2026-12-22
+
 - Khởi tạo kho mã và README cho game lái xuồng hai người.
 - Đăng ký đặc tả kỹ thuật và sổ tay thuật ngữ làm nguồn active trong [danh mục tài liệu](docs/README.md). Thêm hướng dẫn cho coding agent qua [AGENTS.md](AGENTS.md).
 - Yêu cầu mỗi commit thay đổi dự án cập nhật changelog và kiểm tra changelog trước khi push.
