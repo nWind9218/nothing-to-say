@@ -8,7 +8,7 @@ description: Tra cứu đặc tả và duy trì lịch sử phát triển của 
 ## Tra cứu cơ chế
 
 1. Mở [danh mục nguồn](../../../docs/README.md) trước. Kiểm tra trạng thái của từng nguồn ngay trước khi dùng.
-2. Dùng mục **Đặc tả kỹ thuật game lái thuyền 2 người** cho cơ chế và yêu cầu triển khai. Dùng mục **Thuật ngữ game lái xuồng** để hiểu thuật ngữ, xem ví dụ và đối chiếu mô phỏng. Hai mục dẫn tới artifact gốc và được dùng khi trạng thái là `active`.
+2. Dùng mục **Đặc tả kỹ thuật game lái thuyền 2 người** cho cơ chế điều khiển, vật lý và quy tắc nền. Dùng mục **Thuật ngữ game lái xuồng** để hiểu thuật ngữ, xem ví dụ và đối chiếu mô phỏng. Với thiết kế bản đồ, lộ trình 6 màn, thông số sông, Combo Domino và cơ chế Seed/Checkpoint Respawn, dùng nhóm tài liệu **Map v0.9 Final** (`docs/map/`) và bộ sinh `src/map/levels.js` đã đăng ký `active` trong danh mục.
 3. Khi hai nguồn khác nhau, đọc mục liên quan trong đặc tả trước. Kiểm tra xem thông số trong sổ tay có được ghi là giá trị để chơi thử, hay quyết định trong đặc tả còn chờ duyệt. Ghi rõ điểm chưa chốt nếu nó ảnh hưởng đến phần việc đang làm. Nếu nguồn active không mở được hoặc chưa đủ chi tiết, báo rõ khoảng trống và xin quyết định khi công việc phụ thuộc vào đó.
 4. Bỏ qua mọi nguồn `deprecated` khi tra cứu, thiết kế, triển khai và kiểm thử. Dùng thông tin lưu trong danh mục và changelog để truy vết thay đổi.
 
