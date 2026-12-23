@@ -1,0 +1,730 @@
+{
+  "name": "nothing-to-say-environment",
+  "version": "1.0.0",
+  "approved": "2026-12-24",
+  "engine": {
+    "name": "Babylon.js",
+    "version": "9.40.0"
+  },
+  "units": "metre",
+  "axes": {
+    "runtime": "tay trái; cục bộ +z xuôi dòng, +x bờ phải, +y lên; mặt nước y = 0",
+    "glb": "glTF 2.0 tay phải; +z xuôi dòng, −x bờ phải, +y lên; gốc tại giữa sông, điểm s của vật cản"
+  },
+  "levelData": "../map/levels.js",
+  "loadOrder": [
+    "vendor/babylon.js",
+    "../map/levels.js",
+    "core/kit.js",
+    "core/props.js",
+    "core/environment.js",
+    "shared/mesh-tools.js",
+    "shared/water-fx.js",
+    "obstacles/*.js",
+    "maps/rach-dua-ben-tre/map.js"
+  ],
+  "map": {
+    "id": "rach-dua-ben-tre",
+    "name": "Rạch dừa Bến Tre",
+    "script": "maps/rach-dua-ben-tre/map.js",
+    "preview": "previews/map.jpg",
+    "level": 3,
+    "legs": {
+      "1": {
+        "from": 620,
+        "to": 880
+      },
+      "2": {
+        "from": 858,
+        "to": 1110
+      },
+      "3": {
+        "from": 1096,
+        "to": 1362
+      }
+    },
+    "props": [
+      {
+        "id": "dua-nghieng",
+        "proto": "dng1",
+        "name": "Dừa nghiêng",
+        "model": "models/props/dua-nghieng.glb",
+        "triangles": 3026,
+        "sizeXYZ": [
+          5.51,
+          8.89,
+          6.4
+        ]
+      },
+      {
+        "id": "dua-nghieng-vang",
+        "proto": "dng2",
+        "name": "Dừa nghiêng trái vàng",
+        "model": "models/props/dua-nghieng-vang.glb",
+        "triangles": 3026,
+        "sizeXYZ": [
+          5.51,
+          7.06,
+          6.6
+        ]
+      },
+      {
+        "id": "dua-cao",
+        "proto": "dth1",
+        "name": "Dừa cao",
+        "model": "models/props/dua-cao.glb",
+        "triangles": 2828,
+        "sizeXYZ": [
+          5.51,
+          10.2,
+          5.07
+        ]
+      },
+      {
+        "id": "dua-cao-vang",
+        "proto": "dth2",
+        "name": "Dừa cao lá vàng",
+        "model": "models/props/dua-cao-vang.glb",
+        "triangles": 2828,
+        "sizeXYZ": [
+          5.51,
+          8.62,
+          5.07
+        ]
+      },
+      {
+        "id": "dua-lun",
+        "proto": "dlun",
+        "name": "Dừa lùn",
+        "model": "models/props/dua-lun.glb",
+        "triangles": 2502,
+        "sizeXYZ": [
+          4.33,
+          3.16,
+          4.15
+        ]
+      },
+      {
+        "id": "dua-xa",
+        "proto": "dxa",
+        "name": "Dừa nền xa",
+        "model": "models/props/dua-xa.glb",
+        "triangles": 348,
+        "sizeXYZ": [
+          5.95,
+          7.67,
+          4.9
+        ]
+      },
+      {
+        "id": "dua-nuoc-a",
+        "proto": "nip1",
+        "name": "Dừa nước A",
+        "model": "models/props/dua-nuoc-a.glb",
+        "triangles": 684,
+        "sizeXYZ": [
+          3.7,
+          2.3,
+          3.47
+        ]
+      },
+      {
+        "id": "dua-nuoc-b",
+        "proto": "nip2",
+        "name": "Dừa nước B",
+        "model": "models/props/dua-nuoc-b.glb",
+        "triangles": 884,
+        "sizeXYZ": [
+          3.93,
+          2.48,
+          3.68
+        ]
+      },
+      {
+        "id": "dua-nuoc-cao-a",
+        "proto": "nip3",
+        "name": "Dừa nước cao A",
+        "model": "models/props/dua-nuoc-cao-a.glb",
+        "triangles": 884,
+        "sizeXYZ": [
+          5.38,
+          3.5,
+          5.01
+        ]
+      },
+      {
+        "id": "dua-nuoc-cao-b",
+        "proto": "nip4",
+        "name": "Dừa nước cao B",
+        "model": "models/props/dua-nuoc-cao-b.glb",
+        "triangles": 684,
+        "sizeXYZ": [
+          5,
+          3.25,
+          4.66
+        ]
+      },
+      {
+        "id": "chuoi",
+        "proto": "chuoi",
+        "name": "Cây chuối",
+        "model": "models/props/chuoi.glb",
+        "triangles": 2376,
+        "sizeXYZ": [
+          3.26,
+          2.35,
+          3.18
+        ]
+      },
+      {
+        "id": "bui-sang",
+        "proto": "bui2",
+        "name": "Bụi sáng",
+        "model": "models/props/bui-sang.glb",
+        "triangles": 500,
+        "sizeXYZ": [
+          2.25,
+          1.71,
+          2.15
+        ]
+      },
+      {
+        "id": "bui-dam",
+        "proto": "bui3",
+        "name": "Bụi đậm",
+        "model": "models/props/bui-dam.glb",
+        "triangles": 500,
+        "sizeXYZ": [
+          3.07,
+          2.64,
+          2.9
+        ]
+      },
+      {
+        "id": "hoa-dai",
+        "proto": "hoa",
+        "name": "Cụm hoa dại",
+        "model": "models/props/hoa-dai.glb",
+        "triangles": 1020,
+        "sizeXYZ": [
+          1.15,
+          0.58,
+          0.96
+        ]
+      },
+      {
+        "id": "co",
+        "proto": "co",
+        "name": "Cỏ",
+        "model": "models/props/co.glb",
+        "triangles": 180,
+        "sizeXYZ": [
+          0.56,
+          0.22,
+          0.65
+        ]
+      },
+      {
+        "id": "dua-kho",
+        "proto": "trai0",
+        "name": "Trái dừa khô",
+        "model": "models/props/dua-kho.glb",
+        "triangles": 144,
+        "sizeXYZ": [
+          0.4,
+          0.53,
+          0.4
+        ]
+      },
+      {
+        "id": "dua-tuoi",
+        "proto": "trai3",
+        "name": "Trái dừa tươi",
+        "model": "models/props/dua-tuoi.glb",
+        "triangles": 144,
+        "sizeXYZ": [
+          0.4,
+          0.53,
+          0.4
+        ]
+      },
+      {
+        "id": "cau-ben",
+        "proto": "ben",
+        "name": "Cầu bến thân dừa",
+        "model": "models/props/cau-ben.glb",
+        "triangles": 504,
+        "sizeXYZ": [
+          2.16,
+          1.7,
+          2.93
+        ]
+      },
+      {
+        "id": "nha-la",
+        "proto": "nhala",
+        "name": "Nhà lá",
+        "model": "models/props/nha-la.glb",
+        "triangles": 1184,
+        "sizeXYZ": [
+          4.4,
+          5.08,
+          4.94
+        ]
+      }
+    ]
+  },
+  "obstacles": [
+    {
+      "type": "rock",
+      "id": "da-cuoi-reu",
+      "label": "Đá ngầm",
+      "name": "Đá cuội rêu, cò đậu",
+      "class": "hazard",
+      "script": "obstacles/rock.js",
+      "model": "models/obstacles/rock.glb",
+      "preview": "previews/rock.jpg",
+      "note": "Hòn cuội xám đội mũ rêu, một con cò trắng đứng canh; chấm trắng trên đỉnh cộng vòng bọt báo đá từ xa.",
+      "gameplay": {
+        "radiusM": [
+          0.8,
+          1.15
+        ],
+        "warningM": 45
+      },
+      "triangles": 9454,
+      "sizeXYZ": [
+        7.54,
+        2.82,
+        8.19
+      ]
+    },
+    {
+      "type": "gate",
+      "id": "hang-da-han",
+      "label": "Cửa gắt",
+      "name": "Hàng đá hàn",
+      "class": "hazard",
+      "script": "obstacles/gate.js",
+      "model": "models/obstacles/gate.glb",
+      "preview": "previews/gate.jpg",
+      "note": "Đá tảng xếp kín từ bờ ra, bọt trắng dồn trước chân đá. Cờ đỏ trên phao vàng cắm đúng hai mép khe.",
+      "gameplay": {
+        "gapM": 3,
+        "offsetM": 6,
+        "rowSpacingM": 12,
+        "crossCurrentMps": 1.4,
+        "warningM": 45
+      },
+      "triangles": 22380,
+      "sizeXYZ": [
+        19.39,
+        4.45,
+        17.2
+      ]
+    },
+    {
+      "type": "vortex",
+      "id": "net-co-tranh-dan-gian",
+      "label": "Xoáy nước",
+      "name": "Nét cọ tranh dân gian",
+      "class": "hazard",
+      "script": "obstacles/vortex.js",
+      "model": "models/obstacles/vortex.glb",
+      "preview": "previews/vortex.jpg",
+      "note": "Bậc nước tròn lệch nhau, viền trắng dày như tranh in gỗ, móng sóng cuộn dựng quanh vòng kẹt; càng vào trong màu càng tối.",
+      "gameplay": {
+        "pullRadiusM": 10,
+        "trapRadiusM": 5,
+        "coreRadiusM": 1.5,
+        "suctionMps": 1.12,
+        "maxSwirlMps": 4.2,
+        "warningM": 45
+      },
+      "triangles": 54156,
+      "sizeXYZ": [
+        20,
+        4.52,
+        20
+      ]
+    },
+    {
+      "type": "rapid",
+      "id": "cong-dap-vo",
+      "label": "Ghềnh ngược",
+      "name": "Cống đập vỡ",
+      "class": "hazard",
+      "script": "obstacles/rapid.js",
+      "model": "models/obstacles/rapid.glb",
+      "preview": "previews/rapid.jpg",
+      "note": "Hai trụ cống sọc đỏ trắng và xà ngang cao 4 m đánh dấu đúng lõi; nước xả ào qua cửa cống, đổ ngược về xuồng.",
+      "gameplay": {
+        "entryM": 8,
+        "coreM": 2,
+        "exitM": 6,
+        "coreCurrentMps": -5.04,
+        "warningM": 45
+      },
+      "triangles": 57442,
+      "sizeXYZ": [
+        11.27,
+        6.23,
+        18
+      ]
+    },
+    {
+      "type": "boost",
+      "id": "mui-ten-nang",
+      "label": "Luồng xuôi",
+      "name": "Mũi tên nắng",
+      "class": "flow",
+      "script": "obstacles/boost.js",
+      "model": "models/obstacles/boost.glb",
+      "preview": "previews/boost.jpg",
+      "note": "Mũi tên đất nặn vàng tươi trôi nhanh về phía trước trên thảm nước sáng; to nhất ở đoạn giữa, nơi dòng đẩy đủ +3 m/s.",
+      "gameplay": {
+        "lengthM": 30,
+        "addedCurrentMps": 4.2,
+        "rampM": 10
+      },
+      "triangles": 30688,
+      "sizeXYZ": [
+        12.18,
+        0.95,
+        32
+      ]
+    },
+    {
+      "type": "current",
+      "id": "phao-day-keo",
+      "label": "Dòng đẩy bờ",
+      "name": "Phao dây kéo",
+      "class": "flow",
+      "script": "obstacles/current.js",
+      "model": "models/obstacles/current.glb",
+      "preview": "previews/current.jpg",
+      "note": "Cọc tre sát mép thả dây phao đỏ trắng; dòng kéo dây phao duỗi thẳng về phía sẽ đẩy xuồng, phao càng giật càng mạnh.",
+      "gameplay": {
+        "lateralMps": [
+          1.61,
+          2.03
+        ],
+        "reverseMps": -1.68
+      },
+      "triangles": 9146,
+      "sizeXYZ": [
+        13.86,
+        2.49,
+        42
+      ]
+    },
+    {
+      "type": "shoal",
+      "id": "ghe-chim-lap-cat",
+      "label": "Bãi cạn",
+      "name": "Ghe chìm lấp cát",
+      "class": "hazard",
+      "script": "obstacles/shoal.js",
+      "model": "models/obstacles/shoal.glb",
+      "preview": "previews/shoal.jpg",
+      "note": "Xác ghe gỗ còn cặp mắt vẽ nằm nghiêng, cát lấp nửa thân; ai cũng hiểu lao vào đây sẽ nằm lại như nó.",
+      "gameplay": {
+        "intrusionM": [
+          3.1,
+          5
+        ]
+      },
+      "triangles": 16830,
+      "sizeXYZ": [
+        9.49,
+        3.61,
+        25.4
+      ]
+    },
+    {
+      "type": "narrow",
+      "id": "re-duoc-om-eo",
+      "label": "Eo hẹp",
+      "name": "Rễ đước ôm eo",
+      "class": "terrain",
+      "script": "obstacles/narrow.js",
+      "model": "models/obstacles/narrow.glb",
+      "preview": "previews/narrow.jpg",
+      "note": "Hai hàng đước chụm vào, chùm rễ chân nơm cắm sát mép nước như hàng rào; tán xanh khép lại báo luồng đang thắt.",
+      "gameplay": {
+        "widthM": [
+          10,
+          10.5
+        ],
+        "taperM": 10
+      },
+      "triangles": 44424,
+      "sizeXYZ": [
+        16.58,
+        5.17,
+        33.88
+      ]
+    },
+    {
+      "type": "pipe",
+      "id": "ong-chap-va-xom-cho",
+      "label": "Ống xả",
+      "name": "Ống chắp vá xóm chợ",
+      "class": "hazard",
+      "script": "obstacles/pipe.js",
+      "model": "models/obstacles/pipe.glb",
+      "preview": "previews/pipe.jpg",
+      "note": "Chòi tôn xóm chợ xả nước rửa cá qua dãy tre, ống nhựa, thùng thiếc buộc giẻ màu, chỗ nào cũng rò. Miệng ống là cái ấm nhôm khổng lồ, ngó là biết nước dơ.",
+      "gameplay": {
+        "dirtyRadiusM": 4,
+        "pushRadiusM": 6,
+        "pushMps": 2.1
+      },
+      "triangles": 28968,
+      "sizeXYZ": [
+        12.68,
+        5.1,
+        12
+      ]
+    },
+    {
+      "type": "ducks",
+      "id": "me-trang-dat-nam-con",
+      "label": "Đàn vịt",
+      "name": "Mẹ trắng dắt năm con",
+      "class": "hazard",
+      "script": "obstacles/ducks.js",
+      "model": "models/obstacles/ducks.glb",
+      "preview": "previews/ducks.jpg",
+      "note": "Vịt mẹ trắng dắt năm vịt con vàng lội vòng: một con cưỡi lưng mẹ, con chót ngơ ngác ngó quanh; đọc bằng chuỗi chấm vàng tươi trên nước két.",
+      "gameplay": {
+        "count": 6,
+        "flockWidthM": 3.4,
+        "swimMps": 0.3,
+        "evadeStartM": 4,
+        "evadeMps": 1.2
+      },
+      "triangles": 82988,
+      "sizeXYZ": [
+        3.37,
+        1.54,
+        7.68
+      ]
+    },
+    {
+      "type": "buffalo",
+      "id": "be-chan-trau-thoi-sao",
+      "label": "Trâu ngầm",
+      "name": "Bé chăn trâu thổi sáo",
+      "class": "hazard",
+      "script": "obstacles/buffalo.js",
+      "model": "models/obstacles/buffalo.glb",
+      "preview": "previews/buffalo.jpg",
+      "note": "Thằng bé quàng khăn rằn ngồi lưng trâu thổi sáo; trâu lặn thì nón lá trôi trên mặt nước, ống sáo ló lên phun bong bóng cho người chơi thấy chỗ.",
+      "gameplay": {
+        "periodS": 7,
+        "aboveS": 4,
+        "belowS": 3,
+        "bubbleWarningS": 1.5
+      },
+      "triangles": 48982,
+      "sizeXYZ": [
+        3.08,
+        3.29,
+        4.22
+      ]
+    },
+    {
+      "type": "log",
+      "id": "bo-tram-cot-day",
+      "label": "Gỗ trôi",
+      "name": "Bó tràm cột dây",
+      "class": "hazard",
+      "script": "obstacles/log.js",
+      "model": "models/obstacles/log.glb",
+      "preview": "previews/log.jpg",
+      "note": "Bó cừ tràm sổng bè, đầu cưa vàng tròn như ống nhắm, ba nài dây đỏ; đọc ra ngay một khối cứng nằm chắn ngang.",
+      "gameplay": {
+        "lengthM": 5.5,
+        "periodS": 12,
+        "sweepHalfM": [
+          0.8,
+          1
+        ]
+      },
+      "triangles": 29510,
+      "sizeXYZ": [
+        7.89,
+        2.74,
+        4.75
+      ]
+    },
+    {
+      "type": "rain",
+      "id": "man-mua-trang",
+      "label": "Mưa",
+      "name": "Màn mưa trắng",
+      "class": "weather",
+      "script": "obstacles/rain.js",
+      "model": "models/obstacles/rain.glb",
+      "preview": "previews/rain.jpg",
+      "note": "Màn mưa trắng đục giăng kín hai bờ như rèm vải, lòng sông chừa thoáng; nền xa mờ hẳn nhưng cờ và bọt vẫn nổi.",
+      "gameplay": {
+        "visibility": 0.6,
+        "stormWarningS": 5
+      },
+      "triangles": 2000,
+      "sizeXYZ": [
+        29.12,
+        19.98,
+        66
+      ]
+    },
+    {
+      "type": "wind",
+      "id": "vet-gio-cuon",
+      "label": "Gió xiên",
+      "name": "Vệt gió cuộn",
+      "class": "weather",
+      "script": "obstacles/wind.js",
+      "model": "models/obstacles/wind.glb",
+      "preview": "previews/wind.jpg",
+      "note": "Vệt gió trắng cuộn đuôi như nét bút lông, bay ngang sông kèm lá khô: đầu cuộn chỉ hướng gió xô xuồng.",
+      "gameplay": {
+        "forceN": [
+          75,
+          135
+        ],
+        "rampS": 3
+      },
+      "triangles": 272,
+      "sizeXYZ": [
+        20.43,
+        4.86,
+        56
+      ]
+    },
+    {
+      "type": "waves",
+      "id": "song-bac-dau",
+      "label": "Sóng",
+      "name": "Sóng bạc đầu",
+      "class": "weather",
+      "script": "obstacles/waves.js",
+      "model": "models/obstacles/waves.glb",
+      "preview": "previews/waves.jpg",
+      "note": "Lưỡi sóng ngắn bạc đầu nhô lên rồi tan khắp mặt sông, như gió chướng vừa lùa qua.",
+      "gameplay": {
+        "heightM": 0.15,
+        "visualOnly": true
+      },
+      "triangles": 6192,
+      "sizeXYZ": [
+        12.89,
+        0.16,
+        49.39
+      ]
+    },
+    {
+      "type": "softGate",
+      "id": "vit-phao-khan-ran",
+      "label": "Phao mềm",
+      "name": "Vịt phao khăn rằn",
+      "class": "harmless",
+      "script": "obstacles/softGate.js",
+      "model": "models/obstacles/softGate.glb",
+      "preview": "previews/softGate.jpg",
+      "note": "Hai chú vịt bơm hơi to tướng quàng khăn rằn, quay mặt đón xuồng, kéo theo vịt con. Bóng, tròn, vui; to gấp nhiều lần vịt thật nên không lẫn.",
+      "gameplay": {
+        "widthM": 4
+      },
+      "triangles": 43808,
+      "sizeXYZ": [
+        10.76,
+        2.4,
+        3.43
+      ]
+    },
+    {
+      "type": "hyacinth",
+      "id": "cum-nho-rai-rac",
+      "label": "Lục bình",
+      "name": "Cụm nhỏ rải rác",
+      "class": "harmless",
+      "script": "obstacles/hyacinth.js",
+      "model": "models/obstacles/hyacinth.glb",
+      "preview": "previews/hyacinth.jpg",
+      "note": "Mười cụm nhỏ thong thả trôi so le, mỗi cụm kéo vệt nước mảnh; đọc tốc độ và hướng dòng rõ mà mặt sông vẫn thoáng.",
+      "gameplay": {},
+      "triangles": 44630,
+      "sizeXYZ": [
+        7.1,
+        1.72,
+        21.99
+      ]
+    },
+    {
+      "type": "net",
+      "id": "luoi-phoi-coc-truc",
+      "label": "Lưới cá",
+      "name": "Lưới phơi cọc trúc",
+      "class": "harmless",
+      "script": "obstacles/net.js",
+      "model": "models/obstacles/net.glb",
+      "preview": "previews/net.jpg",
+      "note": "Cọc trúc mảnh ngả ra ngoài, lưới vắt võng giữa các cọc, phao trắng viền dưới. Nhìn thoáng, mềm, thấy được nước phía sau.",
+      "gameplay": {
+        "corridorM": 6
+      },
+      "triangles": 42656,
+      "sizeXYZ": [
+        7.9,
+        2.67,
+        22.18
+      ]
+    },
+    {
+      "type": "raft",
+      "id": "be-than-chuoi",
+      "label": "Bè chuối",
+      "name": "Bè thân chuối",
+      "class": "harmless",
+      "script": "obstacles/raft.js",
+      "model": "models/obstacles/raft.glb",
+      "preview": "previews/raft.jpg",
+      "note": "Năm thân chuối ghép đòn tre, chồi non còn mọc, chở buồng chuối và tàu lá; xanh nõn, mặt cắt trắng kem, nhìn là biết mềm.",
+      "gameplay": {
+        "driftMps": 0.3
+      },
+      "triangles": 16170,
+      "sizeXYZ": [
+        2.76,
+        0.88,
+        6.63
+      ]
+    },
+    {
+      "type": "rest",
+      "id": "quan-nuoc-vong",
+      "label": "Trạm nghỉ",
+      "name": "Quán nước võng",
+      "class": "station",
+      "script": "obstacles/rest.js",
+      "model": "models/obstacles/rest.glb",
+      "preview": "previews/rest.jpg",
+      "note": "Chòi lá mái rộng, hai cái võng đong đưa, tủ dừa trái và ghế nhựa màu. Hai cờ xanh và hàng phao vàng báo khúc nước lặng, tấp vô nghỉ.",
+      "gameplay": {
+        "lengthM": 30,
+        "stopS": 2,
+        "stopMaxMps": 1,
+        "angerDelta": -25
+      },
+      "triangles": 38484,
+      "sizeXYZ": [
+        23.33,
+        7.14,
+        23.47
+      ]
+    }
+  ]
+}

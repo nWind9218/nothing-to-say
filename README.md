@@ -1,6 +1,8 @@
 # Nothing to Say (*Hai Người Một Xuồng*)
 
-Dự án game co-op lái xuồng hai người. Kho mã hiện lưu trữ đặc tả dự án, gói cấu hình chiến dịch 6 màn **Map v0.9 Final** (`12 km`), bộ sinh bản đồ xác định theo Seed, module hình học 3D minh họa và bộ kiểm định tự động.
+Dự án game co-op lái xuồng hai người. Kho mã hiện có dữ liệu chiến dịch 6 màn (`12 km`, bố cục v0.9, dòng nước v0.10), mô phỏng vật lý xuồng, và template khung cảnh 3D Rạch dừa Bến Tre với 20 vật cản. Chưa phải game chơi được.
+
+**Xem trước: [đã có gì và chưa có gì](docs/STATUS.md).**
 
 ![Tổng quan 6 tuyến sông chiến dịch v0.9](docs/map/assets/six-river-routes-v09.png)
 
@@ -16,6 +18,8 @@ nothing-to-say/
 ├── package.json                               # Khai báo lệnh build & kiểm định map
 ├── docs/
 │   ├── README.md                              # Danh mục nguồn tài liệu (active / deprecated)
+│   ├── STATUS.md                              # Đã có gì, chưa có gì
+│   ├── physics/                               # Báo cáo kiểm chứng vật lý
 │   └── map/
 │       ├── README.md                          # Cổng tài liệu thiết kế Map v0.9 Final
 │       ├── overview.md                        # Tiến hóa v0.5 -> v0.9 & kết quả kiểm định (9,80/10)
@@ -28,6 +32,8 @@ nothing-to-say/
 │           ├── council-review-log.md          # Nhật ký đánh giá 4 vòng của Hội đồng 3 giám khảo
 │           └── source-spec-tab5-v05.md        # Trích xuất đặc tả gốc Tab 5 v0.5 (lưu trữ truy vết)
 ├── src/
+│   ├── physics/                               # Vật lý xuồng, dòng chảy, 20 kịch bản kiểm chứng
+│   ├── environment/                           # Template khung cảnh 3D, 20 vật cản, .glb, trang chạy thử
 │   └── map/
 │       ├── levels.js                          # [CHÍNH] Bộ sinh chiến dịch theo Seed: MAP_DATA.buildCampaign(seed)
 │       ├── scene.js                           # Module dựng cảnh 3D Babylon.js & toán học hình học sông
@@ -37,6 +43,8 @@ nothing-to-say/
 │       └── archive/
 │           └── levels-source-v05.js           # Lưu trữ nguyên bản tọa độ v0.5 (chỉ đối chiếu lịch sử)
 └── scripts/
+    ├── physics/                               # Kiểm tra vật lý, dòng chảy 12 km, quay video
+    ├── environment/                           # Kiểm tra và xuất asset khung cảnh
     └── map/
         ├── solve-v09-spines.mjs               # Giải xương sống 6 tuyến sông v0.9
         ├── build-levels.mjs                   # Biên dịch src/map/levels.js từ xương sống JSON
@@ -49,6 +57,9 @@ nothing-to-say/
 
 ## Tài liệu dự án
 
+- [Trạng thái: đã có và chưa có](docs/STATUS.md)
+- [Vật lý xuồng và dòng chảy](src/physics/README.md) · [Báo cáo kiểm chứng](docs/physics/boat-physics-evidence.md)
+- [Gói khung cảnh Rạch dừa Bến Tre](src/environment/README.md)
 - [Danh mục nguồn và trạng thái (`active` / `deprecated`)](docs/README.md)
 - [Tài liệu thiết kế & tích hợp Map v0.9 Final](docs/map/README.md)
 - [Đặc tả 21 cơ chế, thông số sông & Combo Domino](docs/map/mechanics-and-parameters.md)
@@ -72,5 +83,8 @@ const level = campaign.levels.find((l) => l.id === 1);
 ```bash
 npm run map:validate        # Kiểm định 50 seed + đa dạng chéo 15 seed
 npm run map:rebuild         # Build lại levels.js, xuất snapshot JSON và chạy kiểm định
+npm run physics:check       # 49 phép đo vật lý xuồng
+npm run physics:flow        # Kiểm tra dòng chảy trên đủ 12 km
+npm run env:check           # Kiểm tra gói khung cảnh và file .glb
 npm run map:check-geometry  # Kiểm định hình học 3D bằng Babylon.js NullEngine (cần cài babylonjs)
 ```

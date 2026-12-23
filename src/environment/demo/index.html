@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rạch dừa Bến Tre — Nothing to Say</title><script src="../loader.js" data-preview></script>
+<style>.nhay{position:absolute;left:18px;top:264px;width:172px;pointer-events:auto;display:grid;gap:6px}.nhay div{display:grid;grid-template-columns:2fr 1fr 1fr;gap:5px}.nhay button,.nhay select{font:inherit;font-size:13px;min-height:38px;border:0;border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer;width:100%;padding:0 6px}.nhay [aria-pressed=true]{background:var(--yel)}@media(max-width:860px){.nhay{top:70px;width:150px}}</style></head>
+<body><script>
+(function () {
+  var Q = NTS.query, M = NTS.maps['rach-dua-ben-tre'], s = +Q.get('s'), leg = +Q.get('doan') || (s > 1105 ? 3 : s > 868 ? 2 : 1); if (!M.legs[leg]) leg = 1;
+  NTS.map(M.config(leg)); if (Q.has('shot') || Q.has('shotui')) return;
+  var bar = document.createElement('div'); bar.className = 'hide nhay';
+  bar.innerHTML = '<div role="group" aria-label="Chặng">' + [1, 2, 3].map(function (i) { return '<button data-d="' + i + '" aria-pressed="' + (i === leg) + '" title="Chặng ' + i + '">' + (i === 1 ? 'Chặng 1' : i) + '</button>'; }).join('') + '</div><select aria-label="Tới vật cản"><option value="">Tới vật cản…</option>' + M.stops.map(function (q, i) { return '<option value="' + i + '">' + q[0] + '</option>'; }).join('') + '</select>';
+  document.getElementById('hud').append(bar);
+  bar.addEventListener('click', function (e) { var d = e.target.closest('[data-d]'); if (d) { e.stopPropagation(); location.search = '?doan=' + d.dataset.d; } });
+  bar.querySelector('select').addEventListener('change', function () { if (this.value === '') return; var q = M.stops[+this.value]; if (q[1] === leg) { NTS_GOTO(q[2], 'lai'); this.value = ''; this.blur(); } else location.search = '?doan=' + q[1] + '&s=' + q[2]; });
+})();
+</script></body></html>

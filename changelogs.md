@@ -2,6 +2,15 @@
 
 ## Chưa phát hành
 
+- Thêm tài liệu trạng thái [đã có và chưa có](docs/STATUS.md), hướng dẫn dùng [vật lý xuồng](src/physics/README.md) và lệnh `physics:flow` kiểm tra dòng chảy trên đủ 12 km. Giao diện 3D cho cả 12 km chưa làm, hiện chỉ có template 742 m của màn 3.
+- **Map v0.10 · tăng 40% mọi dòng nước** theo chỉ đạo của chủ dự án để tăng cảm giác mất lái, áp dụng cho cả 6 màn: dòng nền `0,5 → 0,7`, ghềnh `−3,6 → −5,04`, luồng xuôi `+3 → +4,2`, ngược dòng và dòng xiên `1,2 → 1,68`, dòng cua `1,15–1,45 → 1,61–2,03`, ống xả `1,5 → 2,1`, cửa gắt `1 → 1,4`, xoáy hút `0,8 → 1,12` và xoáy `3 → 4,2` m/s. Bỏ giới hạn đổi dòng `0,5 m/s` mỗi `10 m` và trần dòng cua `1,45 m/s` trong bộ kiểm định. Bề rộng sông và vị trí vật cản không đổi. Chỉnh mức tăng bằng `FLOW_SCALE` trong `scripts/map/build-levels.mjs`.
+- Mô phỏng vật lý đọc dòng nền, cửa gắt và xoáy từ dữ liệu map. Kịch bản kiểm chứng cập nhật theo v0.10.
+- Thêm gói khung cảnh **Rạch dừa Bến Tre v1.0.0** ([`src/environment/`](src/environment/README.md)) theo mẫu chủ dự án chốt ngày 2026-12-24: 1 map màn 3 chia ba chặng (s = 620–1.362 m), 20 vật cản, `manifest.json`, API `NTS.createEnvironment`, trang chạy thử và 39 file `.glb`. Gói chỉ có phần nhìn, chưa có va chạm và vật lý.
+- Thêm lệnh `env:check`, `env:check:browser`, `env:export` trong `scripts/environment/`.
+- Thêm mô phỏng vật lý xuồng ([`src/physics/`](src/physics/boat-physics.js)), 20 kịch bản tương tác với vật cản, dòng nước, thời tiết và công cụ quay video kiểm chứng. Kết quả hiện hành xem [báo cáo](docs/physics/boat-physics-evidence.md). Đây là bản kiểm chứng, chưa nối vào điều khiển của người chơi.
+- Đàn vịt trong gói khung cảnh nhận điều khiển từ game qua `root.metadata.drive`.
+- Khung cảnh và vật cản được chọn từ 10 map mẫu và 100 mẫu vật cản. Các mẫu không chọn và video kiểm chứng không nằm trong kho mã.
+- Đăng ký gói khung cảnh làm nguồn `active` trong [danh mục tài liệu](docs/README.md).
 - Tái cấu trúc kho mã chuyên nghiệp để tiếp nhận gói bàn giao **Map v0.9 Final**: tách rõ tài liệu Markdown (`docs/map/`), mã nguồn & dữ liệu bản đồ (`src/map/`) và chuỗi công cụ build/kiểm định (`scripts/map/`, `package.json`, `.gitignore`).
 - Chuẩn hóa toàn bộ tài liệu thiết kế bản đồ sang định dạng Markdown (`.md`), cập nhật liên kết chéo và nhúng sơ đồ tổng quan 6 tuyến sông ([`docs/map/assets/six-river-routes-v09.png`](docs/map/assets/six-river-routes-v09.png)).
 - Cập nhật đường dẫn tương đối theo thư mục gốc kho mã cho các script `solve-v09-spines.mjs`, `build-levels.mjs`, `validate-campaign.mjs`, `check-campaign-geometry.mjs` và bổ sung `export-snapshot.mjs` để tái xuất JSON tĩnh đồng bộ với `src/map/levels.js`.
