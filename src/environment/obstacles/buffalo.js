@@ -68,7 +68,7 @@
     var ph0 = (o.f && o.f.phase) || 0, depth = c.depth || 2.6;
     /* step(t) → {p: pha 0–7, h: độ cao thân, up: 0 lặn … 1 nổi} */
     b.step = function (t) {
-      var p = (((t + ph0) % 7) + 7) % 7, up = p < 4 ? 1 : p < 4.35 ? 1 - (p - 4) / 0.35 : p < 6.65 ? 0 : (p - 6.65) / 0.35, e = 1 - Math.pow(1 - up, 2), dive = p >= 4 && p < 4.35;
+      var p = (((t + ph0) % 7) + 7) % 7; if (o.root.metadata && o.root.metadata.down) p = 5; /* xuồng đang đè: bỏ lượt trồi này */ var up = p < 4 ? 1 : p < 4.35 ? 1 - (p - 4) / 0.35 : p < 6.65 ? 0 : (p - 6.65) / 0.35, e = 1 - Math.pow(1 - up, 2), dive = p >= 4 && p < 4.35;
       var over = p < 0.6 ? 0.14 * Math.sin(p / 0.6 * Math.PI) : 0; // nảy nhẹ khi vừa trồi
       rig.position.y = -depth * (1 - e) + over + 0.035 * Math.sin(t * 1.7) * up; rig.rotation.x = (dive ? 0.42 : -0.3) * (1 - up) + 0.02 * Math.sin(t * 1.3); rig.rotation.z = 0.025 * Math.sin(t * 1.05); rig.setEnabled(up > 0.02);
       b.rings.forEach(function (r) { r.setEnabled(up > 0.5); });

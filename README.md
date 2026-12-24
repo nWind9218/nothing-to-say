@@ -1,10 +1,40 @@
 # Nothing to Say (*Hai Người Một Xuồng*)
 
-Dự án game co-op lái xuồng hai người. Kho mã hiện có dữ liệu chiến dịch 6 màn (`12 km`, bố cục v0.9, dòng nước v0.10), mô phỏng vật lý xuồng, và template khung cảnh 3D Rạch dừa Bến Tre với 20 vật cản. Chưa phải game chơi được.
+Game co-op lái xuồng trên trình duyệt. Tập với Bạn Máy hoặc rủ một người bạn chở Khoa qua 6 màn dài tổng cộng 12 km trên rạch dừa Bến Tre. Xem [hướng dẫn chơi](docs/huong-dan-choi.md).
 
 **Xem trước: [đã có gì và chưa có gì](docs/STATUS.md).**
 
 ![Tổng quan 6 tuyến sông chiến dịch v0.9](docs/map/assets/six-river-routes-v09.png)
+
+---
+
+## Chơi thử
+
+Cần Node.js 18 trở lên. Các tệp Blender và phim mẫu tập trung ở [art/characters](art/characters/README.md).
+
+```powershell
+npm ci
+npm run play
+```
+
+Mở `http://127.0.0.1:4200/`, tạo phòng rồi gửi link cho bạn. Hai máy cùng mạng nội bộ thì chạy `npm run play:lan`. Cách điều khiển, sơ đồ mã và số đo ở [docs/game.md](docs/game.md).
+
+## Cộng tác từ bản đã clone
+
+Lưu công việc đang dở vào nhánh riêng trước khi cập nhật. Trong thư mục dự án có cây làm việc sạch, chạy lần lượt các lệnh sau.
+
+```powershell
+git fetch origin main
+git switch main
+git merge --ff-only origin/main
+git switch -c feat/ten-tinh-nang
+npm ci
+npm run play
+```
+
+Đổi `feat/ten-tinh-nang` thành tên nhánh riêng. Nếu Git báo hai nhánh đã phân kỳ, dừng để đối chiếu các commit cục bộ trước khi hợp nhất. Lệnh fetch riêng chỉ cập nhật tham chiếu từ xa.
+
+Đọc [AGENTS.md](AGENTS.md) và [danh mục nguồn](docs/README.md) trước khi sửa. Mở terminal thứ hai, chạy `npm run game:test` và `npm run characters:test`. Khi sửa cân bằng, chạy thêm `npm run game:test:balance`. Ghi thay đổi vào [changelogs.md](changelogs.md) cùng commit rồi mở pull request về `main`.
 
 ---
 

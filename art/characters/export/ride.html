@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lái thử · cả đội trên xuồng</title>
+<style>
+  :root { --ink: #0b3939; --paper: #fff9e6; --go: #076e73; }
+  * { box-sizing: border-box; }
+  body { margin: 0; overflow: hidden; font: 15px/1.4 "Segoe UI", system-ui, sans-serif; background: #9fd8cf; color: var(--ink); }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; outline: none; touch-action: none; }
+  .bar { position: fixed; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--paper); border-radius: 12px; padding: 8px; }
+  #top { left: 16px; top: 16px; max-width: 46vw; }
+  .keys { bottom: 16px; width: 252px; gap: 6px; }
+  .keys h2 { width: 100%; margin: 0; font-size: 14px; }
+  .keys button { flex: 1 0 30%; min-height: 36px; padding: 4px 6px; font-size: 14px; white-space: nowrap; }
+  #bow { left: 16px; }
+  #stern { right: 16px; }
+  button { font: inherit; min-height: 40px; padding: 6px 12px; border: 1px solid #0b393944; border-radius: 8px; background: #fff; color: inherit; cursor: pointer; }
+  button[aria-pressed=true], button.held { background: var(--go); border-color: var(--go); color: #fff; }
+  button:focus-visible { outline: 3px solid #ed4929; outline-offset: 2px; }
+  kbd { font: 600 12px/1 inherit; opacity: .7; margin-left: 6px; }
+  #now { font-variant-numeric: tabular-nums; padding: 0 8px; min-width: 22ch; }
+  #face { position: fixed; border: 4px solid var(--paper); border-radius: 12px; pointer-events: none; }
+  #face span { position: absolute; left: 0; bottom: 0; background: var(--paper); padding: 2px 10px 0; border-radius: 0 10px 0 0; font-weight: 600; }
+  #face[hidden] { display: none; }
+  button:disabled { opacity: .4; cursor: default; }
+  #views, .more { display: contents; }
+  button.fold { display: none; }
+  /* Màn hình hẹp hoặc thấp: hai bảng chia đôi bề ngang, góc nhìn và phản ứng thu gọn. */
+  @media (max-width: 760px), (max-height: 600px) {
+    #top { left: 8px; top: 8px; max-width: min(300px, calc(100vw - min(36vh, 46vw) - 36px)); gap: 4px; padding: 6px; }
+    #face span { display: none; }
+    .bar button { min-height: 36px; padding: 2px 6px; font-size: 13px; }
+    #now { min-width: 0; width: 100%; padding: 0 2px; font-size: 13px; }
+    .keys { bottom: 8px; width: min(252px, calc(50vw - 12px)); gap: 4px; padding: 6px; }
+    #bow { left: 8px; }
+    #stern { right: 8px; }
+    .keys h2 { font-size: 13px; }
+    .keys button { flex-basis: 40%; }
+    .keys kbd { display: none; }
+    .bar button.fold { display: block; }
+    .keys button.fold { flex-basis: 100%; }
+    #views, .more { display: none; }
+    #views.open, .more.open { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
+    .keys h2.reactions { display: none; }
+    /* Đang chọn góc thì bảng trên được rộng hết phần còn lại, bên trái khung mặt. */
+    #top:has(#views.open) { max-width: calc(100vw - min(36vh, 46vw) - 36px); }
+  }
+  @media (max-height: 600px) and (orientation: landscape) {
+    .keys button { flex-basis: 30%; }
+  }
+</style>
+<canvas id="view"></canvas>
+<div id="face" hidden><span>Anh Khoa</span></div>
+<div class="bar" id="top"><output id="now">Đang tải…</output></div>
+<div class="bar keys" id="bow"><h2>Điều hướng</h2></div>
+<div class="bar keys" id="stern"><h2>Điều tốc</h2></div>
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+<script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
+<script type="module">
+import { createCrew, UNIT, ROLES } from './crew-babylon.mjs';
+import { director, keys, handling } from '../play/controls.mjs';
+
+const $ = id => document.getElementById(id);
+const { Vector3, Color3, Color4 } = BABYLON;
+const query = new URLSearchParams(location.search);
+const engine = new BABYLON.Engine($('view'), true);
+const scene = new BABYLON.Scene(engine);
+scene.useRightHandedSystem = true;
+scene.clearColor = Color4.FromHexString('#bfe9e0ff');
+scene.fogMode = BABYLON.Scene.FOGMODE_LINEAR;
+scene.fogColor = Color3.FromHexString('#bfe9e0');
+scene.fogStart = 30; scene.fogEnd = 90;
+const sky = new BABYLON.HemisphericLight('sky', new Vector3(0, 1, .3), scene);
+sky.intensity = 1.1; sky.groundColor = new Color3(.45, .5, .45);
+const sun = new BABYLON.DirectionalLight('sun', new Vector3(.45, -1, -.55), scene);
+sun.intensity = 2;
+
+// Sông thử: mặt nước có vệt để thấy tốc độ, hai bờ có cọc cách nhau 5 m.
+const paint = (name, hex) => {
+  const m = new BABYLON.StandardMaterial(name, scene);
+  m.diffuseColor = Color3.FromHexString(hex); m.specularColor = Color3.Black();
+  return m;
+};
+const water = BABYLON.MeshBuilder.CreateGround('water', { width: 400, height: 400 }, scene);
+const wave = new BABYLON.DynamicTexture('wave', 512, scene, true);
+{
+  const g = wave.getContext();
+  g.fillStyle = '#45b3a8'; g.fillRect(0, 0, 512, 512);
+  g.strokeStyle = '#7fd3c7'; g.lineWidth = 5; g.lineCap = 'round';
+  for (let i = 0; i < 26; i++) {
+    const x = (i * 197) % 440 + 10, y = (i * 113) % 490 + 10, w = 18 + (i * 31) % 40;
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - 7, x + w, y); g.stroke();
+  }
+  wave.update();
+}
+wave.wrapU = wave.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
+wave.uScale = wave.vScale = 50;
+wave.anisotropicFilteringLevel = 8;
+water.material = paint('water', '#ffffff');
+water.material.diffuseTexture = wave;
+water.position.y = -.24 * UNIT;
+const bank = paint('bank', '#7a6238'), grass = paint('grass', '#2f6636'), wood = paint('wood', '#5c3018');
+for (const side of [-1, 1]) {
+  const land = BABYLON.MeshBuilder.CreateBox('land', { width: 400, height: 1, depth: 30 }, scene);
+  land.position.set(0, -.2, side * 26); land.material = bank;
+  const top = BABYLON.MeshBuilder.CreateBox('top', { width: 400, height: 1, depth: 28 }, scene);
+  top.position.set(0, .1, side * 27); top.material = grass;
+}
+const post = BABYLON.MeshBuilder.CreateCylinder('post', { height: 1.6, diameter: .18, tessellation: 10 }, scene);
+post.material = wood;
+const spots = [];
+for (let x = -20; x <= 180; x += 5) for (const z of [-10.6, 10.6]) spots.push(...BABYLON.Matrix.Translation(x, .5, z).asArray());
+post.thinInstanceSetBuffer('matrix', new Float32Array(spots), 16, true);
+
+// Vệt gió: thấy được gió thổi từ đâu tới thì mới hiểu vì sao Anh Khoa bay.
+const air = BABYLON.MeshBuilder.CreateBox('air', { width: 1, height: .022, depth: .022 }, scene);
+air.material = paint('air', '#ffffff');
+air.material.emissiveColor = Color3.White();
+air.material.alpha = 0;
+air.alwaysSelectAsActiveMesh = true;
+const STREAKS = 46, streaks = new Float32Array(STREAKS * 16);
+air.thinInstanceSetBuffer('matrix', streaks, 16, false);
+let blown = 0;
+function showWind(dt, { x, y }, [wx, wy]) {
+  const speed = Math.hypot(wx, wy);
+  air.material.alpha = Math.max(0, Math.min(.75, (speed - 7) / 14));
+  air.isVisible = air.material.alpha > .01;
+  if (!air.isVisible) return;
+  blown += speed * dt;
+  const c = wx / speed, s = -wy / speed, length = .5 + speed * .055;
+  for (let i = 0; i < STREAKS; i++) {
+    // Mỗi vệt có làn riêng, chạy theo gió rồi quay vòng quanh xuồng.
+    const lane = ((i * 7.31) % 18) - 9, h = .35 + (i * 1.37) % 3.6;
+    const along = ((i * 5.77 + blown * (.8 + (i % 5) * .1)) % 22) - 11;
+    streaks.set([c * length, 0, s * length, 0, 0, 1, 0, 0, -s, 0, c, 0,
+      x + c * along - s * lane, h, -y + s * along + c * lane, 1], i * 16);
+  }
+  air.thinInstanceBufferUpdated('matrix');
+}
+
+const lod = query.get('lod') ? '.lod1' : '';
+const files = Object.fromEntries(await Promise.all([...ROLES, 'boat'].map(async name =>
+  [name, await BABYLON.SceneLoader.ImportMeshAsync('', 'glb/', name + lod + '.glb', scene)])));
+const crew = createCrew(files);
+const shade = new BABYLON.ShadowGenerator(1024, sun);
+shade.usePercentageCloserFiltering = true;
+shade.bias = .004; shade.normalBias = .01;
+sun.autoCalcShadowZBounds = true;
+for (const m of crew.meshes) { shade.addShadowCaster(m, false); m.receiveShadows = true; }
+water.receiveShadows = true;
+await crew.warm();
+
+const run = director(crew.clips);
+run.set('manual', 0);
+
+// Các góc để so sánh. Khoảng cách tính bằng mét, sau và trên tâm xuồng.
+// turn: xoay quanh xuồng để đầu người không che đá phía trước, tính bằng radian.
+// Góc thấp và thẳng (cao 2,9 m) đã bị loại: đá cách mũi 5 m bị ba cái đầu che kín.
+const SHOTS = {
+  // Góc chủ dự án chọn: từ `mid`, chếch để mũi xuồng hướng lên bên trái, ngẩng thấy trời, lùi xa hơn.
+  hero: { name: 'Thẳng chếch trái + mặt Khoa', back: 7.4, up: 4.5, ahead: 2.4, look: 1, fov: .9, turn: -.18, face: true },
+  tilt: { name: 'Chếch + mặt Khoa', back: 5.6, up: 3.8, ahead: 2.2, look: .35, fov: .8, turn: .3, face: true },
+  mid: { name: 'Thẳng, cao vừa + mặt Khoa', back: 5.6, up: 4.2, ahead: 2.4, look: .3, fov: .8, face: true },
+  high: { name: 'Cao sau đuôi', back: 4.6, up: 6.2, ahead: .6, look: .5, fov: .8 },
+};
+let shot = SHOTS[query.get('cam')] ? query.get('cam') : 'hero';
+const cam = new BABYLON.UniversalCamera('main', new Vector3(-8, 4, 0), scene);
+const close = new BABYLON.UniversalCamera('close', new Vector3(), scene);
+cam.minZ = close.minZ = .1; cam.maxZ = 200; close.maxZ = 60; close.fov = .52;
+
+// Khung mặt chỉ vẽ lưới Anh Khoa trên nền riêng, nên mũ và gờ xuồng không che được.
+// Bit này nằm ngoài mặt nạ mặc định, camera chính không vẽ nền của khung mặt.
+const FACE = 0x20000000;
+for (const m of crew.meshes) if (m.parent?.name === 'NPC') m.layerMask |= FACE;
+close.layerMask = FACE;
+const tile = new BABYLON.DynamicTexture('tile', 4, scene, false);
+tile.getContext().fillStyle = '#bfe9e0';
+tile.getContext().fillRect(0, 0, 4, 4);
+tile.update();
+const backdrop = new BABYLON.Layer('backdrop', null, scene, true);
+backdrop.texture = tile;
+backdrop.layerMask = FACE;
+
+const TENSE = /^NPC\.(sway|splash|grip|climb|fall|mood[45]|quit)/;
+let size = 0, heading = 0, focus = null, gaze = null, then = 0;
+function frameCamera(dt, cut) {
+  const { x, y, yaw } = run.boat, s = SHOTS[shot];
+  // Làm mượt theo giờ mô phỏng: không phụ thuộc số khung hình, và camera đứng yên
+  // ở khung hình không có bước 60 Hz nào, nên xuồng không nhấp nhô trong khung.
+  const step = cut ? 0 : clock - then;
+  then = clock;
+  const ease = rate => cut ? 1 : 1 - Math.exp(-rate * step);
+  // Điểm bám trễ nhẹ sau xuồng để va đá và tăng ga không giật hình.
+  focus = cut || !focus ? { x, y } :
+    { x: focus.x + (x - focus.x) * ease(7), y: focus.y + (y - focus.y) * ease(7) };
+  // Camera quay chậm hơn xuồng để người lái thấy mũi xuồng đang đổi hướng.
+  heading += Math.atan2(Math.sin(yaw - heading), Math.cos(yaw - heading)) * ease(4);
+  const at = (d, h, a = heading) => new Vector3(focus.x + Math.cos(a) * d, h, -(focus.y + Math.sin(a) * d));
+  cam.position.copyFrom(at(-s.back, s.up, heading + (s.turn ?? 0)));
+  cam.setTarget(at(s.ahead, s.look));
+  cam.fov = s.fov * (engine.getAspectRatio(cam) < 1 ? 1.35 : 1);
+  scene.activeCameras = s.face ? [cam, close] : [cam];
+  $('face').hidden = !s.face;
+  if (!s.face) return;
+
+  // Khung mặt nằm góc trên bên phải, to ra khi Anh Khoa gặp chuyện.
+  const w = engine.getRenderWidth(), h = engine.getRenderHeight(), px = w / innerWidth;
+  const want = TENSE.test(run.state.NPC.clip) ? .36 : .25;
+  size = cut || !size ? want : size + (want - size) * (1 - Math.exp(-7 * dt));
+  const box = Math.min(Math.max(size * h, 128 * px), .46 * w), gap = 16 * px;
+  close.viewport = new BABYLON.Viewport((w - box - gap) / w, (h - box - gap) / h, box / w, box / h);
+  Object.assign($('face').style, { right: '12px', top: '12px', width: box / px + 8 + 'px', height: box / px + 8 + 'px' });
+  const M = crew.root.computeWorldMatrix(true);
+  const world = ([a, b, c]) => Vector3.TransformCoordinates(new Vector3(a, c, -b), M);
+  const { center, forward } = crew.face('NPC');
+  // Chỉ làm mượt hướng nhìn, trong không gian xuồng. Vị trí luôn tính từ tâm mặt hiện tại,
+  // nên camera giữ đúng khoảng cách và không cắt ngang qua đầu khi mặt quay nhanh.
+  const k = gaze ? ease(9) : 1;
+  const mix = forward.map((f, i) => gaze ? gaze[i] + (f - gaze[i]) * k : f);
+  const length = Math.hypot(...mix);
+  gaze = length > .05 ? mix.map(v => v / length) : forward;
+  // Chặn góc nhìn gần thẳng đứng, camera nhìn thẳng xuống sẽ xoay loạn.
+  const flat = Math.hypot(gaze[0], gaze[1]) || 1, rise = Math.max(-.7, Math.min(.7, gaze[2]));
+  const span = Math.sqrt(1 - rise * rise) / flat;
+  const from = [gaze[0] * span, gaze[1] * span, rise];
+  close.position = world(center.map((c, i) => c + from[i] * 3.5));
+  close.setTarget(world(center));
+  // Anh Khoa chìm dưới mặt nước rồi thì không còn gì để xem.
+  if (center[2] < -.24) { scene.activeCameras = [cam]; $('face').hidden = true; }
+}
+
+let clock = 0, cut = true, seen = -1;
+function tick() {
+  const before = run.scene;
+  run.tick();
+  clock += 1 / 60;
+  if (before !== run.scene || run.frame < seen) cut = true;
+  seen = run.frame;
+}
+// Xuồng nghiêng về phía người đang đu mạn và phía gió đẩy, chỉ là phần nhìn.
+let heel = 0;
+function show(dt) {
+  const { x, y, yaw, u, v } = run.boat;
+  crew.root.position.set(x, 0, -y);
+  const wind = run.wind, guest = run.state.NPC;
+  const leeward = (wind[0] * Math.sin(yaw) - wind[1] * Math.cos(yaw)) / 25;
+  const load = guest.state === 'grip' && guest.anchor.y ? -Math.sign(guest.anchor.y) : 0;
+  heel += (.035 * load + .035 * leeward - heel) * (cut ? 1 : 1 - Math.exp(-3 * dt));
+  crew.root.rotation.set(-heel, yaw + Math.PI, 0);
+  showWind(dt, run.boat, wind);
+  crew.pose(run.state, clock, cut, run.crash, { ...run.stage, pilot: true });
+  frameCamera(dt, cut);
+  cut = false;
+  $('now').textContent = `${Math.hypot(u, v).toFixed(1).replace('.', ',')} m/s · ` +
+    `ga ${Math.round(100 * run.state.P2.throttle)}% · gió ${Math.round(Math.hypot(...run.wind))} m/s · ` +
+    `${Math.round(engine.getFps())} khung/giây`;
+}
+
+// Nút mở nhóm chỉ hiện trên màn hình nhỏ; màn hình lớn thì nhóm luôn nằm trong bảng.
+// Mỗi lúc mở một nhóm, để hai bảng không đè lên nhau.
+const folds = [];
+const open = (panel, on) => {
+  for (const f of folds) {
+    const show = on && f.panel === panel;
+    f.panel.classList.toggle('open', show);
+    f.toggle.setAttribute('aria-expanded', show);
+  }
+};
+const fold = (label, box, panel) => {
+  const toggle = document.createElement('button');
+  toggle.className = 'fold';
+  toggle.textContent = label;
+  toggle.setAttribute('aria-expanded', false);
+  toggle.onclick = () => open(panel, !panel.classList.contains('open'));
+  folds.push({ toggle, panel });
+  box.append(toggle, panel);
+  return panel;
+};
+const views = fold('Góc nhìn', $('top'), Object.assign(document.createElement('div'), { id: 'views' }));
+const reactions = Object.assign(document.createElement('div'), { id: 'react', className: 'more' });
+const pick = (label, action, pressed, box = $('top')) => {
+  const b = document.createElement('button');
+  b.textContent = label;
+  b.onclick = () => { action(); cut = true; refresh(); };
+  b.refresh = () => b.setAttribute('aria-pressed', pressed());
+  box.append(b);
+  return b;
+};
+const tabs = [
+  ...Object.entries(SHOTS).map(([id, s]) => pick(s.name, () => { shot = id; open(views, false); }, () => shot === id, views)),
+  pick('Tự lái', () => run.set('manual', 0), () => run.mode === 'manual' && !run.course),
+  pick('Né đá', () => run.set('manual', 12.8), () => run.mode === 'manual' && run.course > 0),
+  pick('Xem mẫu', () => run.set('demo', 0), () => run.mode === 'demo'),
+];
+const caption = { arrowleft: '←', arrowright: '→' }, buttons = {};
+const refresh = () => {
+  tabs.forEach(b => b.refresh());
+  for (const [code, b] of Object.entries(buttons)) {
+    b.classList.toggle('held', run.held.has(code));
+    // Đang né đá thì director.key bỏ qua các phím này.
+    b.disabled = run.course > 0 && 'xgczvbnfd'.includes(code);
+  }
+};
+const press = (code, down) => {
+  if (!down && !run.held.has(code)) return;
+  run.key(code, down);
+  refresh();
+};
+const { n, ...steer } = handling;
+for (const [box, set] of [['bow', keys.P1], ['bow', { ...keys.NPC, n }], ['stern', { ...steer, ...keys.P2 }]])
+  for (const [code, text] of Object.entries(set)) {
+  const b = buttons[code] = document.createElement('button');
+  b.append(text, Object.assign(document.createElement('kbd'), { textContent: caption[code] ?? code.toUpperCase() }));
+  b.onpointerdown = e => { b.setPointerCapture(e.pointerId); press(code, true); };
+  b.onlostpointercapture = () => press(code, false);
+  if (code === 'z') {
+    $(box).append(Object.assign(document.createElement('h2'), { textContent: 'Thử phản ứng Anh Khoa', className: 'reactions' }));
+    fold('Thử phản ứng Anh Khoa', $(box), reactions);
+  }
+  (code in keys.NPC || code === 'n' ? reactions : $(box)).append(b);
+}
+refresh();
+addEventListener('keydown', e => {
+  const code = e.key.toLowerCase();
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !buttons[code]) return;
+  e.preventDefault(); press(code, true);
+});
+addEventListener('keyup', e => { const c = e.key.toLowerCase(); if (buttons[c]) press(c, false); });
+addEventListener('blur', () => [...run.held].forEach(c => press(c, false)));
+addEventListener('resize', () => engine.resize());
+
+let left = 0;
+// Chỉ khung vẽ tay và khung làm nóng cần tự mở, đóng ngoài runRenderLoop.
+function renderOnce() {
+  engine.beginFrame();
+  try { scene.render(); } finally { engine.endFrame(); }
+}
+window.ride = { run, crew, scene, engine, pause: false, press,
+  shots: SHOTS, set shot(id) { shot = id; cut = true; refresh(); },
+  start(mode, id) { run.set(mode, id); cut = true; refresh(); },
+  step(n = 1) { for (let i = 0; i < n; i++) { tick(); show(1 / 60); } renderOnce(); } };
+// Vẽ trước vài khung: shader có bóng đổ chỉ biên dịch ở lần vẽ đầu, nếu không sẽ thiếu nước và người.
+for (let i = 0; i < 3; i++) {
+  cut = true;
+  show(0);
+  renderOnce();
+  await new Promise(r => setTimeout(r, 60));
+  await scene.whenReadyAsync(true);
+}
+window.ride.ready = true;
+engine.runRenderLoop(() => {
+  if (window.ride.pause) return;
+  const dt = Math.min(.1, engine.getDeltaTime() / 1000);
+  for (left += dt; left >= 1 / 60; left -= 1 / 60) tick();
+  show(dt);
+  scene.render();
+});
+</script>
+</html>

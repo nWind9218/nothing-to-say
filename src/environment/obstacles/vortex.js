@@ -38,6 +38,7 @@
   function pool(k, o, depth, pow) {
     var p = o.params, R = o.f.radius || 10, T = p.trapRadius || 5, C = p.coreRadius || 1.5, W = k.T.water, c = o.at(0, o.y, 0), g = k.group(o.root, c), rp = o.root.position, ya = o.root.rotation.y, cs = Math.cos(ya), sn = Math.sin(ya);
     var q = { R: R, T: T, C: C, g: g, W: W, ticks: [] };
+    var turn = q.turn = o.y >= 0 ? 1 : -1; // chiều quay khớp vật lý: xuôi dòng ở phía luồng thoát
     var wx = function (x, z) { return [rp.x + (c[0] + x) * cs + (c[2] + z) * sn, rp.z - (c[0] + x) * sn + (c[2] + z) * cs]; };
     /* 0 ở mép cát → 1 giữa sông */
     q.free = function (x, z) { var w = wx(x, z); return U.clamp((-0.55 - k.edge(w[0], w[1])) / 1.1, 0, 1); };
@@ -45,7 +46,7 @@
     q.bed = function (x, z, h) { var w = wx(x, z); return h > -0.03 ? h : Math.max(h, Math.min(-0.03, k.ground(w[0], w[1]) + 0.07)); };
     /* vành khuyên: f(r,θ) → {h, c:[r,g,b], a}; uv xoắn m nhánh */
     q.ring = function (r0, r1, nr, f, mt, alpha, rep, arms, dv) {
-      var rows = []; for (var j = 0; j <= nr; j++) { var r = r0 + (r1 - r0) * j / nr, row = []; for (var i = 0; i <= 96; i++) { var a = i / 96 * PI2, x = r * Math.cos(a), z = r * Math.sin(a), v = f(r, a, x, z); row.push([x, v.h, z, a / PI2 * (rep || 1), r / (dv || 4) + (arms || 0) * a / PI2, v.c, v.a == null ? 1 : v.a]); } rows.push(row); }
+      var rows = []; for (var j = 0; j <= nr; j++) { var r = r0 + (r1 - r0) * j / nr, row = []; for (var i = 0; i <= 96; i++) { var a = i / 96 * PI2, x = r * Math.cos(a), z = r * Math.sin(a), v = f(r, a, x, z); row.push([x, v.h, z, a / PI2 * (rep || 1), r / (dv || 4) + turn * (arms || 0) * a / PI2, v.c, v.a == null ? 1 : v.a]); } rows.push(row); }
       return sheet(k, g, rows, mt, alpha);
     };
     /* vùng hút: nền sẫm + vệt bọt xoắn vào tâm */
@@ -56,7 +57,7 @@
       // ranh giới r10: vòng nét đứt
       var bd = k.canvasTex(1024, 32, function (c, w, h) { c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.strokeStyle = '#fff'; c.lineWidth = 15; c.lineCap = 'round'; for (var i = 0; i < 16; i++) { c.beginPath(); c.moveTo(i * 64 + 14, 16); c.lineTo(i * 64 + 44, 16); c.stroke(); } }, false), rows = [];
       [R - 0.32, R].forEach(function (r, j) { var row = []; for (var i = 0; i <= 120; i++) { var a = i / 120 * PI2, x = r * Math.cos(a), z = r * Math.sin(a); row.push([x, 0.05 + 2 * W.waves, z, a / PI2 * 2, j, fo, q.free(x, z)]); } rows.push(row); }); sheet(k, g, rows, skin(k, bd, -2), true); mm.name = 'pull';
-      q.ticks.push(function (t) { tx.uOffset = -t * 0.17; bd.uOffset = -t * 0.05; });
+      q.ticks.push(function (t) { tx.uOffset = -turn * t * 0.17; bd.uOffset = -turn * t * 0.05; });
     };
     /* phễu lõm khoét mặt nước, khớp mép tại r = T */
     q.funnel = function (top, low, opt) {
@@ -64,7 +65,7 @@
       q.ring(0.02, rT + 0.1, 20, function (r, t, x, z) { var u = U.clamp(1 - r / rT, 0, 1), c = B.Color3.Lerp(a, b, U.smooth(0, 0.85, u)); if (r < C) c = c.scale(0.55); return { h: r >= rT ? 0.03 : q.bed(x, z, q.h(r)), c: c.asArray() }; }, skin(k), false);
     };
     /* gờ bọt đất nặn quanh vòng kẹt */
-    q.collar = function (n, r, size, build, name) { q.ticks.push(swarm(k, g, name || 'vx_foam', build || blobFoam, n, function (i, t, set) { var a = i * PI2 / n + 0.12 * Math.sin(i * 5.1) + t * 0.55, rr = r + 0.28 * Math.sin(i * 2.7), s = size * (0.62 + 0.38 * Math.sin(i * 1.9 + 1)) * (1 + 0.12 * Math.sin(t * 2.4 + i)); set(rr * Math.cos(a), 0.05 + s * 0.2, rr * Math.sin(a), [s * 1.25, s * 0.75, s], -a); }, true)); };
+    q.collar = function (n, r, size, build, name) { q.ticks.push(swarm(k, g, name || 'vx_foam', build || blobFoam, n, function (i, t, set) { var a = i * PI2 / n + 0.12 * Math.sin(i * 5.1) + turn * t * 0.55, rr = r + 0.28 * Math.sin(i * 2.7), s = size * (0.62 + 0.38 * Math.sin(i * 1.9 + 1)) * (1 + 0.12 * Math.sin(t * 2.4 + i)); set(rr * Math.cos(a), 0.05 + s * 0.2, rr * Math.sin(a), [s * 1.25, s * 0.75, s], -a); }, true)); };
     /* cờ đỏ cảnh báo cắm trên cát phía bờ gần, trước xoáy */
     q.flag = function (ds) {
       var sd = Math.sign(o.y) || 1, y = sd * (o.half(ds) + 0.7), l = o.at(ds, y, 0), n = k.group(o.root, l), w = [rp.x + l[0] * cs + l[2] * sn, rp.z - l[0] * sn + l[2] * cs]; n.position.y = k.ground(w[0], w[1]);
@@ -98,8 +99,8 @@
             var c = [[0, -0.25, -1.0], [0, 0.0, -0.62], [0, 0.32, -0.36], [0, 0.72, -0.3]]; for (var i = 1; i <= 10; i++) { var a = Math.PI - i * 0.5, q = 0.42 * (1 - i * 0.062); c.push([0, 0.78 + q * Math.sin(a) * 1.05, 0.12 + q * Math.cos(a)]); }
             k.tube(r, mix(W.deep, W.shallow, 0.35), c.slice(0, 7), function (u) { return 0.36 - 0.13 * u; }, { sub: 5, seg: 12 }); k.tube(r, FOAM, c.slice(5), function (u) { return 0.255 * Math.pow(1 - u, 0.7) + 0.02; }, { sub: 5, seg: 12, mat: { glow: 0.14 } });
             for (i = 0; i < 5; i++) k.ball(r, FOAM, [0.3 * (i % 2 ? 1 : -1), 0.08, -0.95 + i * 0.24], [0.2, 0.15, 0.22], { seg: 7, mat: { glow: 0.14 } });
-          }, 9, function (i, t, set) { var a = i * PI2 / 9 + t * 0.42, s = 1.35 + 0.3 * Math.sin(i * 2.1) + 0.1 * Math.sin(t * 2 + i * 1.7); set(T * Math.cos(a), -0.02, T * Math.sin(a), s, -a, 0, 0.12); }, true));
-          q.collar(30, T + 0.05, 0.26); q.ticks.push(function (t) { G.forEach(function (g, i) { if (i) g.rotation.y = -t * (0.35 + i * 0.32); }); }); return q.run();
+          }, 9, function (i, t, set) { var a = i * PI2 / 9 + q.turn * t * 0.42, s = 1.35 + 0.3 * Math.sin(i * 2.1) + 0.1 * Math.sin(t * 2 + i * 1.7); set(T * Math.cos(a), -0.02, T * Math.sin(a), s, q.turn > 0 ? -a : Math.PI - a, 0, 0.12 * q.turn); }, true));
+          q.collar(30, T + 0.05, 0.26); q.ticks.push(function (t) { G.forEach(function (g, i) { g.scaling.x = q.turn; if (i) g.rotation.y = -q.turn * t * (0.35 + i * 0.32); }); }); return q.run();
         }
       }]
   });

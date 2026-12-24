@@ -566,7 +566,7 @@
     } else if (f.type === 'narrow') {
       var nw = (f.params && f.params.width) || f.width || 17;
       var role = f.params && f.params.role;
-      var nTxt = role === 'vortexPool' ? ('VŨNG XOÁY R16 · ' + viNum(nw, 0) + ' m') : role === 'openPocket' ? ('ĐOẠN MỞ · ' + viNum(nw, 1) + ' m') : ('EO HẸP DÒNG XIẾT · ' + viNum(nw, 1) + ' m');
+      var nTxt = role === 'vortexPool' ? ('VŨNG XOÁY R16 · ' + viNum(nw, 0) + ' m') : (role === 'openPocket' || role === 'introPocket') ? ('ĐOẠN MỞ · ' + viNum(nw, 1) + ' m') : ('EO HẸP DÒNG XIẾT · ' + viNum(nw, 1) + ' m');
       this._label(nTxt, this._v(mid, 0, 2.2), f);
     }
     if (f.description && ['rock', 'shoal', 'log', 'raft'].indexOf(f.type) >= 0) this._label(f.name, this._v(s, y, 3.2), f);

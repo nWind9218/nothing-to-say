@@ -81,8 +81,10 @@
   function Kit(cfg) {
     this.cfg = cfg; this.T = merge(DEF, cfg.theme || {}); this.rand = rng(cfg.seed || 20261223);
     this.ticks = []; this._mats = {}; this._protos = {}; this._batch = {}; this.holes = []; this.time = 0;
-    this.river = new River(cfg.river || {});
-    this._engine(); this._light(); this._field(); this._sky(); this._land(); this._water();
+    this.river = cfg.bare ? cfg.river : new River(cfg.river || {});
+    this._engine(); this._light();
+    if (cfg.bare) { this._sky(); return; } // đất, nước do nơi gọi dựng theo ô (web/journey.mjs)
+    this._field(); this._sky(); this._land(); this._water();
   }
   var P = Kit.prototype; NTS.Kit = Kit; P.hex = hex; P.V3 = V3;
 
@@ -206,9 +208,9 @@
   /** canvasTex(w,h,draw(ctx,w,h)) → texture tự vẽ (bảng hiệu, vải hoa…). Dùng k.pic(...) để dán lên mặt phẳng */
   P.canvasTex = function (w, h, draw, alpha) { var t = new B.DynamicTexture('dt', { width: w, height: h }, this.scene, true), c = t.getContext(); c.clearRect(0, 0, w, h); draw(c, w, h); t.update(); t.hasAlpha = !!alpha; return t; };
   /** pic(parent, texture, pos, [w,h], {rot, alpha, glow}) — tấm phẳng 2 mặt mang texture (mặc định đứng, hướng -z) */
-  P.pic = function (p, tex, pos, wh, o) { o = o || {}; var m = B.MeshBuilder.CreatePlane('pic', { width: wh[0], height: wh[1], sideOrientation: 2 }, this.scene), mt = new B.StandardMaterial('pic', this.scene); mt.diffuseTexture = tex; mt.specularColor = B.Color3.Black(); mt.emissiveColor = new B.Color3(1, 1, 1).scale(o.glow || 0.12); if (tex.hasAlpha) mt.useAlphaFromDiffuseTexture = true; if (o.alpha != null) mt.alpha = o.alpha; mt.backFaceCulling = false; if (o.zOffset != null) mt.zOffset = o.zOffset; this._fin(m, p, mt, o); m.position = V3.FromArray(pos); return m; };
+  P.pic = function (p, tex, pos, wh, o) { o = o || {}; var m = B.MeshBuilder.CreatePlane('pic', { width: wh[0], height: wh[1], sideOrientation: 2 }, this.scene), mt = new B.StandardMaterial('pic', this.scene); if (this.cfg.mirrored && !o.nam) { var uv = m.getVerticesData('uv'); for (var i = 0; i < uv.length; i += 2) uv[i] = 1 - uv[i]; m.setVerticesData('uv', uv); } mt.diffuseTexture = tex; mt.specularColor = B.Color3.Black(); mt.emissiveColor = new B.Color3(1, 1, 1).scale(o.glow || 0.12); if (tex.hasAlpha) mt.useAlphaFromDiffuseTexture = true; if (o.alpha != null) mt.alpha = o.alpha; mt.backFaceCulling = false; if (o.zOffset != null) mt.zOffset = o.zOffset; this._fin(m, p, mt, o); m.position = V3.FromArray(pos); return m; };
   /** decal(parent, texture, pos, [w,d], opts) — tấm nằm ngang trên mặt nước (bọt, vệt, vùng bẩn). h≈0.05 */
-  P.decal = function (p, tex, pos, wd, o) { o = o || {}; o.rot = [Math.PI / 2, (o.yaw || 0), 0]; var m = this.pic(p, tex, pos, wd, o); m.material.disableLighting = !o.lit; m.material.emissiveColor = new B.Color3(1, 1, 1).scale(o.glow == null ? (this.T.decalGlow || 0.95) : o.glow); m.material.emissiveTexture = tex; m.material.zOffset = o.zOffset == null ? -2 : o.zOffset; return m; };
+  P.decal = function (p, tex, pos, wd, o) { o = o || {}; o.nam = true; o.rot = [Math.PI / 2, (o.yaw || 0), 0]; var m = this.pic(p, tex, pos, wd, o); m.material.disableLighting = !o.lit; m.material.emissiveColor = new B.Color3(1, 1, 1).scale(o.glow == null ? (this.T.decalGlow || 0.95) : o.glow); m.material.emissiveTexture = tex; m.material.zOffset = o.zOffset == null ? -2 : o.zOffset; return m; };
   /** foamRing(parent, pos, bán kính) — vòng bọt trắng nét vẽ tay, tự thở nhẹ */
   P.foamTex = function () { return this._ft || (this._ft = this.canvasTex(256, 256, function (c) { c.strokeStyle = '#fff'; c.lineCap = 'round'; for (var k = 0; k < 2; k++) { c.lineWidth = k ? 5 : 11; c.globalAlpha = k ? 0.6 : 0.95; var R = k ? 118 : 98; for (var i = 0; i < 9; i++) { var a = i * 0.698 + k * 0.3, w = 0.32 + 0.16 * Math.sin(i * 2.7 + k); c.beginPath(); c.arc(128, 128, R + 4 * Math.sin(i * 1.9), a, a + w); c.stroke(); } } }, true)); };
   P.foamRing = function (p, pos, r, o) { var m = this.decal(p, this.foamTex(), pos, [2 * r, 2 * r], o), sp = 0.1 + this.rand() * 0.1, ph = this.rand() * 6; this.tick(function (t) { var k = 1 + 0.05 * Math.sin(t * 1.8 + ph); m.scaling.x = m.scaling.y = k; m.rotation.y = ph + t * sp; }); return m; };
@@ -284,9 +286,10 @@
     for (j = 0; j < g.nz - 1; j++) for (i = 0; i < g.nx - 1; i++) { var a = j * g.nx + i; ind.push(a, a + 1, a + g.nx, a + 1, a + g.nx + 1, a + g.nx); }
     B.VertexData.ComputeNormals(pos, ind, nor); if (nor[1] < 0) { ind.reverse(); B.VertexData.ComputeNormals(pos, ind, nor); }
     var m = new B.Mesh('land', this.scene), vd = new B.VertexData(); vd.positions = pos; vd.indices = ind; vd.normals = nor; vd.colors = col; vd.uvs = uv; vd.applyToMesh(m); m.setVerticesData('ledge', led, false, 2); m.useVertexColors = true;
-    var mt = new B.StandardMaterial('land', this.scene); mt.specularColor = B.Color3.Black(); mt.bumpTexture = this._clayTex(); mt.maxSimultaneousLights = 6; new LandPlugin(mt, this); m.material = mt; m.receiveShadows = true; m.isPickable = false; m.freezeWorldMatrix(); this.landMesh = m;
+    m.material = this._landMat(); m.receiveShadows = true; m.isPickable = false; m.freezeWorldMatrix(); this.landMesh = m;
     if (!L.noFar) { var f = B.MeshBuilder.CreateGround('far', { width: 1600, height: 1600 }, this.scene); f.position.set((g.x0 + g.x0 + g.nx * g.st) / 2, -L.bedDepth - 0.4, (g.z0 + g.z0 + g.nz * g.st) / 2); var fm = new B.StandardMaterial('far', this.scene); fm.diffuseColor = cf; fm.specularColor = B.Color3.Black(); f.material = fm; f.isPickable = false; }
   };
+  P._landMat = function () { var mt = new B.StandardMaterial('land', this.scene); mt.specularColor = B.Color3.Black(); mt.bumpTexture = this._clayTex(); mt.maxSimultaneousLights = 6; new LandPlugin(mt, this); return mt; };
   P._sky = function () {
     var K = this.T.sky, self = this, sc = this.scene, m = B.MeshBuilder.CreateSphere('sky', { diameter: 760, segments: 24, sideOrientation: 1 }, sc);
     var t = this.canvasTex(1024, 512, function (c, w, h) {
@@ -372,12 +375,15 @@
     var idx = function (i, j) { var k = j * g.nx + i; if (map[k] == null) { map[k] = n++; pos.push(g.x0 + i * g.st, 0, g.z0 + j * g.st); nor.push(0, 1, 0); riv.push(g.S[k], g.Y[k], L.flooded ? Math.min(g.D[k], L.floodEdge == null ? -2.4 : L.floodEdge) : g.D[k]); } return map[k]; };
     for (var j = 0; j + st < g.nz; j += st) for (var i = 0; i + st < g.nx; i += st) { if (g.D[j * g.nx + i] > lim) continue; var a = idx(i, j), b = idx(i + st, j), c = idx(i, j + st), d = idx(i + st, j + st); ind.push(a, b, c, b, d, c); }
     var m = this.waterMesh = new B.Mesh('water', this.scene), vd = new B.VertexData(); vd.positions = pos; vd.normals = nor; vd.indices = ind; vd.applyToMesh(m); m.setVerticesData('river', riv, false, 3);
+    m.material = this._waterMat(); m.receiveShadows = true; m.isPickable = false; m.freezeWorldMatrix();
+    if (L.flooded) { var fr = B.MeshBuilder.CreateGround('fw', { width: 1600, height: 1600 }, this.scene); fr.position.set(g.x0 + g.nx * g.st / 2, -0.06, g.z0 + g.nz * g.st / 2); var fm = new B.StandardMaterial('fw', this.scene); fm.diffuseColor = hex(this.T.water.deep); fm.specularColor = B.Color3.Black(); fr.material = fm; fr.isPickable = false; }
+  };
+  P._waterMat = function () {
     var mt = new B.StandardMaterial('water', this.scene); mt.diffuseColor = B.Color3.White(); mt.specularColor = B.Color3.Black(); mt.backFaceCulling = false; mt.maxSimultaneousLights = 6; if (this.T.water.opacity < 1) mt.alpha = 0.99;
     if (this.T.water.mirror > 0 && !Q.has('nomirror')) {
       var r = this.mirror = new B.MirrorTexture('mir', { ratio: 0.4 }, this.scene, false); r.mirrorPlane = new B.Plane(0, -1, 0, 0.0); r.renderList = []; r.refreshRate = 2; this.scene.customRenderTargets.push(r);
     } else { this.T.water.mirror = 0; this.mirror = this.canvasTex(4, 4, function () { }); }
-    new WaterPlugin(mt, this); m.material = mt; m.receiveShadows = true; m.isPickable = false; m.freezeWorldMatrix();
-    if (L.flooded) { var fr = B.MeshBuilder.CreateGround('fw', { width: 1600, height: 1600 }, this.scene); fr.position.set(g.x0 + g.nx * g.st / 2, -0.06, g.z0 + g.nz * g.st / 2); var fm = new B.StandardMaterial('fw', this.scene); fm.diffuseColor = hex(this.T.water.deep); fm.specularColor = B.Color3.Black(); fr.material = fm; fr.isPickable = false; }
+    new WaterPlugin(mt, this); return mt;
   };
 
   /* ---------- Tiện ích đặt cảnh ven sông ---------- */
@@ -404,7 +410,7 @@
       hole: function (ds, y, r) { var p = R.at(s + ds, y); self.holes.push({ x: p.x, z: p.z, r: r, s: s }); }
     };
     var res = def.variants[variant].build(this, o); if (typeof res === 'function') this.tick(res);
-    var tk = this.ticks.splice(n0); this.ticks.push(function (t, dt) { if (root.isEnabled()) for (var i = 0; i < tk.length; i++) tk[i](t, dt); });
+    var tk = this.ticks.splice(n0); var beat = function (t, dt) { if (root.isEnabled()) for (var i = 0; i < tk.length; i++) tk[i](t, dt); }; beat.type = type; this.ticks.push(beat); // type: game có thể chạy vật cử động theo giờ mô phỏng
     this.cast(root); root.metadata = { type: type, s: s, len: o.len }; (this.obs = this.obs || []).push(root); return root;
   };
 })(window);
