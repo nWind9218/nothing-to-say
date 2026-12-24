@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nothing to Say · Bến tập</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="boat" viewBox="0 0 24 24"><path d="M3 12h18l-4 5H7l-4-5ZM8 12V8h8v4m-4-4V4l4 1M2 20q2 2 5 0 2 2 5 0 2 2 5 0 2 2 5 0"/></symbol>
+  <symbol id="oar" viewBox="0 0 24 24"><path d="m17 4 3 3m-1.5-1.5-10 10m1 1-3 4a1 1 0 0 1-1 0l-2-2a1 1 0 0 1 0-1l4-3 2 2ZM3 6l4 2m-1-5 2 3m8 10 4 2m-2 3-2-3"/></symbol>
+  <symbol id="engine" viewBox="0 0 24 24"><path d="M3 10h3V6h11l2 3v8h-4l-2 2H8l-2-3v-2H3m18-4v5M9 3h5m-2 5-2 4h4l-2 4"/></symbol>
+  <symbol id="tail" viewBox="0 0 24 24"><path d="M12 8v12M8 11h8m-13 1c0 11 18 11 18 0m-15 3-3-3-2 3m17 0 3-3 2 3"/><circle cx="12" cy="5" r="3"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 4 13C-2 6 6 0 12 7 18 0 26 6 20 13Z"/></symbol>
+  <symbol id="wind" viewBox="0 0 24 24"><path d="M4 8h8a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h9a3 3 0 1 1-3 3"/></symbol>
+  <symbol id="angry" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m7 9 3 2m7-2-3 2m-5 5q3-3 6 0"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+  <symbol id="start" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8z"/></symbol>
+  <symbol id="replay" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12C7 2 17 2 22 12 17 22 7 22 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="pad" viewBox="0 0 24 24"><path d="M9 6C5 5 4 6 3 10c-4 14 1 11 6 6h6c5 5 10 8 6-6-1-4-2-5-6-4ZM6 11h4M8 9v4m7-1h.1m2-2h.1"/></symbol>
+  <symbol id="rotate" viewBox="0 0 24 24"><path d="M3 8c5-5 18-3 18 3s-11 7-16 4l3-2m-3 2 2 4"/></symbol>
+  <symbol id="crack" viewBox="0 0 24 24"><path d="M3 11h6l-1 3 3 2-2 2H6Zm18 0h-7l-1 2 3 2-2 3h4ZM2 21q2-2 5 0 2-2 5 0 2-2 5 0 2-2 5 0M8 7 5 4m7 2V2m4 5 3-3"/></symbol>
+</svg>
+<main id="viewer" class="follow" aria-busy="true">
+  <header>
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 80 62" aria-hidden="true">
+        <g stroke="#173735" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+          <path fill="#fff8e5" d="M24 32V21h31v12"/>
+          <path fill="#ffa84c" d="M13 23q26-31 52 0Z"/>
+          <path fill="#fa714b" d="M4 30q36 7 72 0L63 48q-23 6-46 0Z"/>
+          <path fill="none" d="M32 26v3m13-3v3m-8 0q2 2 4 0M5 53q8 5 17 0 8 5 17 0 8 5 17 0 8 5 17 0"/>
+        </g>
+      </svg>
+      <div><small>NOTHING TO SAY</small><h1>Bến tập</h1></div>
+    </div>
+    <nav aria-label="Cách xem">
+      <button id="demo" aria-pressed="true"><svg><use href="#eye"/></svg>Xem diễn</button>
+      <button id="trial" aria-pressed="false"><svg><use href="#engine"/></svg>Thử máy</button>
+      <button id="manual" aria-pressed="false"><svg><use href="#pad"/></svg>Tự lái</button>
+    </nav>
+    <label class="picker">
+      <select id="library" aria-label="Xem riêng từng hoạt ảnh">
+        <option value="">49 hoạt ảnh</option>
+      </select>
+    </label>
+  </header>
+
+  <section class="stage" aria-label="Bộ ba nhân vật">
+    <svg class="land" aria-hidden="true" viewBox="0 0 1440 510" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6ccab4"/><stop offset="1" stop-color="#b9e8d7"/></linearGradient>
+        <g id="bank">
+          <path fill="#95d9bd" d="M0 210Q25 129 51 203Q96 134 126 213Q150 186 167 223Q208 202 233 240H0Z"/>
+          <path stroke="#64bca4" stroke-width="8" fill="none" d="M69 219Q89 122 52 82m69 148q-18-58 27-87"/>
+          <path fill="#69bda1" d="M55 92q-71-12-83 32 45-14 83-32-58 18-38 59l38-59q19 27 63 30-28-49-63-30 15-27 46-38-43-5-46 38-20-43-56-52 14 29 56 52Z"/>
+          <path fill="#78c8aa" d="M150 144q-38-32-54-5 26 3 54 5-47 1-37 29 22-6 37-29 17 35 54 29-21-22-54-29 33 3 47-20-35-5-47 20 15-29 5-44-17 18-5 44Z"/>
+          <path fill="#62b9a1" d="M0 201Q78 210 80 236q12-48 69-32-32 3-39 32 48-19 77 8H0Z"/>
+        </g>
+      </defs>
+      <g opacity=".62">
+        <path fill="#fffdf3" d="M72 64q12-22 33-16c12-33 64-26 65 4q31-10 46 12Z M1167 106q9-19 32-11c10-45 69-38 71-6q21-9 31 17Z"/>
+        <circle cx="1192" cy="156" r="51" fill="#fff0b2"/>
+        <path fill="url(#haze)" opacity=".6" d="M0 226Q139 188 216 220Q300 181 445 227Q610 191 735 227Q890 193 1030 228Q1140 210 1170 222Q1280 170 1440 222V244H0Z"/>
+        <use href="#bank"/><use href="#bank" transform="translate(1440,0) scale(-1,1)"/>
+      </g>
+      <path fill="#f0fff1" opacity=".55" d="M0 244H1440V247Q1096 250 720 245Q312 248 0 245Z"/>
+      <path fill="none" stroke="#fbfff4" stroke-linecap="round" stroke-width="4" opacity=".6" d="M38 271h81m-8 10h65m1090 5h69m-90 12h51M36 398h75m-30 11h41m1200-34h75m-85 10h38"/>
+    </svg>
+    <div class="frame">
+      <canvas id="water" aria-hidden="true"></canvas>
+      <div class="ripples"><i></i><i></i><i></i></div>
+      <canvas id="scene" aria-label="Kéo để xoay ba nhân vật" width="1280" height="540"></canvas>
+      <div id="labels"></div>
+      <p id="loading" role="status">Đang gọi cả đội xuống xuồng…</p>
+    </div>
+    <div id="cameras" role="group" aria-label="Góc máy">
+      <button id="follow" aria-pressed="true"><svg><use href="#boat"/></svg>Theo xuồng</button>
+      <button id="side" aria-pressed="false">Góc ngang</button>
+      <button id="angle" title="Bấm để xoay một vòng hoặc kéo trên nhân vật để xoay tùy ý"><svg><use href="#rotate"/></svg>Xoay 360°</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Điều khiển">
+    <div class="bar">
+      <button id="play" aria-label="Tạm dừng" title="Tạm dừng"><svg><use href="#pause"/></svg></button>
+      <button id="reset" aria-label="Chơi lại" title="Chơi lại"><svg><use href="#replay"/></svg></button>
+      <h2 id="now">Xuất bến</h2>
+      <div class="progress" id="line"><div id="fill"></div></div>
+      <output id="counter"></output>
+      <button id="rate" title="Đổi tốc độ phát">1×</button>
+    </div>
+    <input id="seek" type="range" min="0" step="1" value="0" aria-label="Tua lượt thử" hidden>
+    <div id="course" role="group" aria-label="Chọn đường chạy, bắt đầu lại từ vạch xuất phát" hidden>
+      <button data-distance="0" aria-pressed="true">Tự do</button>
+      <button data-distance="5" aria-pressed="false">Đá gần</button>
+      <button data-distance="12.8" aria-pressed="false">Đá xa</button>
+    </div>
+    <div id="meters" aria-label="Thông số theo mô phỏng">
+      <div><span>Ga</span><strong id="throttle">0%</strong></div>
+      <div><span>Độ dìm</span><strong id="depth">0%</strong></div>
+      <div><span>Lực đẩy</span><strong id="thrust">0 N</strong></div>
+      <div><span>So với nước</span><strong id="speed">0,00 m/s</strong></div>
+    </div>
+    <div id="activity"></div>
+    <div id="impact" hidden>
+      <div><span>Tốc độ va</span><strong id="contact">—</strong></div>
+      <div><span>Sau chống</span><strong id="effective">—</strong></div>
+      <div><span>Độ sốc S</span><strong id="shock">—</strong></div>
+    </div>
+    <div id="trials" hidden></div>
+    <div id="takes"></div>
+    <div id="keys" hidden></div>
+    <div id="handling" hidden></div>
+    <p class="hint" id="hint"></p>
+  </section>
+</main>
+<noscript>Cần bật JavaScript để xem mô hình 3D.</noscript>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

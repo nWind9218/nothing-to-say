@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bộ ba nhân vật • Nothing to Say</title>
+<style>
+* { box-sizing:border-box }
+:root { color-scheme:light; --ink:#30261e; --muted:#6d6257; --paper:#faf7ef; --rule:#dcd3c3; --river:#155850 }
+body { margin:0 auto; padding:0 clamp(14px,4vw,72px) 32px; max-width:1520px; background:var(--paper); color:var(--ink); font:16px/1.45 "Segoe UI",Arial,sans-serif }
+header, nav, .toolbar, .options, .pager, footer, .labels, .stamp { display:flex; align-items:center; gap:12px }
+header, .toolbar, footer { justify-content:space-between; flex-wrap:wrap }
+header { padding:24px 0 20px; border-bottom:1px solid var(--rule) }
+.brand { display:flex; align-items:center; gap:12px; font:italic bold 25px Georgia,serif; letter-spacing:-.8px }
+svg { color:var(--river) }
+button, a { font:inherit; color:inherit; cursor:pointer; border:none; text-decoration:none }
+button { background:transparent; padding:10px 16px; border-radius:24px; font-weight:600; white-space:nowrap }
+button:hover { background:#ece6d8 }
+button[aria-pressed=true] { color:white; background:var(--river) }
+button:focus-visible,a:focus-visible { outline:3px solid #c15827; outline-offset:3px }
+nav { gap:2px; font-size:15px; overflow:auto }
+.toolbar { padding:21px 0 16px }
+.stamp { color:var(--river); font:700 12px Consolas,monospace; letter-spacing:1.2px; text-transform:uppercase }
+h1 { font:normal clamp(26px,3.1vw,46px)/1.1 Georgia,serif; margin:6px 0 0; letter-spacing:-.04em }
+.pager { gap:8px }
+.pager button { font-size:24px; line-height:1; width:44px; height:44px; border:1px solid var(--rule); padding:0; text-align:center }
+#count { font:15px Consolas,monospace; color:var(--muted); margin-right:10px }
+#plate { display:block; overflow:hidden; background:#dac6b7; border-radius:16px; cursor:zoom-in }
+#plate img { display:block; width:100%; height:auto }
+#viewer { margin:auto; max-width:100% }
+#viewer.solo { max-width:min(530px,100%,68vh) }
+.solo #plate img { width:300%; max-width:none; transform:translateX(var(--offset)) }
+.labels { gap:0; text-align:center; margin:12px 0 18px }
+.labels div { flex:1; min-width:0; line-height:1.35; padding:0 4px }
+.labels div+div { border-left:1px solid var(--rule) }
+.labels b { display:block; font-size:16px }
+.labels span { display:block; color:var(--muted); margin-top:3px; font-size:14px }
+#rail { display:flex; overflow:auto; padding:5px 4px 12px; gap:12px; scrollbar-width:thin }
+#rail button { border-radius:11px; padding:4px; border:1px solid transparent; text-align:left; flex:1 0 127px; font-size:13px }
+#rail button[aria-pressed=true] { border-color:var(--river); color:var(--river); background:#e1eee7; box-shadow:0 0 0 1px var(--river) }
+#rail img { width:100%; display:block; aspect-ratio:2.65; object-fit:cover; border-radius:7px }
+#rail span { display:block; padding:6px 5px 3px }
+.options { gap:6px; flex-wrap:wrap; justify-content:center; padding:8px 0 }
+.options button { font-size:14px; padding:7px 14px; border:1px solid var(--rule) }
+#compare { font-size:14px; line-height:1.2; height:40px; width:auto; padding:0 16px; margin-right:12px }
+#board { overflow:auto; padding:5px 3px 12px; scrollbar-width:thin }
+.sheet { display:grid; gap:10px; align-items:start; min-width:calc(var(--columns) * 146px); grid-template-columns:repeat(var(--columns),minmax(0,1fr)) }
+.sheet h2 { grid-column:1/-1; color:var(--river); margin:12px 0 0; font-size:16px }
+.sheet h2:first-child { margin-top:0 }
+.sheet button { border-radius:12px; padding:0 0 6px; overflow:hidden; font-size:14px }
+.sheet .crop { display:block; border-radius:12px; overflow:hidden; margin-bottom:6px }
+.sheet img { display:block; width:300%; transform:translateX(var(--shift)) }
+.sheet small { display:block; color:var(--muted); font-weight:400; font-size:12px }
+.sheet button:hover { background:#e1eee7; color:var(--river) }
+@media(max-height:780px) and (min-width:701px) {
+  header { padding:10px 0 }
+  .toolbar { padding:10px 0 12px }
+  h1 { font-size:30px }
+  #viewer.solo { max-width:min(450px,57vh) }
+  .labels { margin:8px 0 4px }
+  #rail img { max-height:65px }
+}
+footer { font-size:14px; color:var(--muted); margin-top:16px; padding-top:16px; border-top:1px solid var(--rule) }
+footer a { color:var(--river); font-weight:600; text-decoration:underline; text-underline-offset:4px }
+[hidden] { display:none!important }
+@media(max-width:700px) {
+  header { padding:16px 0 10px; display:block }
+  nav { margin-top:12px }
+  nav button,.options button { padding:7px 10px; font-size:13px }
+  .labels b { font-size:13px }
+  .labels span { font-size:12px }
+  #rail { gap:7px }
+  #count { display:none }
+  #viewer:not(.solo) #plate { border-radius:10px }
+  #compare { font-size:13px; padding:0 10px; margin-right:0; height:36px }
+  .pager { gap:4px }
+  .pager button { width:36px; height:36px }
+  .toolbar { gap:6px }
+}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg width="52" height="32" viewBox="0 0 52 32" fill="none" aria-hidden="true">
+<path d="M2 11q17 5 48-1l-6 9q-17 6-33 1z" fill="currentColor"/>
+<path d="M6 25q6 3 13 0t13 0 13 0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="13" cy="16.5" r="2" fill="#faf7ef"/><path d="M35 3L16 22" stroke="#bd562c" stroke-width="3" stroke-linecap="round"/>
+</svg>Nothing to Say</div>
+<nav id="sections" aria-label="Nhóm ảnh"></nav>
+</header>
+<main>
+<div class="toolbar">
+  <div aria-live="polite"><div id="frame" class="stamp"></div><h1 id="caption"></h1></div>
+  <div class="pager" id="pager"><button id="compare" aria-pressed="false">So sánh</button><span id="count"></span><button id="prev" aria-label="Ảnh trước">←</button><button id="next" aria-label="Ảnh sau">→</button></div>
+</div>
+<div id="viewer">
+  <a id="plate" target="_blank" rel="noopener"><img id="photo" src="view-121.png" alt="Ba nhân vật nhìn thẳng"></a>
+  <div class="labels" id="labels"></div>
+</div>
+<div class="options" id="roles" aria-label="Xem riêng từng nhân vật"></div>
+<div id="board" hidden></div>
+<div id="rail" aria-label="Chọn ảnh"></div>
+</main>
+<footer><span id="hint"></span><a href="../Trio.blend" download>Tải tệp Blender ↓</a></footer>
+<script>
+const $ = id => document.getElementById(id)
+const names = ['P1 · Điều hướng','Anh Khoa · Khách','P2 · Điều tốc']
+const sets = [
+  ['Nét mặt', [
+    [121,'Lúc nghỉ','Cười nhẹ','Dè chừng','Điềm tĩnh'],
+    [181,'Tập trung','Nhắm hướng','Lo lắng','Nheo mắt'],
+    [191,'Căng sức','Nghiến răng','Nhăn mặt','Mím môi'],
+    [201,'Gặp sự cố','Sững người','Nổi giận','Hoảng hốt'],
+    [211,'Thả lỏng','Cười lớn','Mỉm cười','Thở phào']
+  ]],
+  ['Góc nhìn', [[121,'Chính diện'],[131,'Ba phần tư phải'],[141,'Nghiêng phải'],[151,'Sau gáy'],[161,'Nghiêng trái'],[171,'Ba phần tư trái']]],
+  ['Toàn thân', [[1,'Bộ ba nhân vật','Mũi xuồng','Ghế giữa','Đuôi xuồng']]],
+  ['Tư thế', [
+    [11,'Ngồi chờ','Nghỉ và ngắm','Ngồi thư thái','Nhấc chân vịt'],
+    [21,'Chuyển hướng','Chèo','Chao người','Dìm chân vịt và nhắm'],
+    [31,'Phản ứng','Giơ chèo chống','Bị bắn nước bẩn','Tăng ga, nóng máy'],
+    [41,'Điểm tựa','Đẩy xuồng ra','Bám mạn bằng bụng','Nghe máy lọc xọc'],
+    [51,'Sự cố','Gãy chèo','Bám đuôi xuồng','Chết máy'],
+    [61,'Mất thăng bằng','Va mạnh','Ôm chân người lái','Giật dây khởi động'],
+    [71,'Treo người','Mắc cạn','Treo mình trên dây','Máy nổ lại'],
+    [81,'Quán tính','Chèo ngược','Bay ngang','Co chân'],
+    [91,'Leo lại','Khua hụt','Leo qua mạn','Xoay cần trái'],
+    [101,'Đổi nhịp','Quạt nước bằng tay','Nổi giận','Giảm ga'],
+    [111,'Rơi hẳn','Giật mình','Rơi khỏi xuồng','Hoảng hốt']
+  ]]
+]
+const notes = [
+  'Chọn một người để xem gần. Dùng phím ← → để đổi biểu cảm.',
+  'Sáu góc của cùng một mô hình. Bấm vào ảnh để xem PNG gốc.',
+  'Trang phục và chất liệu theo ảnh đất nặn. Đạo cụ dùng để kiểm tra dáng cầm.',
+  'Ba dáng trong mỗi ảnh được xét độc lập. Ghế, gối, mạn và dụng cụ là mẫu thử tiếp xúc.'
+]
+const pathOf = frame => frame === 1 ? 'lineup.png' :
+  (frame < 121 ? 'pose-' : frame < 181 ? 'view-' : 'expression-') + String(frame).padStart(3,'0') + '.png'
+let page = 0, current = 0, role = -1, compare = false
+function button(parent, name, action) {
+  const b = document.createElement('button')
+  b.textContent = name
+  b.onclick = action
+  parent.append(b)
+  return b
+}
+function pressed(id, sel) {
+  Array.from($(id).children).forEach((el,i) => el.setAttribute('aria-pressed', String(i === sel)))
+}
+function comparison(frames) {
+  const grid = document.createElement('div')
+  grid.className = 'sheet'
+  grid.style.setProperty('--columns',frames.length)
+  names.forEach((name,n) => {
+    if (role !== -1 && n !== role) return
+    const title = document.createElement('h2')
+    title.textContent = name
+    grid.append(title)
+    frames.forEach(([f,head,...lines],i) => {
+      const b = button(grid,'',() => {
+        role = n
+        compare = false
+        display(i)
+        $('caption').scrollIntoView({block:'nearest'})
+      })
+      const crop = document.createElement('span')
+      crop.className = 'crop'
+      const photo = new Image()
+      photo.src = pathOf(f)
+      photo.alt = name
+      photo.style.setProperty('--shift',(-100*n/3)+'%')
+      crop.append(photo)
+      const label = document.createElement('small')
+      label.textContent = 'Khung ' + f
+      b.append(crop,lines[n] || head,label)
+    })
+  })
+  $('board').replaceChildren(grid)
+}
+function display(i) {
+  const frames = sets[page][1]
+  current = (i + frames.length) % frames.length
+  const [f,title,...lines] = frames[current]
+  const sub = role >= 0 && page < 2
+  $('compare').hidden = page >= 2
+  $('compare').setAttribute('aria-pressed', String(compare))
+  $('compare').textContent = compare ? 'Xem từng ảnh' : 'So sánh'
+  $('board').hidden = !compare
+  $('roles').hidden = page > 1
+  $('viewer').hidden = $('prev').hidden = $('next').hidden = $('count').hidden = compare
+  $('rail').hidden = compare || frames.length === 1
+  pressed('roles',role+1)
+  $('hint').textContent = compare ? 'Chọn một chân dung để xem gần đúng khung đó.' : notes[page]
+  if (compare) {
+    $('frame').textContent = 'BLENDER   /   ' + frames.length + ' KHUNG'
+    $('caption').textContent = sets[page][0]
+    comparison(frames)
+    return
+  }
+  $('viewer').className = sub ? 'solo' : page === 3 ? 'wide' : ''
+  $('viewer').style.setProperty('--offset', (-100*role/3) + '%')
+  $('count').textContent = (current+1) + ' / ' + frames.length
+  $('frame').textContent = 'BLENDER   /   KHUNG ' + String(f).padStart(3,'0')
+  $('caption').textContent = title
+  $('photo').src = $('plate').href = pathOf(f)
+  $('photo').alt = [title,...lines].join(' · ')
+  $('labels').replaceChildren()
+  names.forEach((who,n) => {
+    if (sub && n !== role) return
+    const block = document.createElement('div')
+    const label = document.createElement('b')
+    label.textContent = who
+    const text = document.createElement('span')
+    text.textContent = lines[n] || ''
+    block.append(label,text)
+    $('labels').append(block)
+  })
+  pressed('rail',current)
+  const entry = $('rail').children[current]
+  if (entry) $('rail').scrollLeft = entry.offsetLeft - $('rail').offsetLeft - ($('rail').clientWidth - entry.offsetWidth)/2
+}
+function section(idx) {
+  page = idx
+  if (page >= 2) compare = false
+  pressed('sections',idx)
+  const list = sets[idx][1]
+  $('pager').hidden = list.length === 1
+  $('rail').replaceChildren()
+  list.forEach(([frame,name],i) => {
+    const b = button($('rail'),'',() => display(i))
+    const thumb = new Image()
+    thumb.src = pathOf(frame)
+    thumb.alt = ''
+    const label = document.createElement('span')
+    label.textContent = name
+    b.append(thumb,label)
+  })
+  display(0)
+}
+sets.forEach(([name],i)=>button($('sections'),name,()=>section(i)))
+;['Cả ba','Điều hướng','Anh Khoa','Điều tốc'].forEach((name,i)=>button($('roles'),name,()=>{
+  role = i-1
+  display(current)
+}))
+$('prev').onclick = () => display(current-1)
+$('next').onclick = () => display(current+1)
+$('compare').onclick = () => {
+  compare = !compare
+  display(current)
+}
+document.addEventListener('keydown', e => {
+  if (!compare && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+    e.preventDefault()
+    display(current + (e.key === 'ArrowRight' ? 1 : -1))
+  }
+})
+section(0)
+</script>
+</body>
+</html>

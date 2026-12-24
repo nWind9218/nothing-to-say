@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nothing to Say</title>
+<meta name="description" content="Hai người, một chiếc xuồng, một ông khách rất dễ giận. Game chèo xuồng miền Tây cho hai người chơi bằng chuột.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/web/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/web/style.css">
+<script defer src="/node_modules/babylonjs/babylon.js"></script>
+<script defer src="/node_modules/babylonjs-loaders/babylonjs.loaders.min.js"></script>
+<!-- Bộ cảnh Rạch dừa Bến Tre, thứ tự như src/environment/loader.js -->
+<script defer src="/src/environment/core/kit.js"></script>
+<script defer src="/src/environment/core/props.js"></script>
+<script defer src="/src/environment/core/environment.js"></script>
+<script defer src="/src/environment/shared/mesh-tools.js"></script>
+<script defer src="/src/environment/shared/water-fx.js"></script>
+<script defer src="/src/environment/obstacles/rock.js"></script>
+<script defer src="/src/environment/obstacles/gate.js"></script>
+<script defer src="/src/environment/obstacles/vortex.js"></script>
+<script defer src="/src/environment/obstacles/rapid.js"></script>
+<script defer src="/src/environment/obstacles/boost.js"></script>
+<script defer src="/src/environment/obstacles/current.js"></script>
+<script defer src="/src/environment/obstacles/shoal.js"></script>
+<script defer src="/src/environment/obstacles/narrow.js"></script>
+<script defer src="/src/environment/obstacles/pipe.js"></script>
+<script defer src="/src/environment/obstacles/ducks.js"></script>
+<script defer src="/src/environment/obstacles/buffalo.js"></script>
+<script defer src="/src/environment/obstacles/log.js"></script>
+<script defer src="/src/environment/obstacles/rain.js"></script>
+<script defer src="/src/environment/obstacles/wind.js"></script>
+<script defer src="/src/environment/obstacles/waves.js"></script>
+<script defer src="/src/environment/obstacles/softGate.js"></script>
+<script defer src="/src/environment/obstacles/hyacinth.js"></script>
+<script defer src="/src/environment/obstacles/net.js"></script>
+<script defer src="/src/environment/obstacles/raft.js"></script>
+<script defer src="/src/environment/obstacles/rest.js"></script>
+<script defer src="/src/environment/maps/rach-dua-ben-tre/map.js"></script>
+<script type="module" src="/web/main.mjs"></script>
+</head>
+<body data-screen="home">
+<canvas id="view" aria-label="Khung cảnh trò chơi"></canvas>
+<div id="flash" aria-hidden="true"></div>
+
+<!-- Trong chuyến -->
+<div id="hud" aria-hidden="true">
+  <div class="trip">
+    <div class="track"><i id="stops"></i><b id="boat"></b></div>
+    <div class="facts"><span id="clock"></span><span id="stars"></span><span id="cracks"></span></div>
+  </div>
+  <div id="nextstop" class="chip"></div>
+  <div id="guest">
+    <div id="faceframe"></div>
+    <div class="anger"><i></i><u style="left:70%"></u><u style="left:90%"></u></div>
+    <div class="mood"><span id="moodname"></span><span id="ducks"></span></div>
+    <div id="grip"><span></span><div><i></i></div></div>
+  </div>
+  <div id="alert" role="alert"></div>
+  <div id="coach"></div>
+  <div id="oar" class="seatbox">
+    <svg viewBox="0 0 64 64"><circle class="cool" cx="32" cy="32" r="28" pathLength="100"/><g class="oar"><path d="M30 6h4v34h-4z"/><path d="M25 38h14l-2 18a5 5 0 0 1-10 0z"/></g><path class="crackline" d="M14 14 50 50"/></svg>
+    <span id="oarname"></span>
+  </div>
+  <div id="motor" class="seatbox">
+    <div id="pulls"><i></i><i></i><i></i><i></i></div>
+    <div class="gauge heat"><label>Nhiệt</label><div><i></i><u style="left:65%"></u><u style="left:75%"></u></div></div>
+    <div class="gauge gas"><label>Ga</label><div><i></i><u id="cap" style="left:50%"></u></div></div>
+    <span id="motorname"></span>
+  </div>
+  <div id="sand"><span></span><div><i></i><u style="left:62%"></u></div></div>
+  <div id="speed"></div>
+  <div id="whirl"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/><circle class="go" cx="40" cy="40" r="34" pathLength="100"/></svg><b></b></div>
+  <div id="says"></div>
+  <div id="friend"></div>
+  <div id="nett">Mạng yếu</div>
+  <div id="replay">Xem lại</div>
+  <div id="count"></div>
+  <div id="cursor"></div>
+</div>
+<pre id="perf" hidden></pre>
+
+<!-- Màn chào -->
+<main id="home" class="screen">
+  <div class="brand">
+    <h1><span>Nothing</span><span>to&nbsp;Say</span></h1>
+    <p>Hai người, một chiếc xuồng, một ông khách rất dễ giận.</p>
+  </div>
+  <div class="menu">
+    <div id="invited" hidden>
+      <p class="lead">Bạn được mời lên xuồng.</p>
+      <button class="big" id="enter">Vào phòng</button>
+    </div>
+    <div id="starters">
+      <button class="big" id="create">Tạo phòng cho hai người</button>
+      <div class="solo"><span>Tập một mình với Bạn Máy</span>
+        <button data-solo="P1">Cầm chèo</button><button data-solo="P2">Cầm máy</button></div>
+      <form id="codeform"><input id="code" placeholder="Dán link mời vào đây" autocomplete="off" spellcheck="false" aria-label="Link mời"><button>Vào</button></form>
+    </div>
+    <p id="note" role="status"></p>
+    <p id="gate" hidden></p>
+  </div>
+  <div class="corner"><button class="ghost" data-open="options">Cài đặt</button><button class="ghost" data-open="howto">Cách chơi</button></div>
+  <div id="loading"><i></i></div>
+</main>
+
+<!-- Sảnh -->
+<main id="lobby" class="screen">
+  <header><h2>Bến xuồng</h2><button class="ghost" id="leave">Rời phòng</button></header>
+  <section id="invite"><input id="link" readonly aria-label="Link mời"><button id="copy">Sao chép link mời</button></section>
+  <p id="localonly" hidden>Link này chỉ mở được trên máy này. Muốn chơi hai máy, chạy <b>npm run play:lan</b> rồi mở địa chỉ LAN in ra.</p>
+  <section class="seats">
+    <article data-seat="P1"><h3>Điều hướng</h3><p>Ngồi mũi, cầm chèo</p>
+      <ul><li><b>Bấm trái</b> chèo tiến, chèo chếch để quay, trỏ ra sau để hãm</li><li><b>Giữ phải</b> chống chèo đỡ va</li><li><b>Giữ phải, bấm trái</b> đẩy khỏi đá, cát</li></ul><strong class="who"></strong></article>
+    <button id="swap" class="ghost">Đổi chỗ</button>
+    <article data-seat="P2"><h3>Điều tốc</h3><p>Ngồi đuôi, cầm máy</p>
+      <ul><li><b>Bấm trái</b> hạ hoặc nhấc chân vịt</li><li><b>Giữ phải</b> lên ga, đưa chuột để lái</li><li><b>Máy chết:</b> giữ phải, giật chuột 4 lần</li></ul><strong class="who"></strong></article>
+  </section>
+  <section id="levels" aria-label="Chọn màn"></section>
+  <section class="go"><div id="brief"></div><button class="big" id="ready">Sẵn sàng</button></section>
+</main>
+
+<!-- Thẻ thua -->
+<div id="failcard" class="card" hidden>
+  <h2></h2><p class="what"></p><p class="P1"></p><p class="P2"></p><p class="both"></p>
+  <div class="row"><button data-vote="skip">Bỏ qua</button><button class="ghost" data-vote="level">Chơi lại cả màn</button></div>
+</div>
+
+<!-- Tạm dừng -->
+<div id="pause" class="card" hidden>
+  <h2>Buông neo</h2><p id="pausewhy"></p>
+  <button class="big" id="resume">Chơi tiếp</button>
+  <div class="row"><button class="ghost" data-vote="station">Chơi lại từ trạm</button><button class="ghost" data-vote="level">Chơi lại cả màn</button><button class="ghost" data-vote="lobby">Về bến</button><button class="ghost" id="quit" hidden>Rời phòng</button><button class="ghost" data-open="options">Cài đặt</button></div>
+  <p id="pausefoot"></p>
+</div>
+
+<!-- Kết quả -->
+<div id="result" class="card" hidden>
+  <div class="medal"></div><h2></h2><div class="lines"></div><dl></dl>
+  <div class="row"><button class="big" id="again">Đi tiếp</button><button class="ghost" id="replaylevel">Đi lại màn này</button><button class="ghost" data-vote="lobby">Về bến</button></div>
+  <p id="resultfoot"></p>
+</div>
+
+<dialog id="options">
+  <h2>Cài đặt</h2>
+  <label>Âm lượng chung<input type="range" name="master" min="0" max="1" step=".05"></label>
+  <label>Tiếng máy và nước<input type="range" name="sfx" min="0" max="1" step=".05"></label>
+  <label>Tiếng Khoa<input type="range" name="voice" min="0" max="1" step=".05"></label>
+  <label>Nhạc<input type="range" name="music" min="0" max="1" step=".05"></label>
+  <label>Độ nhạy chuột<input type="range" name="sensitivity" min=".3" max="3" step=".1"></label>
+  <label>Độ dài cú giật dây<input type="range" name="pull" min=".08" max=".2" step=".01"></label>
+  <label class="tick"><input type="checkbox" name="toggle">Chuột phải kiểu bật, tắt</label>
+  <label class="tick"><input type="checkbox" name="calm">Giảm rung</label>
+  <label class="tick"><input type="checkbox" name="contrast">Chữ và viền đậm hơn</label>
+  <label>Cỡ chữ<input type="range" name="size" min="1" max="1.5" step=".25"></label>
+  <form method="dialog"><button class="big">Xong</button></form>
+</dialog>
+
+<dialog id="howto">
+  <h2>Cách chơi</h2>
+  <p>Chở Khoa về bến. Khoa ngồi giữa xuồng, không giúp được gì, chỉ biết bám và cằn nhằn. Hai người phải nói với nhau thì mới đi thẳng được.</p>
+  <div class="cols">
+    <div><h3>Điều hướng</h3><p>Trỏ thẳng tới và bấm trái để đẩy xuồng đi. Chèo chếch để vừa tiến vừa quay, chèo ngang để dạt sang bên, trỏ ra sau để hãm. Giữ phải chống trước khi va. Sát cát hoặc đá, trỏ vào điểm tựa, giữ phải rồi bấm trái để đẩy ra.</p></div>
+    <div><h3>Điều tốc</h3><p>Bấm trái để hạ hoặc nhấc chân vịt. Giữ phải lên ga, thả ra để giảm ga. Tập chạy 2–2,5 m/s. Khi chân vịt nhúng, rê cùng phía với bạn chèo để vào cua, kể cả lúc xuồng đang trôi tới. Máy tắt thì giữ phải và giật chuột 4 lần.</p></div>
+  </div>
+  <p>Qua cờ xanh là lưu tiến độ. Trong trạm, giữ tốc độ không quá 1 m/s suốt 2 giây để vá xuồng, 3 giây nếu Khoa đang bám. Tới bến cuối cũng giảm tốc và chờ Khoa ngồi yên.</p>
+  <p>Chuột giữa hoặc phím Q gọi bạn nhìn chỗ con trỏ, giữ lâu để xin đi chậm. Esc tạm dừng, Space thay cho chuột phải.</p>
+  <form method="dialog"><button class="big">Hiểu rồi</button></form>
+</dialog>
+</body>
+</html>

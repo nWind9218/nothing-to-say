@@ -114,7 +114,33 @@ function validateCampaign(d, isPrimary) {
 
     // 4. Gates: dimensions, bypass clearance, no hazards (including current!) in [branchStart-12, branchEnd+12], priorDock+10
     const allGates = group(l, 'gate');
-    assert(allGates.length >= 3, `${prefix} needs >=3 hard gates`);
+    if (l.id === 1) {
+      assert(rests[0].start === 735, `${prefix}: first checkpoint must stay at 735m`);
+      assert(allGates.length === 1 && allGates[0].s === 941, `${prefix}: expected hard gate at 941m`);
+      assert(l.bends.every(b => b.start < 765 || b.start >= 865 || b.radius >= 50), `${prefix}: tight turn after station`);
+      const markers = group(l, 'softGate').filter(f => f.params.role === 'introMarkers');
+      assert(markers.length === 4 && markers.every((f, i) =>
+        f.s === [194, 206, 528, 540][i] && f.width === 6 && Math.abs(f.y) === 1.5 && f.params.harmless),
+      `${prefix}: expected two harmless 6m slaloms before the checkpoint`);
+      const opening = group(l, 'narrow').find(f => f.params.role === 'introPocket');
+      assert(opening?.s === 0 && opening.end + opening.params.taper === 735 && opening.width === 17,
+        `${prefix}: introduction width must taper to 15m at the checkpoint`);
+      assert(l.bends.every(b => b.start >= rests[0].end || b.radius === 16 || b.radius >= 90),
+        `${prefix}: introductory non-vortex bend tighter than R90`);
+      assert(group(l, 'current').every(f => f.s >= rests[0].start || Math.abs(f.params.lateral) <= .51),
+        `${prefix}: introductory cross-current exceeds 0.51m/s`);
+      for (const { s, params, id } of group(l, 'current')) {
+        if (s < 765 || s >= 915 || params.longitudinal !== 0) continue;
+        // Màn 1 có dòng đẩy bờ 1,61–1,68 m/s và dòng xiên 1,68 m/s, làm tròn tới 0,01 m/s.
+        const scale = s < 865 ? .5 : .75;
+        const lateral = Math.abs(params.lateral);
+        const min = params.role === 'bendPush' ? 1.61 : 1.68;
+        assert(lateral >= min * scale - .0051 && lateral <= 1.68 * scale + .0051,
+          `${prefix}/${id}: expected ${scale * 100}% cross-current after station at ${s}m, got ${lateral}m/s`);
+      }
+    } else {
+      assert(allGates.length >= 3, `${prefix} needs >=3 hard gates`);
+    }
     const nonGateHazards = l.features.filter(f => ['rock', 'shoal', 'rapid', 'boost', 'ducks', 'buffalo', 'pipe', 'log', 'vortex', 'current'].includes(f.type));
     for (const g of allGates) {
       const gp = g.params || {};
@@ -176,6 +202,9 @@ function validateCampaign(d, isPrimary) {
     assert(vortices.length === expectedVortices[l.id - 1], `${prefix}: vortex count ${vortices.length} !== ${expectedVortices[l.id - 1]}`);
     for (const v of vortices) {
       assert(v.radius === 10 && v.params?.trapRadius === 5 && v.params?.coreRadius === 1.5, `${prefix}/${v.id}: vortex radii`);
+      const intro = l.id === 1 && v.s === 361;
+      assert(v.params.suctionSpeed === (intro ? .56 : 1.12) && v.params.maxSwirl === (intro ? 3.15 : 4.2),
+        `${prefix}/${v.id}: vortex flow`);
       const bend = l.bends.find(b => b.radius === 16 && v.s >= b.start && v.s <= b.end);
       assert(bend, `${prefix}/${v.id}: vortex not on R16 bend`);
       assert(Math.abs(v.s - (bend.start + bend.end) / 2) <= 0.6, `${prefix}/${v.id}: vortex not at R16 bend apex`);
@@ -192,20 +221,23 @@ function validateCampaign(d, isPrimary) {
     }
 
     // 6. Layered Weather (rain vs vortex ±10m!)
-    const realHazards = l.features.filter(f => ['gate', 'rock', 'rapid', 'pipe', 'shoal', 'log', 'ducks', 'current'].includes(f.type));
+    const weatherChallenges = l.features.filter(f => ['gate', 'rock', 'rapid', 'pipe', 'shoal', 'log', 'ducks', 'current'].includes(f.type) || f.params?.role === 'introMarkers');
+    const overlapsChallenge = (w, h) => h.params?.role === 'introMarkers'
+      ? h.s >= w.s && h.s <= w.end
+      : overlaps(w.s, w.end, h.s, h.end ?? h.s);
     for (const rain of group(l, 'rain')) {
       assert((rain.params?.stormWarning || 0) === 5, `${prefix}/${rain.id}: missing stormWarning: 5`);
-      assert(realHazards.some(h => overlaps(rain.s, rain.end, h.s, h.end ?? h.s)), `${prefix}/${rain.id}: vacuous rain overlaps 0 hazards`);
+      assert(weatherChallenges.some(h => overlapsChallenge(rain, h)), `${prefix}/${rain.id}: rain overlaps no challenge`);
       for (const f of buffalos) assert(!overlaps(f.s - 5, f.s + 5, rain.s, rain.end), `${prefix}/${rain.id}: rain overlaps buffalo`);
       for (const f of vortices) assert(!overlaps(f.s - 10, f.s + 10, rain.s, rain.end), `${prefix}/${rain.id}: rain overlaps vortex r10`);
     }
     for (const wind of group(l, 'wind')) {
-      assert(realHazards.some(h => overlaps(wind.s, wind.end, h.s, h.end ?? h.s)), `${prefix}/${wind.id}: vacuous wind overlaps 0 hazards`);
-      for (const n of group(l, 'narrow').filter(x => x.params?.role !== 'openPocket')) assert(!overlaps(n.s, n.end, wind.s, wind.end), `${prefix}/${wind.id}: wind overlaps pinch/vortex narrow`);
+      assert(weatherChallenges.some(h => overlapsChallenge(wind, h)), `${prefix}/${wind.id}: wind overlaps no challenge`);
+      for (const n of group(l, 'narrow').filter(x => ['pinchChute', 'vortexPool'].includes(x.params?.role))) assert(!overlaps(n.s, n.end, wind.s, wind.end), `${prefix}/${wind.id}: wind overlaps pinch/vortex narrow`);
     }
 
     // 7. Harmless props disjoint from ALL active hazards/narrow
-    const propBlockers = l.features.filter(f => ['gate', 'boost', 'rapid', 'vortex', 'pipe', 'shoal', 'ducks', 'buffalo', 'log', 'rock', 'narrow'].includes(f.type));
+    const propBlockers = l.features.filter(f => ['gate', 'boost', 'rapid', 'vortex', 'pipe', 'shoal', 'ducks', 'buffalo', 'log', 'rock', 'narrow'].includes(f.type) && f.params?.role !== 'introPocket');
     for (const pr of [...group(l, 'hyacinth'), ...group(l, 'net'), ...group(l, 'raft')]) {
       const [pa, pb] = range(pr);
       for (const bl of propBlockers) {

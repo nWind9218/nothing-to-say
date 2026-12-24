@@ -48,7 +48,7 @@ const feature=(level,type,s,end,opts={})=>({
   params:opts.params||{}
 });
 
-const SPINES=[{"id":1,"length":1500,"name":"Hạ lưu cửa sông","subtitle":"Sông siêu hẹp 15 m (eo 10,5 m · mở 17 m · cát nông 1,5 m) · 1 trạm nghỉ · 2 chặng dài 705 m · 2 xoáy R16 & combo domino","gates":[{"s":194,"segIndex":0},{"s":528,"segIndex":0},{"s":941,"segIndex":1}],"vortices":[{"s":361,"dir":"right","segIndex":0,"hasSharpFollow":true,"followBendStart":373.5,"followBendEnd":411.5,"followDir":"left","followRadius":24},{"s":1202,"dir":"left","segIndex":1,"hasSharpFollow":false,"followBendStart":1214.5,"followBendEnd":1262.5,"followDir":"right","followRadius":70}],"tuples":[[0,53,-25.5],[53,117,53.15],[117,172,-63.83],[234,348.5,65.74],[348.5,373.5,16],[373.5,411.5,-24],[411.5,506,-65.94],[568,630,66.29],[630,731,-62.78],[731,793,37.8],[793,865,-31.05],[865,919,67.52],[981,1041,-61.99],[1041,1148,48.76],[1148,1189.5,-42.84],[1189.5,1214.5,-16],[1214.5,1262.5,70],[1262.5,1378.5,53.15],[1378.5,1458.5,-33.52],[1458.5,1500,40.65]]},{"id":2,"length":1700,"name":"Khúc quanh cù lao","subtitle":"Sông siêu hẹp 14,5 m (eo 10,5 m · mở 17 m · cát nông 1,5 m) · 1 trạm nghỉ · 2 chặng dài 805 m · 2 xoáy R16 & combo domino","gates":[{"s":205,"segIndex":0},{"s":607,"segIndex":0},{"s":1023,"segIndex":1},{"s":1437,"segIndex":1}],"vortices":[{"s":406,"dir":"left","segIndex":0,"hasSharpFollow":true,"followBendStart":418.5,"followBendEnd":456.5,"followDir":"right","followRadius":25},{"s":1230,"dir":"right","segIndex":1,"hasSharpFollow":false,"followBendStart":1242.5,"followBendEnd":1290.5,"followDir":"left","followRadius":75}],"tuples":[[0,86,37.72],[86,183,-65.1],[245,313,52.59],[313,393.5,-57.64],[393.5,418.5,-16],[418.5,456.5,25],[456.5,497.5,23.1],[497.5,585,-67.42],[647,724,58.57],[724,813,-51.59],[813,905,45.07],[905,1001,-60.75],[1063,1133,56.5],[1133,1217.5,-55.05],[1217.5,1242.5,16],[1242.5,1290.5,-75],[1290.5,1330.5,24.1],[1330.5,1415,-56.65],[1477,1535,52.74],[1535,1605,-58.36],[1605,1700,38.27]]},{"id":3,"length":1900,"name":"Vàm nước xiết","subtitle":"Sông siêu hẹp 14 m (eo 10 m · mở 16,5 m · cát nông 1,5 m) · 2 trạm nghỉ · 3 chặng dài 593 m · 3 xoáy R16 & combo domino","gates":[{"s":181,"segIndex":0},{"s":441,"segIndex":0},{"s":811,"segIndex":1},{"s":1410,"segIndex":2},{"s":1683,"segIndex":2}],"vortices":[{"s":311,"dir":"right","segIndex":0,"hasSharpFollow":true,"followBendStart":323.5,"followBendEnd":361.5,"followDir":"left","followRadius":26},{"s":1016,"dir":"left","segIndex":1,"hasSharpFollow":false,"followBendStart":1028.5,"followBendEnd":1076.5,"followDir":"right","followRadius":56},{"s":1547,"dir":"right","segIndex":2,"hasSharpFollow":true,"followBendStart":1559.5,"followBendEnd":1597.5,"followDir":"left","followRadius":24}],"tuples":[[0,39,-26.7],[39,117,66.13],[117,159,-63.23],[221,298.5,51.3],[298.5,323.5,16],[323.5,361.5,-26],[361.5,419,-54.12],[481,584,66.56],[584,680,-66.1],[680,789,67.74],[851,922,-54.04],[922,1003.5,61.3],[1003.5,1028.5,-16],[1028.5,1076.5,56],[1076.5,1173.5,-44.56],[1173.5,1285.5,62.49],[1285.5,1388,-63.71],[1450,1534.5,52.47],[1534.5,1559.5,16],[1559.5,1597.5,-24],[1597.5,1638.5,-27.1],[1638.5,1661,33.4],[1723,1816,-55.86],[1816,1900,54.62]]},{"id":4,"length":2100,"name":"Rạch bãi bồi","subtitle":"Sông siêu hẹp 14 m (eo 10 m · mở 16,5 m · cát nông 1,5 m) · 2 trạm nghỉ · 3 chặng dài 660 m · 3 xoáy R16 & combo domino","gates":[{"s":188,"segIndex":0},{"s":493,"segIndex":0},{"s":861,"segIndex":1},{"s":1179,"segIndex":1},{"s":1578,"segIndex":2}],"vortices":[{"s":341,"dir":"left","segIndex":0,"hasSharpFollow":true,"followBendStart":353.5,"followBendEnd":391.5,"followDir":"right","followRadius":23},{"s":1020,"dir":"right","segIndex":1,"hasSharpFollow":false,"followBendStart":1032.5,"followBendEnd":1080.5,"followDir":"left","followRadius":61},{"s":1817,"dir":"left","segIndex":2,"hasSharpFollow":true,"followBendStart":1829.5,"followBendEnd":1867.5,"followDir":"right","followRadius":25}],"tuples":[[0,41,-23.8],[41,124,58.88],[124,166,-55.56],[228,328.5,46.74],[328.5,353.5,-16],[353.5,391.5,23],[391.5,441.5,-23.7],[441.5,471,55.88],[533,627,-54.54],[627,676,60.67],[676,750,-65.18],[750,839,49.68],[901,1007.5,-44.72],[1007.5,1032.5,16],[1032.5,1080.5,-61],[1080.5,1118.5,24.7],[1118.5,1157,-43.48],[1219,1274,60.49],[1274,1365,-62.52],[1365,1455,46.96],[1455,1556,-62.59],[1618,1715,50.49],[1715,1804.5,-55.37],[1804.5,1829.5,-16],[1829.5,1867.5,25],[1867.5,1906.5,23.8],[1906.5,2008.5,-65.73],[2008.5,2100,47.14]]},{"id":5,"length":2300,"name":"Ngã ba gió chướng","subtitle":"Sông siêu hẹp 13,5 m (eo 10 m · mở 16 m · cát nông 1,5 m) · 2 trạm nghỉ · 3 chặng dài 727 m · 4 xoáy R16 & combo domino","gates":[{"s":196,"segIndex":0},{"s":545,"segIndex":0},{"s":935,"segIndex":1},{"s":1692,"segIndex":2},{"s":2054,"segIndex":2}],"vortices":[{"s":371,"dir":"right","segIndex":0,"hasSharpFollow":true,"followBendStart":383.5,"followBendEnd":421.5,"followDir":"left","followRadius":24},{"s":1117,"dir":"left","segIndex":1,"hasSharpFollow":false,"followBendStart":1129.5,"followBendEnd":1177.5,"followDir":"right","followRadius":66},{"s":1298,"dir":"right","segIndex":1,"hasSharpFollow":true,"followBendStart":1310.5,"followBendEnd":1348.5,"followDir":"left","followRadius":26},{"s":1873,"dir":"left","segIndex":2,"hasSharpFollow":false,"followBendStart":1885.5,"followBendEnd":1933.5,"followDir":"right","followRadius":60}],"tuples":[[0,52,23.3],[52,121,-57.22],[121,174,46.94],[236,316,-44.41],[316,358.5,39.81],[358.5,383.5,16],[383.5,421.5,-24],[421.5,463.5,-24.6],[463.5,523,46.84],[585,654,-47.19],[654,728,66.93],[728,814,-39.4],[814,913,43.25],[975,1056,-44.93],[1056,1104.5,33.63],[1104.5,1129.5,-16],[1129.5,1177.5,66],[1177.5,1221.5,-26.6],[1221.5,1285.5,64.29],[1285.5,1310.5,16],[1310.5,1348.5,-26],[1348.5,1386.5,-24.2],[1386.5,1492.5,66.13],[1492.5,1568.5,-33.26],[1568.5,1670,61.93],[1732,1819,-61.27],[1819,1860.5,44.62],[1860.5,1885.5,-16],[1885.5,1933.5,60],[1933.5,1971.5,-23.9],[1971.5,2032,66.35],[2094,2195,-66.13],[2195,2300,49.99]]},{"id":6,"length":2500,"name":"Thượng nguồn xoáy sâu","subtitle":"Sông siêu hẹp 13,5 m (eo 10 m · mở 16 m · cát nông 1,5 m) · 2 trạm nghỉ · 3 chặng dài 793 m · 4 xoáy R16 & thử thách domino tối đa","gates":[{"s":204,"segIndex":0},{"s":598,"segIndex":0},{"s":992,"segIndex":1},{"s":1297,"segIndex":1},{"s":1869,"segIndex":2}],"vortices":[{"s":401,"dir":"left","segIndex":0,"hasSharpFollow":true,"followBendStart":413.5,"followBendEnd":451.5,"followDir":"right","followRadius":25},{"s":1145,"dir":"right","segIndex":1,"hasSharpFollow":false,"followBendStart":1157.5,"followBendEnd":1205.5,"followDir":"left","followRadius":71},{"s":1450,"dir":"left","segIndex":1,"hasSharpFollow":true,"followBendStart":1462.5,"followBendEnd":1500.5,"followDir":"right","followRadius":23},{"s":2174,"dir":"right","segIndex":2,"hasSharpFollow":false,"followBendStart":2186.5,"followBendEnd":2234.5,"followDir":"left","followRadius":65}],"tuples":[[0,46,23.6],[46,140,-43.81],[140,182,58.91],[244,281,-26.7],[281,388.5,52.44],[388.5,413.5,-16],[413.5,451.5,25],[451.5,490.5,-24.7],[490.5,576,64.06],[638,708,-48.29],[708,816,41.51],[816,925,-51.41],[925,970,42.33],[1032,1068,-27.5],[1068,1132.5,55.69],[1132.5,1157.5,16],[1157.5,1205.5,-71],[1205.5,1250.5,-23],[1250.5,1275,32.04],[1337,1437.5,-52.36],[1437.5,1462.5,-16],[1462.5,1500.5,23],[1500.5,1537.5,26.9],[1537.5,1600.5,-32.43],[1600.5,1675.5,55.69],[1675.5,1724.5,-43.47],[1724.5,1805.5,46.47],[1805.5,1847,-64.92],[1909,1970,66.86],[1970,2029,-55.08],[2029,2120,59.27],[2120,2161.5,-58.07],[2161.5,2186.5,16],[2186.5,2234.5,-65],[2234.5,2279.5,26],[2279.5,2386.5,-51.17],[2386.5,2500,63.25]]}];
+const SPINES=[{"id":1,"length":1500,"name":"Hạ lưu cửa sông","subtitle":"Chặng đầu 17 m có phao tập đổi hướng · trạm nghỉ ở 735 m · chặng sau 15 m (eo 10,5 m · mở 17 m) · 2 xoáy R16","gates":[{"s":194,"segIndex":0},{"s":528,"segIndex":0},{"s":941,"segIndex":1}],"vortices":[{"s":361,"dir":"right","segIndex":0,"hasSharpFollow":true,"followBendStart":373.5,"followBendEnd":411.5,"followDir":"left","followRadius":24},{"s":1202,"dir":"left","segIndex":1,"hasSharpFollow":false,"followBendStart":1214.5,"followBendEnd":1262.5,"followDir":"right","followRadius":70}],"tuples":[[0,53,-25.5],[53,117,53.15],[117,172,-63.83],[234,348.5,65.74],[348.5,373.5,16],[373.5,411.5,-24],[411.5,506,-65.94],[568,630,66.29],[630,731,-62.78],[731,793,37.8],[793,865,-31.05],[865,919,67.52],[981,1041,-61.99],[1041,1148,48.76],[1148,1189.5,-42.84],[1189.5,1214.5,-16],[1214.5,1262.5,70],[1262.5,1378.5,53.15],[1378.5,1458.5,-33.52],[1458.5,1500,40.65]]},{"id":2,"length":1700,"name":"Khúc quanh cù lao","subtitle":"Sông siêu hẹp 14,5 m (eo 10,5 m · mở 17 m · cát nông 1,5 m) · 1 trạm nghỉ · 2 chặng dài 805 m · 2 xoáy R16 & combo domino","gates":[{"s":205,"segIndex":0},{"s":607,"segIndex":0},{"s":1023,"segIndex":1},{"s":1437,"segIndex":1}],"vortices":[{"s":406,"dir":"left","segIndex":0,"hasSharpFollow":true,"followBendStart":418.5,"followBendEnd":456.5,"followDir":"right","followRadius":25},{"s":1230,"dir":"right","segIndex":1,"hasSharpFollow":false,"followBendStart":1242.5,"followBendEnd":1290.5,"followDir":"left","followRadius":75}],"tuples":[[0,86,37.72],[86,183,-65.1],[245,313,52.59],[313,393.5,-57.64],[393.5,418.5,-16],[418.5,456.5,25],[456.5,497.5,23.1],[497.5,585,-67.42],[647,724,58.57],[724,813,-51.59],[813,905,45.07],[905,1001,-60.75],[1063,1133,56.5],[1133,1217.5,-55.05],[1217.5,1242.5,16],[1242.5,1290.5,-75],[1290.5,1330.5,24.1],[1330.5,1415,-56.65],[1477,1535,52.74],[1535,1605,-58.36],[1605,1700,38.27]]},{"id":3,"length":1900,"name":"Vàm nước xiết","subtitle":"Sông siêu hẹp 14 m (eo 10 m · mở 16,5 m · cát nông 1,5 m) · 2 trạm nghỉ · 3 chặng dài 593 m · 3 xoáy R16 & combo domino","gates":[{"s":181,"segIndex":0},{"s":441,"segIndex":0},{"s":811,"segIndex":1},{"s":1410,"segIndex":2},{"s":1683,"segIndex":2}],"vortices":[{"s":311,"dir":"right","segIndex":0,"hasSharpFollow":true,"followBendStart":323.5,"followBendEnd":361.5,"followDir":"left","followRadius":26},{"s":1016,"dir":"left","segIndex":1,"hasSharpFollow":false,"followBendStart":1028.5,"followBendEnd":1076.5,"followDir":"right","followRadius":56},{"s":1547,"dir":"right","segIndex":2,"hasSharpFollow":true,"followBendStart":1559.5,"followBendEnd":1597.5,"followDir":"left","followRadius":24}],"tuples":[[0,39,-26.7],[39,117,66.13],[117,159,-63.23],[221,298.5,51.3],[298.5,323.5,16],[323.5,361.5,-26],[361.5,419,-54.12],[481,584,66.56],[584,680,-66.1],[680,789,67.74],[851,922,-54.04],[922,1003.5,61.3],[1003.5,1028.5,-16],[1028.5,1076.5,56],[1076.5,1173.5,-44.56],[1173.5,1285.5,62.49],[1285.5,1388,-63.71],[1450,1534.5,52.47],[1534.5,1559.5,16],[1559.5,1597.5,-24],[1597.5,1638.5,-27.1],[1638.5,1661,33.4],[1723,1816,-55.86],[1816,1900,54.62]]},{"id":4,"length":2100,"name":"Rạch bãi bồi","subtitle":"Sông siêu hẹp 14 m (eo 10 m · mở 16,5 m · cát nông 1,5 m) · 2 trạm nghỉ · 3 chặng dài 660 m · 3 xoáy R16 & combo domino","gates":[{"s":188,"segIndex":0},{"s":493,"segIndex":0},{"s":861,"segIndex":1},{"s":1179,"segIndex":1},{"s":1578,"segIndex":2}],"vortices":[{"s":341,"dir":"left","segIndex":0,"hasSharpFollow":true,"followBendStart":353.5,"followBendEnd":391.5,"followDir":"right","followRadius":23},{"s":1020,"dir":"right","segIndex":1,"hasSharpFollow":false,"followBendStart":1032.5,"followBendEnd":1080.5,"followDir":"left","followRadius":61},{"s":1817,"dir":"left","segIndex":2,"hasSharpFollow":true,"followBendStart":1829.5,"followBendEnd":1867.5,"followDir":"right","followRadius":25}],"tuples":[[0,41,-23.8],[41,124,58.88],[124,166,-55.56],[228,328.5,46.74],[328.5,353.5,-16],[353.5,391.5,23],[391.5,441.5,-23.7],[441.5,471,55.88],[533,627,-54.54],[627,676,60.67],[676,750,-65.18],[750,839,49.68],[901,1007.5,-44.72],[1007.5,1032.5,16],[1032.5,1080.5,-61],[1080.5,1118.5,24.7],[1118.5,1157,-43.48],[1219,1274,60.49],[1274,1365,-62.52],[1365,1455,46.96],[1455,1556,-62.59],[1618,1715,50.49],[1715,1804.5,-55.37],[1804.5,1829.5,-16],[1829.5,1867.5,25],[1867.5,1906.5,23.8],[1906.5,2008.5,-65.73],[2008.5,2100,47.14]]},{"id":5,"length":2300,"name":"Ngã ba gió chướng","subtitle":"Sông siêu hẹp 13,5 m (eo 10 m · mở 16 m · cát nông 1,5 m) · 2 trạm nghỉ · 3 chặng dài 727 m · 4 xoáy R16 & combo domino","gates":[{"s":196,"segIndex":0},{"s":545,"segIndex":0},{"s":935,"segIndex":1},{"s":1692,"segIndex":2},{"s":2054,"segIndex":2}],"vortices":[{"s":371,"dir":"right","segIndex":0,"hasSharpFollow":true,"followBendStart":383.5,"followBendEnd":421.5,"followDir":"left","followRadius":24},{"s":1117,"dir":"left","segIndex":1,"hasSharpFollow":false,"followBendStart":1129.5,"followBendEnd":1177.5,"followDir":"right","followRadius":66},{"s":1298,"dir":"right","segIndex":1,"hasSharpFollow":true,"followBendStart":1310.5,"followBendEnd":1348.5,"followDir":"left","followRadius":26},{"s":1873,"dir":"left","segIndex":2,"hasSharpFollow":false,"followBendStart":1885.5,"followBendEnd":1933.5,"followDir":"right","followRadius":60}],"tuples":[[0,52,23.3],[52,121,-57.22],[121,174,46.94],[236,316,-44.41],[316,358.5,39.81],[358.5,383.5,16],[383.5,421.5,-24],[421.5,463.5,-24.6],[463.5,523,46.84],[585,654,-47.19],[654,728,66.93],[728,814,-39.4],[814,913,43.25],[975,1056,-44.93],[1056,1104.5,33.63],[1104.5,1129.5,-16],[1129.5,1177.5,66],[1177.5,1221.5,-26.6],[1221.5,1285.5,64.29],[1285.5,1310.5,16],[1310.5,1348.5,-26],[1348.5,1386.5,-24.2],[1386.5,1492.5,66.13],[1492.5,1568.5,-33.26],[1568.5,1670,61.93],[1732,1819,-61.27],[1819,1860.5,44.62],[1860.5,1885.5,-16],[1885.5,1933.5,60],[1933.5,1971.5,-23.9],[1971.5,2032,66.35],[2094,2195,-66.13],[2195,2300,49.99]]},{"id":6,"length":2500,"name":"Thượng nguồn xoáy sâu","subtitle":"Sông siêu hẹp 13,5 m (eo 10 m · mở 16 m · cát nông 1,5 m) · 2 trạm nghỉ · 3 chặng dài 793 m · 4 xoáy R16 & thử thách domino tối đa","gates":[{"s":204,"segIndex":0},{"s":598,"segIndex":0},{"s":992,"segIndex":1},{"s":1297,"segIndex":1},{"s":1869,"segIndex":2}],"vortices":[{"s":401,"dir":"left","segIndex":0,"hasSharpFollow":true,"followBendStart":413.5,"followBendEnd":451.5,"followDir":"right","followRadius":25},{"s":1145,"dir":"right","segIndex":1,"hasSharpFollow":false,"followBendStart":1157.5,"followBendEnd":1205.5,"followDir":"left","followRadius":71},{"s":1450,"dir":"left","segIndex":1,"hasSharpFollow":true,"followBendStart":1462.5,"followBendEnd":1500.5,"followDir":"right","followRadius":23},{"s":2174,"dir":"right","segIndex":2,"hasSharpFollow":false,"followBendStart":2186.5,"followBendEnd":2234.5,"followDir":"left","followRadius":65}],"tuples":[[0,46,23.6],[46,140,-43.81],[140,182,58.91],[244,281,-26.7],[281,388.5,52.44],[388.5,413.5,-16],[413.5,451.5,25],[451.5,490.5,-24.7],[490.5,576,64.06],[638,708,-48.29],[708,816,41.51],[816,925,-51.41],[925,970,42.33],[1032,1068,-27.5],[1068,1132.5,55.69],[1132.5,1157.5,16],[1157.5,1205.5,-71],[1205.5,1250.5,-23],[1250.5,1275,32.04],[1337,1437.5,-52.36],[1437.5,1462.5,-16],[1462.5,1500.5,23],[1500.5,1537.5,26.9],[1537.5,1600.5,-32.43],[1600.5,1675.5,55.69],[1675.5,1724.5,-43.47],[1724.5,1805.5,46.47],[1805.5,1847,-64.92],[1909,1970,66.86],[1970,2029,-55.08],[2029,2120,59.27],[2120,2161.5,-58.07],[2161.5,2186.5,16],[2186.5,2234.5,-65],[2234.5,2279.5,26],[2279.5,2386.5,-51.17],[2386.5,2500,63.25]]}];
 
 function mulberry32(a){
   let t=a>>>0;
@@ -117,6 +117,86 @@ const LEVEL_WIDTH=[15.0,14.5,14.0,14.0,13.5,13.5];
 const PINCH_WIDTH=[10.5,10.5,10.0,10.0,10.0,10.0];
 const OPEN_WIDTH=[17.0,17.0,16.5,16.5,16.0,16.0];
 const SHALLOW_EDGE=1.5;
+
+// Chặng đầu màn 1 cho người mới thêm khoảng sửa hướng. Áp dụng sau khi xếp
+// chướng ngại theo Seed để giữ vị trí của chúng và thứ tự sinh chặng sau.
+function easeFirstReach(features,encounters,bends,rest){
+  const featureById=new Map(features.map(f=>[f.id,f]));
+  const introWidth=17, taper=20, minRadius=90;
+  features.push(feature(1,'narrow',0,rest.start-taper,{
+    width:introWidth,name:'Lòng sông chặng đầu · 17 m',
+    description:'Lòng sông rộng 17 m ngoài các eo và vũng xoáy, thu về 15 m khi đến trạm nghỉ.',
+    params:{width:introWidth,taper,role:'introPocket'}
+  }));
+
+  for(let i=0;i<bends.length;i++){
+    const b=bends[i];
+    if(b.start>=rest.end||b.radius===16||b.radius>=minRadius)continue;
+    if(b.end>rest.end)bends.splice(i+1,0,{...b,start:rest.end});
+    bends[i]={...b,end:Math.min(b.end,rest.end),radius:minRadius,source:'Cân bằng chặng đầu màn 1 · cua thoải R90'};
+  }
+
+  // Tăng độ khó dần trong 100 m đầu sau trạm trước khi thử cửa đá.
+  const exit=rest.end+100;
+  for(const b of bends)if(b.start>=rest.end&&b.start<exit&&b.radius<50){
+    b.radius=50;
+    b.source='Cân bằng màn 1 · đoạn chuyển sau trạm R50';
+  }
+  for(const f of features)if(f.s>=rest.end&&f.s<exit+50&&f.type==='current'&&f.params.lateral){
+      f.params.lateral=+(f.params.lateral*(f.s < exit ? .5 : .75)).toFixed(2);
+    f.name='Dòng ngang sau trạm · '+f.s+'–'+f.end+' m';
+    f.description='Dòng ngang tối đa '+viNum(Math.abs(f.params.lateral),2)+' m/s sau trạm. Chèo bù về phía nước sâu.';
+  }
+
+  for(const f of features){
+    if(f.s>=rest.start)continue;
+    if(f.type==='vortex'){
+      f.params.suctionSpeed=+(FLOW.suction*.5).toFixed(2);
+      f.params.maxSwirl=+(FLOW.swirl*.75).toFixed(2);
+      f.name='Xoáy tập R16 · '+f.s+' m';
+      f.description+=' Xoáy đầu hút nhẹ bằng nửa mức thường, tốc độ xoay bằng ba phần tư. Vẫn phải tránh lõi.';
+    }
+    if(f.params.role==='pinchChute'){
+      const span=f.width+introWidth-15;
+      f.params.deepWidth=span-2*SHALLOW_EDGE;
+      f.name='Eo tập · '+viNum(span,1)+' m · '+f.s+'–'+f.end+' m';
+      f.description='Lòng sông thu từ 17 m còn '+viNum(span,1)+' m. Phần nước sâu rộng '+viNum(f.params.deepWidth,1)+' m.';
+    }
+    if(f.params.role==='bendPush')f.name='Dòng đẩy ngang nhẹ · '+f.s+'–'+f.end+' m';
+  }
+  for(const e of encounters){
+    if(e.start>=rest.start)continue;
+    if(e.theme==='gate'){
+      const [gateId,pocketId]=e.featureIds,g=featureById.get(gateId);
+      const index=features.indexOf(g),sign=g.mirror==='left-right'?1:-1;
+      const markers=[g.s,g.end].map((s,i)=>feature(1,'softGate',s,null,{
+        key:i?'B':'A',width:6,y:sign*(i?-1:1)*1.5,
+        name:`Phao tập đổi hướng ${i+1}/2 · ${s} m`,
+        description:'Hai lối phao mềm rộng 6 m, lệch ngang 3 m. Chạm phao không làm hỏng xuồng.',
+        params:{harmless:true,warningDistance:45,role:'introMarkers'}
+      }));
+      const pocket=featureById.get(pocketId);
+      if(g.type!=='gate'||pocket?.params.role!=='openPocket')throw Error('Cửa tập thiếu đoạn mở');
+      features.splice(index,1,...markers);
+      features.splice(features.indexOf(pocket),1);
+      Object.assign(e,{theme:'soft4',name:'Phao tập đổi hướng',purpose:'Giữ ga vừa và đổi hướng qua hai cặp phao mềm.',featureIds:markers.map(m=>m.id)});
+    }
+    const currents=e.featureIds.map(key=>featureById.get(key)).filter(f=>f?.type==='current'&&f.params.lateral);
+    for(const f of currents){
+      f.params.lateral=+(f.params.lateral*.25).toFixed(2);
+      f.description=`Dòng ngang chặng đầu đạt tối đa ${viNum(Math.abs(f.params.lateral),2)} m/s. Đọc mũi tên dòng và chèo bù trước khi tới bờ cát.`;
+    }
+    if(currents.length){
+      e.purpose='Đọc dòng ngang nhẹ, giảm tốc và chèo bù để giữ xuồng trong luồng.';
+      if(e.name.includes('dòng xiên'))e.name='Bãi cạn và dòng xiên nhẹ';
+    }
+    if(e.featureIds.some(k=>featureById.get(k)?.params.role==='pinchChute'))e.name=e.name.replace(/10([,.]5)? m/,'12,5 m');
+    if(e.theme==='vortexRock'){
+      e.name='Xoáy tập R16 và đá ngầm sau cua';
+      e.purpose='Đi lối ngoài xoáy R16, giảm ga ở cua sau xoáy rồi tránh đá ngầm.';
+    }
+  }
+}
 
 function createLevel(spine,seed){
   const id=spine.id,length=spine.length,width=LEVEL_WIDTH[id-1],pinchWidth=PINCH_WIDTH[id-1],openWidth=OPEN_WIDTH[id-1],half=width/2;
@@ -604,6 +684,7 @@ function createLevel(spine,seed){
     }
   }
 
+  if(id===1)easeFirstReach(features,encounters,bends,sections.find(q=>q.kind==='rest'));
   features.sort((a,b)=>a.s-b.s);
   encounters.sort((a,b)=>a.start-b.start);
 
@@ -665,6 +746,7 @@ function createLevel(spine,seed){
     `Mọi vùng đệm 40 m trước trạm nghỉ/bến đến đều sạch hoàn toàn (tính cả biên nhánh vòng cửa gắt); gió tránh eo 10 m & xoáy R16, mưa không chồng trâu/xoáy.`,
     `Giờ hẹn đề xuất (${Math.floor(deadline/60)}:${String(deadline%60).padStart(2,'0')}) áp dụng cho 1 lượt chạy thắng liên tục (1,4× đi sạch), khác với ngân sách lần đầu đã cộng học cơ chế và thử lại các chặng dài.`
   ];
+  if(id===1)notes.unshift('Chặng vào màn 1: lòng sông 17 m ngoài các eo, cua thường R90 trở lên đến hết trạm 735–765 m. Hai cửa tập là phao mềm; dòng ngang từ bãi cạn và cua còn 25%.');
 
   return {
     id,name:spine.name,subtitle:spine.subtitle,length,width,pinchWidth,openWidth,shallowEdge:SHALLOW_EDGE,baseFlow:FLOW.base,

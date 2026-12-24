@@ -56,8 +56,10 @@
     };
   }
 
+  /* leg: số chặng 1–3, hoặc một đoạn tự bày {open:true, part, from, to, box, cau, chua, ben, culao} (web/journey.mjs).
+     part: 'troi' chỉ dựng chân trời · 'rung' cây trong box · 'ven' dừa nghiêng, cỏ, đốm nắng dọc bờ · 'ben' bến và cầu; bỏ trống là dựng đủ */
   function config(leg) {
-    doan = leg; DD = DOAN[leg]; SITES = DD.ben;
+    doan = typeof leg === 'object' ? 0 : leg; DD = doan ? DOAN[leg] : leg; SITES = DD.ben;
     return {
     no: '04', name: 'Rạch dừa Bến Tre', tagline: 'Trưa nắng đốm lá, len giữa vách dừa nước xứ kẹo dừa',
     river: { level: 3, from: DD.from, to: DD.to }, startS: DD.start, seed: 404,
@@ -76,8 +78,10 @@
     obstacles: { narrow: 0 } /* mỗi loại chỉ còn một mẫu đã chốt; narrow phải khai báo mới dựng */,
     build: function (k) {
       var U = NTS.util, rnd = k.rand, TAU = Math.PI * 2;
-      k.stock(['chuoi', 'co', 'nhala', 'bui']);
+      if (!k._protos.nip1) seeds(k); if (!DD.open || DD.part === 'troi') horizon(k); if (DD.part === 'troi') return;
 
+      function seeds(k) {
+      k.stock(['chuoi', 'co', 'nhala', 'bui']);
       /* ===== Kho cây riêng: mỗi loại một sắc xanh ===== */
       k.proto('nip1', nipa(['#3f9560', '#57a765', '#2f8558'], 2.5)); k.proto('nip2', nipa(['#72a844', '#86b44c', '#5a9a44'], 2.7, true)); k.proto('nip3', nipa(['#2f8a66', '#46a074', '#64b07a'], 3.9, true)); k.proto('nip4', nipa(['#739c40', '#4f8c44', '#86a348'], 3.6));
       var lean = [[0, -0.5, 0], [0, 0.9, 0.85], [0, 2.9, 2.3], [0, 5.2, 3.35], [0, 7, 3.75]], lean2 = [[0, -0.5, 0], [0.1, 0.8, 1.2], [0.2, 2.2, 2.7], [0.2, 4.0, 3.7], [0, 5.1, 4.0]];
@@ -93,26 +97,32 @@
       k.proto('ben', function (r) { // cầu bến thân dừa; +z ra sông
         for (var i = 0; i < 6; i++) k.tube(r, i % 2 ? '#b58c5c' : '#9f764a', [[-0.85, 0.12 + 0.15 * (5 - i), i * 0.52], [0.85, 0.12 + 0.15 * (5 - i), i * 0.52]], 0.15, { smooth: false, seg: 8 }); [-0.95, 0.95].forEach(function (x) { k.cyl(r, '#8a5f3a', [x, 0.35, 2.65], 0.09, 0.08, 1.7, { seg: 7 }); k.torus(r, '#ead29a', [x, 0.85, 2.65], 0.1, 0.03, { seg: 8 }); });
       });
+      }
 
+      if (DD.part !== 'ben') {
+      if (DD.part === 'kho') return;
       /* ===== Rải cây theo khoảng cách tới mép nước, chừa dải cát và các bến ===== */
       var KHONG = SITES.concat(DD.chua, doan === 1 ? [['', 638, 1, 18]] : []); function gap(s, side, pad) { return KHONG.some(function (q) { return q[2] === side && Math.abs(s - q[1]) < q[3] + (pad || 0); }); }
-      var g = k.grid, st = 1.75, x1 = g.x0 + (g.nx - 2) * g.st, z1 = g.z0 + (g.nz - 2) * g.st;
-      for (var z = g.z0 + 2; z < z1; z += st) for (var x = g.x0 + 2; x < x1; x += st) {
+      var g = DD.box || k.grid, st = 1.75, x1 = DD.box ? g.x1 : g.x0 + (g.nx - 2) * g.st, z1 = DD.box ? g.z1 : g.z0 + (g.nz - 2) * g.st, culao = DD.culao || [{ side: -1, from: 796, to: 844 }];
+      if (DD.part !== 'ven') for (var z = g.z0 + 2; z < z1; z += st) for (var x = g.x0 + 2; x < x1; x += st) {
         var px = x + (rnd() - 0.5) * 1.4, pz = z + (rnd() - 0.5) * 1.4, d = k.edge(px, pz), q = rnd(), yaw = rnd() * TAU, sc = 0.82 + rnd() * 0.36; if (d < 2.5 || d > 52) continue;
-        var s = k.sOf(px, pz), P = k.river.path(s), side = (px - P.x) * Math.cos(P.a) - (pz - P.z) * Math.sin(P.a) > 0 ? -1 : 1, open = gap(s, side), h = k.ground(px, pz) - 0.05, patch = U.noise2(px * 0.07, pz * 0.07);
-        if (side < 0 && s > 796 && s < 844 && Math.hypot(px - P.x, pz - P.z) < 15) { if (q < 0.42) k.put(q < 0.2 ? 'nip1' : 'nip2', px, h, pz, yaw, sc * 0.8); else if (q < 0.5) k.put('bui2', px, h, pz, yaw, 0.7); continue; } // cù lao giữa cửa gắt
+        var s = k.sOf(px, pz); if (DD.open && (s < DD.from || s >= DD.to)) continue; var P = k.river.path(s), side = (px - P.x) * Math.cos(P.a) - (pz - P.z) * Math.sin(P.a) > 0 ? -1 : 1, open = gap(s, side), h = k.ground(px, pz) - 0.05, patch = U.noise2(px * 0.07, pz * 0.07);
+        if (culao.some(function (c) { return side === c.side && s > c.from && s < c.to; }) && Math.hypot(px - P.x, pz - P.z) < 15) { if (q < 0.42) k.put(q < 0.2 ? 'nip1' : 'nip2', px, h, pz, yaw, sc * 0.8); else if (q < 0.5) k.put('bui2', px, h, pz, yaw, 0.7); continue; } // cù lao giữa cửa gắt
         if (d < 3.5 || (open && d < 11.5)) continue;
         if (d < 5.1) { if (q < 0.86) k.put(patch > -0.1 + rnd() * 0.3 ? 'nip2' : 'nip1', px, h, pz, yaw, sc); }
         else if (d < 7.8) { if (q < 0.5) k.put(patch > 0.05 ? 'nip3' : 'nip4', px, h, pz, yaw, sc); else if (q < 0.55) k.put('chuoi', px, h, pz, yaw, 1.3 * sc); }
         else if (d < 17) { if (q < 0.05) k.put('dlun', px, h, pz, yaw, sc * 1.1); else if (q < 0.10) k.put(rnd() < 0.5 ? 'dth1' : 'dth2', px, h, pz, yaw, sc); else if (q < 0.16) k.put('bui3', px, h, pz, yaw, sc); else if (q < 0.20) k.put('bui2', px, h, pz, yaw, sc * 1.2); else if (q < 0.225) k.put('chuoi', px, h, pz, yaw, 1.3 * sc); }
         else if (q < 0.045) k.put('dxa', px, h, pz, yaw, sc * 1.12); else if (q < 0.062) k.put('bui3', px, h, pz, yaw, sc * 1.7);
       }
+      if (DD.part === 'rung') return;
       /* dừa nghiêng soi bóng: gốc trên bờ đất, ngọn vươn ra mặt nước cao > 4 m */
-      k.along({ step: 13, out: [3.9, 5], jitter: 0.8 }, function (p, i, s, sd) { if (gap(s, sd, -4) || DD.cau.some(function (c) { return Math.abs(s - c) < 6; })) return; k.put(i % 2 ? 'dng2' : 'dng1', p.x, p.h - 0.1, p.z, p.yaw + (rnd() - 0.5) * 0.9, 0.9 + rnd() * 0.22); });
-      k.along({ step: 0.75, out: [2.9, 5.5] }, function (p) { k.put('co', p.x, p.h, p.z, rnd() * 6, 0.9 + rnd() * 0.9); });
-      k.along({ step: 5.5, out: [2.7, 3.3], chance: 0.6 }, function (p) { k.put('hoa', p.x, p.h - 0.03, p.z, rnd() * 6, 0.8 + rnd() * 0.5); });
-      k.along({ step: 9, out: [1.7, 2.5], chance: 0.6 }, function (p, i) { k.put('trai' + i % 3, p.x, p.h + 0.12, p.z, rnd() * 6, 0.95, 1.4, 0.3); });
+      var F0 = DD.open ? DD.from : null, F1 = DD.open ? DD.to : null;
+      k.along({ from: F0, to: F1, step: 13, out: [3.9, 5], jitter: 0.8 }, function (p, i, s, sd) { if (gap(s, sd, -4) || DD.cau.some(function (c) { return Math.abs(s - c) < 6; })) return; k.put(i % 2 ? 'dng2' : 'dng1', p.x, p.h - 0.1, p.z, p.yaw + (rnd() - 0.5) * 0.9, 0.9 + rnd() * 0.22); });
+      k.along({ from: F0, to: F1, step: 0.75, out: [2.9, 5.5] }, function (p) { k.put('co', p.x, p.h, p.z, rnd() * 6, 0.9 + rnd() * 0.9); });
+      k.along({ from: F0, to: F1, step: 5.5, out: [2.7, 3.3], chance: 0.6 }, function (p) { k.put('hoa', p.x, p.h - 0.03, p.z, rnd() * 6, 0.8 + rnd() * 0.5); });
+      k.along({ from: F0, to: F1, step: 9, out: [1.7, 2.5], chance: 0.6 }, function (p, i) { k.put('trai' + i % 3, p.x, p.h + 0.12, p.z, rnd() * 6, 0.95, 1.4, 0.3); });
 
+      }
       /* ===== Đồ nghề dựng bến. Trục cục bộ của bến: +z ra sông ===== */
       function site(s, side, out) { var p = k.bank(s, side, out), n = k.group(null, [p.x, p.h, p.z], [0, p.yaw, 0]), c = Math.cos(p.yaw), sn = Math.sin(p.yaw); return { n: n, p: p, h: p.h, w: function (x, z) { return [p.x + x * c + z * sn, p.z - x * sn + z * c]; }, put: function (nm, x, y, z, yw, sc, tx, tz) { var q = this.w(x, z); k.put(nm, q[0], p.h + y, q[1], p.yaw + (yw || 0), sc, tx, tz); } }; }
       function nut() { var q = rnd(); return 'trai' + (q < 0.4 ? 0 : q < 0.63 ? 1 : q < 0.93 ? 2 : 3); }
@@ -131,7 +141,7 @@
         var arms = k.group(b, [0, 0.5, 0]); [-1, 1].forEach(function (s) { k.tube(arms, shirt, [[s * 0.25, 0, 0], [s * 0.38, -0.12, 0.08]], 0.1, { smooth: false }); k.tube(arms, sk, [[s * 0.37, -0.11, 0.08], [s * 0.36, -0.24, 0.25], [s * 0.14, -0.2, 0.46]], 0.07); k.ball(arms, sk, [s * 0.13, -0.2, 0.48], 0.085, { seg: 6 }); }); r.body = b; r.arms = arms; return r;
       }
       function smoke(p, pos, n, sz, col, sp) { for (var i = 0; i < n; i++) (function (i) { var m = k.ball(p, k.mat(col, { alpha: 0.42, glow: 0.35, flat: true, spec: 0 }), pos, 0.1, { seg: 7 }); m._noCast = true; k.tick(function (t) { var u = (t * sp + i / n) % 1, w = Math.sin(Math.min(1, u * 5) * 1.57) * (u > 0.72 ? (1 - u) / 0.28 : 1); m.position.set(pos[0] + u * u * 1.6 + 0.14 * Math.sin(t + i * 2), pos[1] + u * n * sz * 1.05, pos[2] + 0.12 * Math.cos(t * 0.8 + i)); var r = sz * (0.45 + 0.9 * u) * w + 0.001; m.scaling.set(r, r * 0.88, r); }); })(i); }
-      function sign(p, pos, wh, txt, sub, bg, fg, rot) { var t = k.canvasTex(512, 256, function (c, w, h) { c.fillStyle = bg; c.fillRect(0, 0, w, h); c.strokeStyle = fg; c.lineWidth = 12; c.strokeRect(18, 18, w - 36, h - 36); c.fillStyle = fg; c.textAlign = 'center'; c.font = '900 ' + (sub ? 104 : 120) + 'px "Be Vietnam Pro","Segoe UI",sans-serif'; c.fillText(txt, w / 2, sub ? 138 : 170, w - 70); if (sub) { c.font = '700 54px "Segoe UI",sans-serif'; c.fillText(sub, w / 2, 210, w - 80); } }); k.box(p, '#8a5a36', pos, [wh[0] + 0.14, wh[1] + 0.14, 0.09], { rot: rot }); return k.pic(p, t, [pos[0], pos[1], pos[2] + 0.06], wh, { rot: [0, Math.PI, 0], glow: 0.25 }); }
+      function sign(p, pos, wh, txt, sub, bg, fg, rot) { k._bien = k._bien || {}; var t = k._bien[txt + sub] || (k._bien[txt + sub] = k.canvasTex(512, 256, function (c, w, h) { c.fillStyle = bg; c.fillRect(0, 0, w, h); c.strokeStyle = fg; c.lineWidth = 12; c.strokeRect(18, 18, w - 36, h - 36); c.fillStyle = fg; c.textAlign = 'center'; c.font = '900 ' + (sub ? 104 : 120) + 'px "Be Vietnam Pro","Segoe UI",sans-serif'; c.fillText(txt, w / 2, sub ? 138 : 170, w - 70); if (sub) { c.font = '700 54px "Segoe UI",sans-serif'; c.fillText(sub, w / 2, 210, w - 80); } })); k.box(p, '#8a5a36', pos, [wh[0] + 0.14, wh[1] + 0.14, 0.09], { rot: rot }); return k.pic(p, t, [pos[0], pos[1], pos[2] + 0.06], wh, { rot: [0, Math.PI, 0], glow: 0.25 }); }
       /* xuồng ba lá: đúng ba tấm ván, hai mũi vát */
       function xuong(s, side, out, load, yaw) {
         var p = k.bank(s, side, out), r = k.group(null, [p.x, 0.04, p.z], [0, p.a + (yaw || 0), 0]), N = 12, row = function (x, y) { var a = []; for (var i = 0; i <= N; i++) { var t = -1 + 2 * i / N, f = 1 - 0.86 * Math.pow(Math.abs(t), 2.8); a.push([x * f, y + 0.4 * Math.pow(Math.abs(t), 3), t * 2.5]); } return a; };
@@ -142,7 +152,7 @@
       }
 
       /* ===== Các bến ===== */
-      var firstOven = true, B = {
+      var firstOven = !DD.open, B = {
         nuidua: function (s, sd) {
           var S = site(s, sd, 6.6); heap(S, -2.7, -0.6, 2.9, 2.7); heap(S, 3.1, -1.8, 2.3, 2.0); heap(S, 6.4, 0.2, 1.3, 1.0); S.put('ben', 0.6, -0.72, 3.6, 0, 1);
           // cọc nhọn lột vỏ dừa và người lột
@@ -188,7 +198,7 @@
         },
         nha: function (s, sd) { var S = site(s, sd, 8.2); S.put('nhala', 0, -0.35, 0, 0, 1.12); S.put('ben', 1.6, -0.72, 5.2, 0, 0.95); S.put('dlun', -4, 0, 1.2, 1, 1); S.put('chuoi', 4.4, 0, 0.5, 2, 1.35); S.put('chuoi', 5.2, 0, -1.3, 4, 1.2); heap(S, -3.6, -2.2, 1.3, 1.1); xuong(s + sd * 3.6, sd, 0.05, s > 700, 0.04); }
       };
-      SITES.forEach(function (q) { B[q[0]](q[1], q[2]); });
+      if (DD.part !== 'ven') SITES.forEach(function (q) { B[q[0]](q[1], q[2]); });
 
       /* ===== Cầu khỉ thân dừa: chân cắm hai mép, lòng rạch thoáng hơn 5 m, cao hơn cả ống kính góc lái ===== */
       function cau(s) {
@@ -197,12 +207,13 @@
         [-1, 1].forEach(function (e) { var g = k.ground, q = e * (w + 6.6), base = 0.75; k.tube(r, '#a67a4a', [[e * (w + 0.2), Y(w), 0], [q, base, 0]], 0.17, { smooth: false }); k.tube(r, '#e0bd68', [[e * (w + 0.2), Y(w) + 1.05, 0.34], [q, base + 1, 0.34]], 0.055, { smooth: false, seg: 7 }); for (var i = 1; i < 11; i++) { var u = i / 11; k.box(r, '#e8cd92', [e * (w + 0.2 + 6.4 * u), Y(w) + (base - Y(w)) * u + 0.17, 0], [0.12, 0.1, 0.62]); }
           [[-0.7, 0], [3.1, 0.46]].forEach(function (c) { var px = e * (w + c[0]), py = c[1] ? Y(w) + (0.75 - Y(w)) * c[1] : Y(w); [-1, 1].forEach(function (f) { k.tube(r, '#94683f', [[px, -0.8, f * 0.85], [px, py + 1.15, -f * 0.32]], 0.1, { smooth: false, seg: 8 }); }); k.torus(r, '#f3dfa8', [px, py + 0.15, 0], 0.24, 0.05, { seg: 12, rot: [0, 0, Math.PI / 2] }); }); }); k.cast(r);
       }
-      DD.cau.forEach(cau);
+      if (DD.part !== 'ven') DD.cau.forEach(cau); if (DD.part === 'ben') return;
 
       /* ===== Nắng đốm lá: vệt sáng trên nước sát bóng cây + vài vạt nắng xiên ===== */
-      var spot = k.canvasTex(256, 256, function (c) { for (var i = 0; i < 24; i++) { var a = i * 2.4, q = 104 * Math.sqrt(i / 24), x = 128 + Math.sin(a) * q, y = 128 + Math.cos(a) * q, r = 5 + (i * 7) % 8, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(236,250,190,.85)'); g.addColorStop(0.6, 'rgba(214,240,170,.6)'); g.addColorStop(1, 'rgba(200,232,165,0)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256); } }, true);
-      for (var ss = DD.from + 14, si = 0; ss < DD.to + 45; ss += 15, si++) { var sd = si % 2 ? 1 : -1, bp = k.bank(ss, sd, -2.4); if (bp.d > -1.6) continue; var dm = k.decal(null, spot, [bp.x, 0.06, bp.z], [3.6, 5.2], { yaw: rnd() * 6, alpha: 0.5 }); (function (m, i) { k.tick(function (t) { m.material.alpha = 0.42 + 0.16 * Math.sin(t * 0.9 + i); }); })(dm, si); }
+      var spot = k._dom || (k._dom = k.canvasTex(256, 256, function (c) { for (var i = 0; i < 24; i++) { var a = i * 2.4, q = 104 * Math.sqrt(i / 24), x = 128 + Math.sin(a) * q, y = 128 + Math.cos(a) * q, r = 5 + (i * 7) % 8, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(236,250,190,.85)'); g.addColorStop(0.6, 'rgba(214,240,170,.6)'); g.addColorStop(1, 'rgba(200,232,165,0)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256); } }, true));
+      for (var ss = DD.from + 14, si = DD.open ? Math.round(DD.from / 15) : 0; ss < DD.to + (DD.open ? 0 : 45); ss += 15, si++) { var sd = si % 2 ? 1 : -1, bp = k.bank(ss, sd, -2.4); if (bp.d > -1.6) continue; var dm = k.decal(null, spot, [bp.x, 0.06, bp.z], [3.6, 5.2], { yaw: rnd() * 6, alpha: 0.5 }); (function (m, i) { k.tick(function (t) { m.material.alpha = 0.42 + 0.16 * Math.sin(t * 0.9 + i); }); })(dm, si); }
 
+      function horizon(k) {
       /* ===== Rặng dừa chân trời ===== */
       var ring = k.canvasTex(2048, 256, function (c, w, h) {
         [['#c6dcb0', 118, 1.15, 5], ['#adcc9c', 150, 1, 9]].forEach(function (L, li) { c.fillStyle = c.strokeStyle = L[0]; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, h); for (var x = 0; x <= w; x += 8) c.lineTo(x, L[1] + 40 + 9 * Math.sin(x * TAU * 5 / w + li) + 6 * Math.sin(x * TAU * 17 / w + li * 2)); c.lineTo(w, h); c.fill(); for (var i = 0; i < 38; i++) { var X = (i * 53.9 + li * 27 + 14 * Math.sin(i * 5)) % w, Y = L[1] + 22 * Math.sin(i * 3.7), s = L[2] * (1 + 0.2 * Math.sin(i * 2.1)); c.lineWidth = 4 * s; c.beginPath(); c.moveTo(X + 6 * Math.sin(i), L[1] + 60); c.quadraticCurveTo(X + 6, Y + 25, X, Y); c.stroke(); c.lineWidth = 5.5 * s; for (var j = 0; j < 7; j++) { var a = Math.PI * (1.05 + j * 0.15), dx = Math.cos(a) * 27 * s, dy = Math.sin(a) * 15 * s; c.beginPath(); c.moveTo(X, Y); c.quadraticCurveTo(X + dx * 0.6, Y + dy - 3, X + dx, Y + dy * 0.4 + 11 * s); c.stroke(); } } });
@@ -211,8 +222,10 @@
       var BB = window.BABYLON, cy = BB.MeshBuilder.CreateCylinder('rang', { diameter: 700, height: 62, tessellation: 64, cap: 0, sideOrientation: 2 }, k.scene), cm = new BB.StandardMaterial('rang', k.scene); ring.uScale = 3; ring.wrapU = 1; cm.emissiveTexture = ring; cm.opacityTexture = ring; cm.disableLighting = true; cm.fogEnabled = false; cy.material = cm; cy.position.y = 14; cy.infiniteDistance = true; cy.isPickable = false;
 
       /* ===== Đàn cò trắng bay ngang rạch ===== */
+      var plan = DD;
       for (var i = 0; i < 6; i++) (function (i) { var r = k.group(null), wh = '#fffaf0'; k.ball(r, wh, [0, 0, 0], [0.16, 0.14, 0.42], { seg: 7 }); k.tube(r, wh, [[0, 0.04, 0.35], [0, 0.18, 0.55], [0, 0.1, 0.78]], 0.05, { seg: 6 }); k.cone(r, '#f0a63a', [0, 0.08, 0.93], 0.035, 0.26, { rot: [Math.PI / 2, 0, 0], seg: 6 }); k.tube(r, '#4a4038', [[0, -0.03, -0.35], [0, -0.05, -0.95]], 0.025, { smooth: false, seg: 5 }); var W = [-1, 1].map(function (s) { var g = k.group(r, [s * 0.1, 0.05, 0]); k.ribbon(g, wh, [[[0, 0, 0.24], [s * 0.6, 0.1, 0.26], [s * 1.15, 0, 0.02]], [[0, 0, -0.24], [s * 0.6, 0.08, -0.2], [s * 1.15, 0, -0.06]]], { mat: { glow: 0.3, flat: true } }); return g; }); k.cast(r);
-        k.tick(function (t) { var s = DD.from + 20 + ((t * 5 + 34 + (i % 3) * 5 + i * 1.5) % 290), y = 5 * Math.sin(s * 0.03) + (i - 2.5) * 2.2, q = k.river.at(s, y, 9.5 + (i % 3) * 0.9 + 0.4 * Math.sin(t + i)); r.position.copyFrom(q); r.rotation.y = k.river.path(s).a; var f = 0.5 * Math.sin(t * 5 + i); W[0].rotation.z = -f; W[1].rotation.z = f; }); })(i);
+        k.tick(function (t) { var s = (plan.open ? k.boatS - 60 : plan.from + 20) + ((t * 5 + 34 + (i % 3) * 5 + i * 1.5) % 290), y = 5 * Math.sin(s * 0.03) + (i - 2.5) * 2.2, q = k.river.at(s, y, 9.5 + (i % 3) * 0.9 + 0.4 * Math.sin(t + i)); r.position.copyFrom(q); r.rotation.y = k.river.path(s).a; var f = 0.5 * Math.sin(t * 5 + i); W[0].rotation.z = -f; W[1].rotation.z = f; }); })(i);
+      }
     }
     };
   }

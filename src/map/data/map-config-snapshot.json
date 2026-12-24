@@ -11,15 +11,15 @@
     {
       "id": 1,
       "name": "Hạ lưu cửa sông",
-      "subtitle": "Sông siêu hẹp 15 m (eo 10,5 m · mở 17 m · cát nông 1,5 m) · 1 trạm nghỉ · 2 chặng dài 705 m · 2 xoáy R16 & combo domino",
+      "subtitle": "Chặng đầu 17 m có phao tập đổi hướng · trạm nghỉ ở 735 m · chặng sau 15 m (eo 10,5 m · mở 17 m) · 2 xoáy R16",
       "length": 1500,
       "width": 15,
       "pinchWidth": 10.5,
       "openWidth": 17,
       "shallowEdge": 1.5,
       "baseFlow": 0.7,
-      "deadline": 668,
-      "standardTime": 477,
+      "deadline": 651,
+      "standardTime": 465,
       "sections": [
         {
           "kind": "start",
@@ -59,6 +59,21 @@
       ],
       "features": [
         {
+          "id": "M1-NARROW-0",
+          "type": "narrow",
+          "name": "Lòng sông chặng đầu · 17 m",
+          "s": 0,
+          "end": 715,
+          "width": 17,
+          "description": "Lòng sông rộng 17 m ngoài các eo và vũng xoáy, thu về 15 m khi đến trạm nghỉ.",
+          "source": "Cơ chế tab 5 v0.5; bố cục v0.9 sông siêu hẹp ~14 m (eo 10 m), chặng dài 1–2 trạm nghỉ, dòng cua đẩy bờ ngẫu nhiên & chuỗi Combo Domino theo chỉ đạo chủ dự án",
+          "params": {
+            "width": 17,
+            "taper": 20,
+            "role": "introPocket"
+          }
+        },
+        {
           "id": "M1-WAVES-54",
           "type": "waves",
           "name": "Sóng mặt nước · 54–114 m",
@@ -92,17 +107,17 @@
         {
           "id": "M1-NARROW-87-CHUTE",
           "type": "narrow",
-          "name": "Eo siêu hẹp ghềnh ngược · 10,5 m · 87–103 m",
+          "name": "Eo tập · 12,5 m · 87–103 m",
           "s": 87,
           "end": 103,
           "width": 10.5,
-          "description": "Eo thắt 10,5 m (nước sâu chỉ 7,5 m): ép ga ≥90% mà lệch mũi sẽ lập tức trồi bờ cát.",
+          "description": "Lòng sông thu từ 17 m còn 12,5 m. Phần nước sâu rộng 9,5 m.",
           "source": "Cơ chế tab 5 v0.5; bố cục v0.9 sông siêu hẹp ~14 m (eo 10 m), chặng dài 1–2 trạm nghỉ, dòng cua đẩy bờ ngẫu nhiên & chuỗi Combo Domino theo chỉ đạo chủ dự án",
           "params": {
             "width": 10.5,
             "taper": 10,
             "role": "pinchChute",
-            "deepWidth": 7.5
+            "deepWidth": 9.5
           }
         },
         {
@@ -143,15 +158,15 @@
         {
           "id": "M1-CURRENT-125-BP5",
           "type": "current",
-          "name": "Dòng đẩy bờ cua R64 · 125–159 m",
+          "name": "Dòng đẩy ngang nhẹ · 125–159 m",
           "s": 125,
           "end": 159,
-          "description": "Dòng cua mạnh +1,62 m/s xuất hiện ngẫu nhiên tại khúc cua trái R64 m (dốc 26 m), đẩy thẳng xuồng về bờ cát ngoài — phải chèo ngược chiều dòng mới không bị trồi lên cát.",
+          "description": "Dòng ngang chặng đầu đạt tối đa 0,41 m/s. Đọc mũi tên dòng và chèo bù trước khi tới bờ cát.",
           "source": "Cơ chế tab 5 v0.5; bố cục v0.9 sông siêu hẹp ~14 m (eo 10 m), chặng dài 1–2 trạm nghỉ, dòng cua đẩy bờ ngẫu nhiên & chuỗi Combo Domino theo chỉ đạo chủ dự án",
           "params": {
             "role": "bendPush",
             "longitudinal": 0,
-            "lateral": -1.62,
+            "lateral": -0.41,
             "ramp": 26,
             "warningDistance": 45,
             "bendRadius": 63.83,
@@ -206,61 +221,49 @@
           }
         },
         {
-          "id": "M1-NARROW-174-GP1",
-          "type": "narrow",
-          "name": "Đoạn mở cửa gắt · 17,0 m · 174–231 m",
-          "s": 174,
-          "end": 231,
-          "width": 17,
-          "description": "Đoạn mở 17,0 m quanh cửa gắt CG1 (từ lòng sông nền 15,0 m) để đặt đủ hai hàng đá và cửa mở 3 m lệch 6 m.",
+          "id": "M1-SOFTGATE-194-A",
+          "type": "softGate",
+          "name": "Phao tập đổi hướng 1/2 · 194 m",
+          "s": 194,
+          "y": 1.5,
+          "width": 6,
+          "description": "Hai lối phao mềm rộng 6 m, lệch ngang 3 m. Chạm phao không làm hỏng xuồng.",
           "source": "Cơ chế tab 5 v0.5; bố cục v0.9 sông siêu hẹp ~14 m (eo 10 m), chặng dài 1–2 trạm nghỉ, dòng cua đẩy bờ ngẫu nhiên & chuỗi Combo Domino theo chỉ đạo chủ dự án",
           "params": {
-            "width": 17,
-            "taper": 10,
-            "role": "openPocket"
+            "harmless": true,
+            "warningDistance": 45,
+            "role": "introMarkers"
           }
         },
         {
-          "id": "M1-GATE-194",
-          "type": "gate",
-          "name": "Cửa gắt CG1 · 194 m",
-          "s": 194,
-          "end": 206,
-          "mirror": "left-right",
-          "description": "Cửa gắt thứ 1 trên đoạn mở 17,0 m: hai hàng đá cách 12 m, khe 3 m đổi bên 6 m, hành lang vào 4×10 m; nhánh vòng C¹ R12 rộng ≥6 m, dài hơn ~14 m.",
+          "id": "M1-SOFTGATE-206-B",
+          "type": "softGate",
+          "name": "Phao tập đổi hướng 2/2 · 206 m",
+          "s": 206,
+          "y": -1.5,
+          "width": 6,
+          "description": "Hai lối phao mềm rộng 6 m, lệch ngang 3 m. Chạm phao không làm hỏng xuồng.",
           "source": "Cơ chế tab 5 v0.5; bố cục v0.9 sông siêu hẹp ~14 m (eo 10 m), chặng dài 1–2 trạm nghỉ, dòng cua đẩy bờ ngẫu nhiên & chuỗi Combo Domino theo chỉ đạo chủ dự án",
           "params": {
-            "branchStart": 174,
-            "branchEnd": 231,
-            "branchEndInterpretation": "25 m sau hàng đá thứ hai (s + 12 + 25)",
-            "width": 3,
-            "offset": 6,
-            "rowSpacing": 12,
-            "corridorWidth": 4,
-            "corridorLength": 10,
-            "branchWidth": 6,
-            "branchRadius": 12,
-            "extraDistance": 14,
-            "current": 1.4,
-            "ramp": 4,
+            "harmless": true,
             "warningDistance": 45,
-            "cleanContactRequired": true
+            "role": "introMarkers"
           }
         },
         {
           "id": "M1-NARROW-247-CHUTE",
           "type": "narrow",
-          "name": "Eo siêu hẹp ngược dòng · 10,5 m · 247–281 m",
+          "name": "Eo tập · 12,5 m · 247–281 m",
           "s": 247,
           "end": 281,
           "width": 10.5,
-          "description": "Eo hẹp 10,5 m (nước sâu chỉ 7,5 m): giữ thẳng mũi trong dòng ngược −1,7 m/s để không dạt lên bờ cát.",
+          "description": "Lòng sông thu từ 17 m còn 12,5 m. Phần nước sâu rộng 9,5 m.",
           "source": "Cơ chế tab 5 v0.5; bố cục v0.9 sông siêu hẹp ~14 m (eo 10 m), chặng dài 1–2 trạm nghỉ, dòng cua đẩy bờ ngẫu nhiên & chuỗi Combo Domino theo chỉ đạo chủ dự án",
           "params": {
             "width": 10.5,
             "taper": 10,
             "role": "pinchChute",
-            "deepWidth": 7.5
+            "deepWidth": 9.5
           }
         },
         {
@@ -297,17 +300,17 @@
         {
           "id": "M1-VORTEX-361",
           "type": "vortex",
-          "name": "Xoáy nước R16 (đầu ra đa dạng) · 361 m",
+          "name": "Xoáy tập R16 · 361 m",
           "s": 361,
           "y": -2.5,
           "radius": 10,
-          "description": "Xoáy R16 ở đỉnh cua phải; tâm cách bờ trong 6 m (y = −2,5 m) trong vũng xoáy 17 m, giữ lối ngoài vòng kẹt r5 đúng 6,0 m.",
+          "description": "Xoáy R16 ở đỉnh cua phải; tâm cách bờ trong 6 m (y = −2,5 m) trong vũng xoáy 17 m, giữ lối ngoài vòng kẹt r5 đúng 6,0 m. Xoáy đầu hút nhẹ bằng nửa mức thường, tốc độ xoay bằng ba phần tư. Vẫn phải tránh lõi.",
           "source": "Cơ chế tab 5 v0.5; bố cục v0.9 sông siêu hẹp ~14 m (eo 10 m), chặng dài 1–2 trạm nghỉ, dòng cua đẩy bờ ngẫu nhiên & chuỗi Combo Domino theo chỉ đạo chủ dự án",
           "params": {
             "trapRadius": 5,
             "coreRadius": 1.5,
-            "suctionSpeed": 1.12,
-            "maxSwirl": 4.2,
+            "suctionSpeed": 0.56,
+            "maxSwirl": 3.15,
             "escapeWidth": 6,
             "warningDistance": 45,
             "atBendApex": true,
@@ -332,17 +335,17 @@
         {
           "id": "M1-NARROW-418-CHUTE",
           "type": "narrow",
-          "name": "Eo siêu hẹp ghềnh ngược · 10,5 m · 418–434 m",
+          "name": "Eo tập · 12,5 m · 418–434 m",
           "s": 418,
           "end": 434,
           "width": 10.5,
-          "description": "Eo hẹp 10,5 m (nước sâu chỉ 7,5 m): lệch góc khi vượt ghềnh −5,0 m/s sẽ trồi ngay lên bờ cát.",
+          "description": "Lòng sông thu từ 17 m còn 12,5 m. Phần nước sâu rộng 9,5 m.",
           "source": "Cơ chế tab 5 v0.5; bố cục v0.9 sông siêu hẹp ~14 m (eo 10 m), chặng dài 1–2 trạm nghỉ, dòng cua đẩy bờ ngẫu nhiên & chuỗi Combo Domino theo chỉ đạo chủ dự án",
           "params": {
             "width": 10.5,
             "taper": 10,
             "role": "pinchChute",
-            "deepWidth": 7.5
+            "deepWidth": 9.5
           }
         },
         {
@@ -380,59 +383,47 @@
           }
         },
         {
-          "id": "M1-NARROW-508-GP2",
-          "type": "narrow",
-          "name": "Đoạn mở cửa gắt · 17,0 m · 508–565 m",
-          "s": 508,
-          "end": 565,
-          "width": 17,
-          "description": "Đoạn mở 17,0 m quanh cửa gắt CG2 (từ lòng sông nền 15,0 m) để đặt đủ hai hàng đá và cửa mở 3 m lệch 6 m.",
+          "id": "M1-SOFTGATE-528-A",
+          "type": "softGate",
+          "name": "Phao tập đổi hướng 1/2 · 528 m",
+          "s": 528,
+          "y": -1.5,
+          "width": 6,
+          "description": "Hai lối phao mềm rộng 6 m, lệch ngang 3 m. Chạm phao không làm hỏng xuồng.",
           "source": "Cơ chế tab 5 v0.5; bố cục v0.9 sông siêu hẹp ~14 m (eo 10 m), chặng dài 1–2 trạm nghỉ, dòng cua đẩy bờ ngẫu nhiên & chuỗi Combo Domino theo chỉ đạo chủ dự án",
           "params": {
-            "width": 17,
-            "taper": 10,
-            "role": "openPocket"
+            "harmless": true,
+            "warningDistance": 45,
+            "role": "introMarkers"
           }
         },
         {
-          "id": "M1-GATE-528",
-          "type": "gate",
-          "name": "Cửa gắt CG2 · 528 m",
-          "s": 528,
-          "end": 540,
-          "mirror": "right-left",
-          "description": "Cửa gắt thứ 2 trên đoạn mở 17,0 m: hai hàng đá cách 12 m, khe 3 m đổi bên 6 m, hành lang vào 4×10 m; nhánh vòng C¹ R12 rộng ≥6 m, dài hơn ~14 m.",
+          "id": "M1-SOFTGATE-540-B",
+          "type": "softGate",
+          "name": "Phao tập đổi hướng 2/2 · 540 m",
+          "s": 540,
+          "y": 1.5,
+          "width": 6,
+          "description": "Hai lối phao mềm rộng 6 m, lệch ngang 3 m. Chạm phao không làm hỏng xuồng.",
           "source": "Cơ chế tab 5 v0.5; bố cục v0.9 sông siêu hẹp ~14 m (eo 10 m), chặng dài 1–2 trạm nghỉ, dòng cua đẩy bờ ngẫu nhiên & chuỗi Combo Domino theo chỉ đạo chủ dự án",
           "params": {
-            "branchStart": 508,
-            "branchEnd": 565,
-            "branchEndInterpretation": "25 m sau hàng đá thứ hai (s + 12 + 25)",
-            "width": 3,
-            "offset": 6,
-            "rowSpacing": 12,
-            "corridorWidth": 4,
-            "corridorLength": 10,
-            "branchWidth": 6,
-            "branchRadius": 12,
-            "extraDistance": 14,
-            "current": 1.4,
-            "ramp": 4,
+            "harmless": true,
             "warningDistance": 45,
-            "cleanContactRequired": true
+            "role": "introMarkers"
           }
         },
         {
           "id": "M1-CURRENT-592-BP4",
           "type": "current",
-          "name": "Dòng đẩy bờ cua R66 · 592–626 m",
+          "name": "Dòng đẩy ngang nhẹ · 592–626 m",
           "s": 592,
           "end": 626,
-          "description": "Dòng cua mạnh +1,61 m/s xuất hiện ngẫu nhiên tại khúc cua phải R66 m (dốc 26 m), đẩy thẳng xuồng về bờ cát ngoài — phải chèo ngược chiều dòng mới không bị trồi lên cát.",
+          "description": "Dòng ngang chặng đầu đạt tối đa 0,40 m/s. Đọc mũi tên dòng và chèo bù trước khi tới bờ cát.",
           "source": "Cơ chế tab 5 v0.5; bố cục v0.9 sông siêu hẹp ~14 m (eo 10 m), chặng dài 1–2 trạm nghỉ, dòng cua đẩy bờ ngẫu nhiên & chuỗi Combo Domino theo chỉ đạo chủ dự án",
           "params": {
             "role": "bendPush",
             "longitudinal": 0,
-            "lateral": 1.61,
+            "lateral": 0.4,
             "ramp": 26,
             "warningDistance": 45,
             "bendRadius": 66.29,
@@ -442,15 +433,15 @@
         {
           "id": "M1-CURRENT-638-BP6",
           "type": "current",
-          "name": "Dòng đẩy bờ cua R63 · 638–672 m",
+          "name": "Dòng đẩy ngang nhẹ · 638–672 m",
           "s": 638,
           "end": 672,
-          "description": "Dòng cua mạnh +1,64 m/s xuất hiện ngẫu nhiên tại khúc cua trái R63 m (dốc 26 m), đẩy thẳng xuồng về bờ cát ngoài — phải chèo ngược chiều dòng mới không bị trồi lên cát.",
+          "description": "Dòng ngang chặng đầu đạt tối đa 0,41 m/s. Đọc mũi tên dòng và chèo bù trước khi tới bờ cát.",
           "source": "Cơ chế tab 5 v0.5; bố cục v0.9 sông siêu hẹp ~14 m (eo 10 m), chặng dài 1–2 trạm nghỉ, dòng cua đẩy bờ ngẫu nhiên & chuỗi Combo Domino theo chỉ đạo chủ dự án",
           "params": {
             "role": "bendPush",
             "longitudinal": 0,
-            "lateral": -1.64,
+            "lateral": -0.41,
             "ramp": 26,
             "warningDistance": 45,
             "bendRadius": 62.78,
@@ -491,15 +482,15 @@
         {
           "id": "M1-CURRENT-811-BP1",
           "type": "current",
-          "name": "Dòng đẩy bờ cua R31 · 811–845 m",
+          "name": "Dòng ngang sau trạm · 811–845 m",
           "s": 811,
           "end": 845,
-          "description": "Dòng cua mạnh +1,65 m/s xuất hiện ngẫu nhiên tại khúc cua trái R31 m (dốc 26 m), đẩy thẳng xuồng về bờ cát ngoài — phải chèo ngược chiều dòng mới không bị trồi lên cát.",
+          "description": "Dòng ngang tối đa 0,82 m/s sau trạm. Chèo bù về phía nước sâu.",
           "source": "Cơ chế tab 5 v0.5; bố cục v0.9 sông siêu hẹp ~14 m (eo 10 m), chặng dài 1–2 trạm nghỉ, dòng cua đẩy bờ ngẫu nhiên & chuỗi Combo Domino theo chỉ đạo chủ dự án",
           "params": {
             "role": "bendPush",
             "longitudinal": 0,
-            "lateral": -1.65,
+            "lateral": -0.82,
             "ramp": 26,
             "warningDistance": 45,
             "bendRadius": 31.05,
@@ -603,14 +594,14 @@
         {
           "id": "M1-CURRENT-868-LAT",
           "type": "current",
-          "name": "Dòng xiên kéo vào cạn · 868–896 m",
+          "name": "Dòng ngang sau trạm · 868–896 m",
           "s": 868,
           "end": 896,
-          "description": "Dòng xiên +1,7 m/s (dốc 26 m) hướng thẳng về bãi cạn bờ trái.",
+          "description": "Dòng ngang tối đa 1,26 m/s sau trạm. Chèo bù về phía nước sâu.",
           "source": "Cơ chế tab 5 v0.5; bố cục v0.9 sông siêu hẹp ~14 m (eo 10 m), chặng dài 1–2 trạm nghỉ, dòng cua đẩy bờ ngẫu nhiên & chuỗi Combo Domino theo chỉ đạo chủ dự án",
           "params": {
             "longitudinal": 0,
-            "lateral": 1.68,
+            "lateral": 1.26,
             "ramp": 26,
             "warningDistance": 45
           }
@@ -993,7 +984,7 @@
           "start": 87,
           "end": 127,
           "theme": "rapidLog",
-          "name": "Combo Domino · Eo ghềnh 10 m → Gỗ trôi ngang",
+          "name": "Combo Domino · Eo ghềnh 12,5 m → Gỗ trôi ngang",
           "purpose": "Combo Domino: ép ga ≥90% thoát eo ghềnh 10 m (máy đang nóng, trớn lớn) rồi né ngay khúc gỗ trôi ngang sau 20 m",
           "domino": true,
           "featureIds": [
@@ -1008,7 +999,7 @@
           "end": 159,
           "theme": "bendPush",
           "name": "Dòng đẩy bờ cua ngẫu nhiên",
-          "purpose": "Đọc mũi tên dòng cua và chèo ngược hướng đẩy để giữ thân xuồng không trồi lên bờ cát ngoài",
+          "purpose": "Đọc dòng ngang nhẹ, giảm tốc và chèo bù để giữ xuồng trong luồng.",
           "featureIds": [
             "M1-CURRENT-125-BP5"
           ]
@@ -1039,12 +1030,12 @@
           "id": "M1-GATE-E1",
           "start": 174,
           "end": 231,
-          "theme": "gate",
-          "name": "Cửa gắt & nhánh vòng (16–17 m)",
-          "purpose": "Phối hợp hai vai qua khe 3 m hoặc chủ động rẽ nhánh vòng C¹ R12",
+          "theme": "soft4",
+          "name": "Phao tập đổi hướng",
+          "purpose": "Giữ ga vừa và đổi hướng qua hai cặp phao mềm.",
           "featureIds": [
-            "M1-GATE-194",
-            "M1-NARROW-174-GP1"
+            "M1-SOFTGATE-194-A",
+            "M1-SOFTGATE-206-B"
           ]
         },
         {
@@ -1052,7 +1043,7 @@
           "start": 247,
           "end": 281,
           "theme": "reverse",
-          "name": "Eo ngược dòng 10 m",
+          "name": "Eo ngược dòng 12,5 m",
           "purpose": "Điều ga ổn định và giữ thẳng mũi qua eo ngược dòng 10 m tránh trồi bờ cát",
           "domino": false,
           "featureIds": [
@@ -1065,8 +1056,8 @@
           "start": 339,
           "end": 398,
           "theme": "vortexRock",
-          "name": "Combo Domino · Xoáy R16 → Cua gắt → Đá ngầm",
-          "purpose": "Combo Domino: thoát xoáy R16 ở tốc độ cao vào cua gắt phản chiều rồi lách đá ngầm sát bờ",
+          "name": "Xoáy tập R16 và đá ngầm sau cua",
+          "purpose": "Đi lối ngoài xoáy R16, giảm ga ở cua sau xoáy rồi tránh đá ngầm.",
           "domino": true,
           "featureIds": [
             "M1-VORTEX-361",
@@ -1079,7 +1070,7 @@
           "start": 418,
           "end": 434,
           "theme": "rapid",
-          "name": "Eo ghềnh ngược 10 m",
+          "name": "Eo ghềnh ngược 12,5 m",
           "purpose": "Đẩy ga ≥90% giữ thẳng mũi trong eo ghềnh 10 m để không bị dòng xiết đánh trồi bờ cát",
           "domino": false,
           "featureIds": [
@@ -1103,12 +1094,12 @@
           "id": "M1-GATE-E2",
           "start": 508,
           "end": 565,
-          "theme": "gate",
-          "name": "Cửa gắt & nhánh vòng (16–17 m)",
-          "purpose": "Phối hợp hai vai qua khe 3 m hoặc chủ động rẽ nhánh vòng C¹ R12",
+          "theme": "soft4",
+          "name": "Phao tập đổi hướng",
+          "purpose": "Giữ ga vừa và đổi hướng qua hai cặp phao mềm.",
           "featureIds": [
-            "M1-GATE-528",
-            "M1-NARROW-508-GP2"
+            "M1-SOFTGATE-528-A",
+            "M1-SOFTGATE-540-B"
           ]
         },
         {
@@ -1117,7 +1108,7 @@
           "end": 626,
           "theme": "bendPush",
           "name": "Dòng đẩy bờ cua ngẫu nhiên",
-          "purpose": "Đọc mũi tên dòng cua và chèo ngược hướng đẩy để giữ thân xuồng không trồi lên bờ cát ngoài",
+          "purpose": "Đọc dòng ngang nhẹ, giảm tốc và chèo bù để giữ xuồng trong luồng.",
           "featureIds": [
             "M1-CURRENT-592-BP4"
           ]
@@ -1128,7 +1119,7 @@
           "end": 672,
           "theme": "bendPush",
           "name": "Dòng đẩy bờ cua ngẫu nhiên",
-          "purpose": "Đọc mũi tên dòng cua và chèo ngược hướng đẩy để giữ thân xuồng không trồi lên bờ cát ngoài",
+          "purpose": "Đọc dòng ngang nhẹ, giảm tốc và chèo bù để giữ xuồng trong luồng.",
           "featureIds": [
             "M1-CURRENT-638-BP6"
           ]
@@ -1315,30 +1306,30 @@
         {
           "start": 0,
           "end": 53,
-          "radius": 25.5,
+          "radius": 90,
           "direction": "left",
-          "source": "Bố cục v0.9 · cua gắt R22–28"
+          "source": "Cân bằng chặng đầu màn 1 · cua thoải R90"
         },
         {
           "start": 53,
           "end": 117,
-          "radius": 53.15,
+          "radius": 90,
           "direction": "right",
-          "source": "Bố cục v0.9 · vòng cua chữ S/U"
+          "source": "Cân bằng chặng đầu màn 1 · cua thoải R90"
         },
         {
           "start": 117,
           "end": 172,
-          "radius": 63.83,
+          "radius": 90,
           "direction": "left",
-          "source": "Bố cục v0.9 · vòng cua chữ S/U"
+          "source": "Cân bằng chặng đầu màn 1 · cua thoải R90"
         },
         {
           "start": 234,
           "end": 348.5,
-          "radius": 65.74,
+          "radius": 90,
           "direction": "right",
-          "source": "Bố cục v0.9 · vòng cua chữ S/U"
+          "source": "Cân bằng chặng đầu màn 1 · cua thoải R90"
         },
         {
           "start": 348.5,
@@ -1350,44 +1341,51 @@
         {
           "start": 373.5,
           "end": 411.5,
-          "radius": 24,
+          "radius": 90,
           "direction": "left",
-          "source": "Bố cục v0.9 · cua gắt R22–28"
+          "source": "Cân bằng chặng đầu màn 1 · cua thoải R90"
         },
         {
           "start": 411.5,
           "end": 506,
-          "radius": 65.94,
+          "radius": 90,
           "direction": "left",
-          "source": "Bố cục v0.9 · vòng cua chữ S/U"
+          "source": "Cân bằng chặng đầu màn 1 · cua thoải R90"
         },
         {
           "start": 568,
           "end": 630,
-          "radius": 66.29,
+          "radius": 90,
           "direction": "right",
-          "source": "Bố cục v0.9 · vòng cua chữ S/U"
+          "source": "Cân bằng chặng đầu màn 1 · cua thoải R90"
         },
         {
           "start": 630,
           "end": 731,
-          "radius": 62.78,
+          "radius": 90,
           "direction": "left",
-          "source": "Bố cục v0.9 · vòng cua chữ S/U"
+          "source": "Cân bằng chặng đầu màn 1 · cua thoải R90"
         },
         {
           "start": 731,
-          "end": 793,
-          "radius": 37.8,
+          "end": 765,
+          "radius": 90,
           "direction": "right",
-          "source": "Bố cục v0.9 · vòng cua chữ S/U"
+          "source": "Cân bằng chặng đầu màn 1 · cua thoải R90"
+        },
+        {
+          "start": 765,
+          "end": 793,
+          "radius": 50,
+          "direction": "right",
+          "source": "Cân bằng màn 1 · đoạn chuyển sau trạm R50"
         },
         {
           "start": 793,
           "end": 865,
-          "radius": 31.05,
+          "radius": 50,
           "direction": "left",
-          "source": "Bố cục v0.9 · vòng cua chữ S/U"
+          "source": "Cân bằng màn 1 · đoạn chuyển sau trạm R50"
         },
         {
           "start": 865,
@@ -1454,28 +1452,29 @@
         }
       ],
       "notes": [
+        "Chặng vào màn 1: lòng sông 17 m ngoài các eo, cua thường R90 trở lên đến hết trạm 735–765 m. Hai cửa tập là phao mềm; dòng ngang từ bãi cạn và cua còn 25%.",
         "Bố cục v0.9 (Seed #20261223): sông siêu hẹp 15,0 m (eo dòng mạnh 10,5 m · đoạn mở 17,0 m · mép cát nông 1,5 m ⇒ nước sâu eo chỉ 7,5 m), chỉ còn 1 trạm nghỉ với 2 chặng dài ~705 m.",
         "Tăng áp lực liên hoàn: 2 xoáy nước R16 (đầu ra đa dạng: nối cua gắt hoặc nối gỗ/đá/vịt/ống xả), 4 chuỗi Combo Domino, 6 khúc cua có dòng đẩy bờ ngẫu nhiên và 22 cụm chướng ngại + 4 lớp thời tiết.",
         "Mọi vùng đệm 40 m trước trạm nghỉ/bến đến đều sạch hoàn toàn (tính cả biên nhánh vòng cửa gắt); gió tránh eo 10 m & xoáy R16, mưa không chồng trâu/xoáy.",
-        "Giờ hẹn đề xuất (11:08) áp dụng cho 1 lượt chạy thắng liên tục (1,4× đi sạch), khác với ngân sách lần đầu đã cộng học cơ chế và thử lại các chặng dài."
+        "Giờ hẹn đề xuất (10:51) áp dụng cho 1 lượt chạy thắng liên tục (1,4× đi sạch), khác với ngân sách lần đầu đã cộng học cơ chế và thử lại các chặng dài."
       ],
       "timing": {
-        "cleanSeconds": 477,
+        "cleanSeconds": 465,
         "firstRunMinutes": [
-          8.3,
-          9.4
+          8.1,
+          9.2
         ],
-        "centralMinutes": 8.85,
+        "centralMinutes": 8.65,
         "breakdown": {
           "travelSeconds": 395,
-          "slowdownSeconds": 65,
+          "slowdownSeconds": 53,
           "stationSeconds": 17,
           "studyLowSeconds": 21,
           "studyHighSeconds": 40,
           "retryLowCount": 0,
           "retryHighCount": 0.42,
           "retryLowSeconds": 0,
-          "retryHighSeconds": 45
+          "retryHighSeconds": 44
         },
         "assumptions": "Đi sạch = di chuyển nền 3,80 m/s + giảm tốc theo từng cửa/ghềnh/xoáy/dòng cua đẩy bờ/vịt/trâu/ống xả/gỗ/đá/thời tiết/cua gắt (−4 s mỗi luồng xuôi) + dừng trạm 7 s/trạm (1–2 trạm/màn) và bến 10 s. Thử lại tính 50% chiều dài chặng dài (593–805 m) theo tốc độ hiệu dụng từng màn."
       },
@@ -12384,12 +12383,12 @@
     "totalLength": 12000,
     "encounterCount": 224,
     "timing": {
-      "cleanMinutes": 64.5,
+      "cleanMinutes": 64.3,
       "firstRunMinutes": [
-        70.8,
-        86.3
+        70.6,
+        86.1
       ],
-      "centralMinutes": 78.5,
+      "centralMinutes": 78.3,
       "assumptions": "12 km trên lòng sông siêu hẹp trung bình ~14 m (eo 10 m, đoạn mở 16–17 m, cát nông 1,5 m hai bờ) với 10 trạm nghỉ (16 chặng dài 593–805 m), 18 xoáy R16 và chuỗi Combo Domino. Thời gian đi sạch tính theo băng tốc độ nền 3,80 m/s cộng giảm tốc từng cơ chế/dòng cua đẩy bờ/cua gắt, trừ luồng xuôi và cộng dừng trạm. Thử lại tính 50% chiều dài chặng dài (0–0,42 lượt ở M1 đến 0,45–2,05 lượt ở M6). Nếu tốc độ thực tế giảm xuống 2,7 m/s hoặc mắc cạn/lặp chặng nhiều hơn dự tính, tổng có thể vượt 90 phút. Đây là mô hình thiết kế, chưa phải số đo người chơi thật."
     }
   }

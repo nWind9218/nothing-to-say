@@ -7,3 +7,11 @@ dist/
 prototypes/
 src/environment/assets/khoa.jpg
 .claude/launch.json
+
+# Intermediate frames, local Python packages and automatic Blender backups.
+/.motion-work/
+__pycache__/
+*.blend[0-9]*
+
+# Local duplicate of files in review/
+/art/characters/review/Vo-xuong.zip

@@ -42,6 +42,19 @@ env.update(dt, s, y);
 - Đổi seed bằng `MAP_DATA.buildCampaign(seed)` trước khi tạo cảnh, gán `levels` mới vào `MAP_DATA.levels`. Chưa kiểm tra bày cảnh với seed khác mặc định.
 - Dùng một `Scene` cho mỗi chặng. Khi chuyển chặng, gọi `scene.dispose()` rồi tạo lại.
 
+### Nhúng vào game hệ tay phải, nhiều màn
+
+Bản chơi web không dùng `createEnvironment`. Nó gọi thẳng bộ dựng để nạp dần cả sáu màn, xem [`web/journey.mjs`](../../web/journey.mjs).
+
+| Tùy chọn hoặc dữ liệu | Tác dụng |
+| :--- | :--- |
+| `bare` | Bỏ qua bước dựng đất và nước, game tự dựng theo ô. Tuyến sông lấy từ `river` do game đưa vào |
+| `mirrored` | Lật chữ trên biển cho scene hệ tay phải. Dữ liệu sông đưa vào phải đổi dấu `y` |
+| Chặng dạng `{ open: true, part, from, to, box, … }` | Bày cảnh cho một đoạn sông bất kỳ. `part` chọn phần cần dựng, xem chú thích đầu [`map.js`](maps/rach-dua-ben-tre/map.js) |
+| `beat.type` | Loại vật cản của mỗi hàm hoạt cảnh, để game chạy vật chuyển động theo giờ mô phỏng |
+| `metadata.drive` của vịt | Thêm `free`, `h`, `spin` để vật lý hất vịt lên và xoay |
+| `metadata.down` của trâu | Đặt `true` thì trâu bỏ lượt trồi, dùng khi xuồng đang ở trên |
+
 ## Hệ trục
 
 Trong game: mét, tay trái, mặt nước y = 0. Cục bộ của vật cản: +z xuôi dòng, +x bờ phải, +y lên. File `.glb` theo chuẩn glTF tay phải: +z xuôi dòng, −x bờ phải.
@@ -74,7 +87,7 @@ Trong game: mét, tay trái, mặt nước y = 0. Cục bộ của vật cản: 
 ## Giới hạn hiện tại
 
 - Gói chỉ có phần nhìn và hoạt cảnh. Va chạm, lực đẩy, Giận và Nhiệt do game xử lý theo `manifest.json` và [đặc tả v0.9](../../docs/map/mechanics-and-parameters.md).
-- Vịt chưa né xuồng 1,2 m/s như đặc tả.
+- Khi dùng riêng gói này, vịt chưa né xuồng 1,2 m/s như đặc tả. Trong bản chơi web, vật lý của game điều khiển vịt.
 - File `.glb` là tư thế tĩnh, chưa có hoạt cảnh. Mưa, gió, sóng, xoáy, ghềnh và luồng xuôi nên dùng bản mã.
 - Các bến dựng riêng (lò kẹo dừa, núi dừa, sào chỉ xơ, bè dừa, cầu khỉ) nằm trong `map.js`, chưa có `.glb`.
 - Vịt, xoáy, ghềnh có trên 50.000 tam giác khi xuất `.glb`. Nên giảm lưới nếu đưa lên điện thoại.

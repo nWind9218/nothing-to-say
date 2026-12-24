@@ -4,6 +4,17 @@
   "private": true,
   "description": "Nothing to Say (Hai Người Một Xuồng) — game co-op lái xuồng hai người. Bao gồm gói cấu hình chiến dịch 6 màn, dòng nước v0.10, vật lý xuồng, template khung cảnh 3D, bộ sinh bản đồ xác định theo Seed, hình học 3D và bộ kiểm định tự động.",
   "scripts": {
+    "postinstall": "npm run art:restore",
+    "art:restore": "node scripts/characters/review-archive.mjs",
+    "art:pack": "node scripts/characters/review-archive.mjs --split",
+    "play": "node --max-old-space-size=1024 src/server/index.mjs",
+    "play:lan": "node --max-old-space-size=1024 src/server/index.mjs --lan",
+    "game:test": "node --test scripts/game/test-room.mjs scripts/game/test-server.mjs scripts/game/test-spec-campaign.mjs scripts/game/test-spec-fixtures.mjs scripts/game/test-spec-paddle.mjs scripts/game/test-spec-lines.mjs scripts/game/test-spec-voice-run.mjs scripts/game/test-spec-props.mjs scripts/game/test-spec-audio.mjs scripts/game/test-spec-text.mjs scripts/game/test-spec-room.mjs",
+    "game:test:bots": "node --test scripts/game/test-spec-bots.mjs",
+    "game:test:balance": "node --test scripts/game/test-balance.mjs",
+    "game:load": "node scripts/game/load.mjs",
+    "characters:play": "node scripts/characters/play.mjs",
+    "characters:test": "node --test scripts/characters/test-actions.mjs scripts/characters/test-play.mjs scripts/characters/test-physics.mjs scripts/characters/test-fsm-robust.mjs scripts/characters/test-export.mjs scripts/characters/test-boat.mjs scripts/characters/test-knees.mjs scripts/characters/test-paddle.mjs",
     "map:solve": "node scripts/map/solve-v09-spines.mjs",
     "map:build": "node scripts/map/build-levels.mjs",
     "map:snapshot": "node scripts/map/export-snapshot.mjs",
@@ -19,5 +30,10 @@
   },
   "engines": {
     "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "babylonjs": "^9.40.0",
+    "babylonjs-loaders": "^9.40.0",
+    "ws": "^8.23.4"
   }
 }

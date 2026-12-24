@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bộ ba GLB trên Babylon.js</title>
+<style>
+  body { margin: 0; font: 15px/1.45 "Segoe UI", system-ui, sans-serif; background: #9fd8cf; color: #0b3939; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; outline: none; }
+  form { position: fixed; left: 16px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: end;
+    max-width: calc(100% - 64px); padding: 12px 16px; background: #fff9e6; border-radius: 12px; }
+  label { display: grid; gap: 4px; font-weight: 600; }
+  select { font: inherit; padding: 6px 8px; border: 1px solid #0b393955; border-radius: 8px; background: #fff; color: inherit; }
+  output { min-width: 26ch; font-variant-numeric: tabular-nums; }
+</style>
+<canvas id="view"></canvas>
+<form>
+  <label>Chế độ <select id="mode"><option value="fsm">State machine tự chạy</option><option value="clip">Xem từng clip</option></select></label>
+  <label>Chi tiết <select id="lod"><option value="">45 nghìn tam giác</option><option value=".lod1">22 nghìn tam giác</option></select></label>
+  <label>Điều hướng <select id="P1"></select></label>
+  <label>Anh Khoa <select id="NPC"></select></label>
+  <label>Điều tốc <select id="P2"></select></label>
+  <output id="now">Đang tải nhân vật…</output>
+</form>
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+<script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
+<script type="module">
+import { createActor, LOOP } from './trio-babylon.mjs';
+import { createTrio } from '../../../src/characters/actions.mjs';
+
+const $ = id => document.getElementById(id);
+const ROLES = ['P1', 'NPC', 'P2'];
+const PLACE = { P1: -3.08, NPC: .2, P2: 3.2 };
+const engine = new BABYLON.Engine($('view'), true);
+const scene = new BABYLON.Scene(engine);
+scene.useRightHandedSystem = true;
+scene.clearColor = BABYLON.Color4.FromHexString('#9fd8cfff');
+const camera = new BABYLON.ArcRotateCamera('cam', Math.PI / 2, 1.35, 11, new BABYLON.Vector3(0, 1.5, 0), scene);
+camera.attachControl($('view'), true);
+camera.minZ = .1;
+camera.lowerRadiusLimit = 4;
+camera.upperRadiusLimit = 30;
+const sky = new BABYLON.HemisphericLight('sky', new BABYLON.Vector3(0, 1, .3), scene);
+sky.intensity = 1.1;
+sky.groundColor = new BABYLON.Color3(.45, .5, .45);
+const sun = new BABYLON.DirectionalLight('sun', new BABYLON.Vector3(.5, -1, -.7), scene);
+sun.intensity = 2;
+
+let actors = {}, roots = [], trio, t = 0, ready = false;
+async function load() {
+  ready = false;
+  roots.forEach(r => r.dispose());
+  roots = [];
+  actors = {};
+  for (const role of ROLES) {
+    const got = await BABYLON.SceneLoader.ImportMeshAsync('', 'glb/', role + $('lod').value + '.glb', scene);
+    const root = got.meshes[0];
+    root.position.x = PLACE[role];
+    roots.push(root);
+    actors[role] = createActor(got.animationGroups);
+    if (!$(role).options.length) $(role).append(...actors[role].clips.map(c => new Option(c.split('.')[1], c)));
+  }
+  restart();
+  ready = true;
+}
+function restart() { t = 0; trio = createTrio({ level: 4 }); }
+
+// Kịch bản cố định 24 giây: xuất bến, chèo, chao, bám mạn, leo lại, máy chết, giật máy.
+function script(t, dt) {
+  const once = at => t - dt < at && t >= at;
+  const shock = once(6) ? 1 : once(9) ? 2.2 : 0;
+  return {
+    speed: t < 11 ? 2.2 : .5, dock: t > 11 && t < 16 ? 'rest' : undefined,
+    paddle: { left: t > 2 && t < 5, right: t > 17.5 && t < 20, angle: 20, impact: once(9) },
+    engine: { right: (t > 1 && t < 9) || (t > 13.2 && t < 16) || t > 20, toggle: once(.5),
+      angle: t > 4 && t < 5 ? 30 : t > 5 && t < 6 ? -30 : 0, sputter: once(11.5) ? ['C3'] : [],
+      pull: once(13.5) || once(13.9) || once(14.3) || once(14.7) ? true : undefined },
+    passenger: { delta: shock ? [0, -shock] : [0, 0], peak: shock, dirty: once(17), anger: once(18) ? 75 : undefined },
+  };
+}
+
+window.preview = {
+  step(seconds) {
+    frame(seconds);
+    engine.beginFrame();
+    try { scene.render(); } finally { engine.endFrame(); }
+  },
+  get time() { return t; }, camera, scene, pause: false,
+};
+function frame(dt) {
+  if (!ready) return;
+  t += dt;
+  let state;
+  if ($('mode').value === 'fsm') {
+    if (t > 24) restart();
+    state = trio.step(dt, script(t, dt));
+  } else {
+    state = Object.fromEntries(ROLES.map(r => {
+      const clip = $(r).value, rest = LOOP.has(clip) ? t : t % (actors[r].seconds(clip) + .6);
+      return [r, { clip, time: rest, blend: 0 }];
+    }));
+  }
+  for (const r of ROLES) actors[r].apply(state[r], dt);
+  $('now').textContent = `${t.toFixed(1)} s · ` + ROLES.map(r => state[r].clip).join(' · ');
+}
+engine.runRenderLoop(() => {
+  if (window.preview.pause) return;
+  frame(Math.min(.05, engine.getDeltaTime() / 1000));
+  scene.render(); // runRenderLoop đã mở và sẽ đóng khung này.
+});
+addEventListener('resize', () => engine.resize());
+$('lod').onchange = load;
+$('mode').onchange = restart;
+for (const r of ROLES) $(r).onchange = () => { $('mode').value = 'clip'; t = 0; };
+load();
+</script>
+</html>

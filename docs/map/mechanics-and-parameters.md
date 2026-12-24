@@ -14,7 +14,7 @@ Tài liệu tra cứu nhanh toàn bộ thông số cấu hình hiện hành tron
 
 | Màn | Tên địa hình | Dài (m) | Sông nền (m) | Eo dòng mạnh (m) | Đoạn mở (m) | Cát nông/bờ (m) | Nước sâu eo (m) | Trạm nghỉ | Chặng dài (m) | Xoáy R16 | Cua gắt ≤R28 |
 | :-: | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| **1** | Hạ lưu cửa sông | 1.500 | 15,0 | 10,5 | 17,0 | 1,5 | 7,5 | 1 | ~705 | 2 | 4 |
+| **1** | Hạ lưu cửa sông | 1.500 | 17,0 đầu màn / 15,0 từ trạm | 12,5 đầu màn / 10,5 sau trạm | 17,0 | 1,5 | 9,5 đầu màn / 7,5 sau trạm | 1 | ~705 | 2 | 2 |
 | **2** | Khúc quanh cù lao | 1.700 | 14,5 | 10,5 | 17,0 | 1,5 | 7,5 | 1 | ~805 | 2 | 5 |
 | **3** | Vàm nước xiết | 1.900 | 14,0 | 10,0 | 16,5 | 1,5 | 7,0 | 2 | ~593 | 3 | 7 |
 | **4** | Rạch bãi bồi | 2.100 | 14,0 | 10,0 | 16,5 | 1,5 | 7,0 | 2 | ~660 | 3 | 9 |
@@ -22,7 +22,23 @@ Tài liệu tra cứu nhanh toàn bộ thông số cấu hình hiện hành tron
 | **6** | Thượng nguồn xoáy sâu | 2.500 | 13,5 | 10,0 | 16,0 | 1,5 | 7,0 | 2 | ~793 | 4 | 13 |
 
 - **Tổng chiến dịch:** `12.000 m` (`12 km`), **`10` trạm nghỉ**, `16` chặng dài, **`18` xoáy R16**, đoạn thẳng tối đa `62 m`.
-- **Thời lượng dự toán lần đầu (mô hình hóa):** **`70,8–86,3 phút`** (`64,5 phút` đi sạch, giá trị trung tâm `78,5 phút` ở Seed `#20261223`).
+- **Thời lượng dự toán lần đầu (mô hình hóa):** Xem `campaign.timing` của [ảnh chụp Seed mặc định `#20261223`](../../src/map/data/map-config-snapshot.json).
+
+### Chặng làm quen và đoạn chuyển màn 1
+
+Chặng đầu rộng và thoải hơn để hai vai có thời gian sửa hướng trước khi gặp vật cản. Đoạn chuyển sau trạm tăng độ khó dần, vì các lượt lái giả lập vòng 2 thường mắc cạn ở `813–865 m`.
+
+| Thành phần | Trước cân bằng | Cấu hình vòng 3 |
+| :--- | :--- | :--- |
+| Mặt cắt trước trạm | Lòng sông `15 m`, eo ngược dòng `10,5 m`, nước sâu trong eo `7,5 m` | Lòng sông `17 m`, eo ngược dòng `12,5 m`, nước sâu trong eo `9,5 m`. Lòng sông thu về `15 m` trong `20 m` trước trạm. |
+| Cua từ bến đi đến hết trạm | Cua mở màn `R25,5`, nhiều bán kính theo tuyến gốc | Cua thường tối thiểu `R90` tới hết trạm `765 m`. Xoáy `361 m` vẫn nằm tại đỉnh cua `R16`. |
+| Cửa tại `194` và `528 m` | Hai cửa gắt, khe `3 m` lệch ngang `6 m` | Hai cặp phao tập vô hại. Mỗi cặp có hai khe `6 m` lệch ngang `3 m` và cách nhau `12 m`. Cửa gắt `941 m` giữ khe `3 m` và nhánh vòng. |
+| Xoáy `361 m` | Hút `1,12 m/s`, xoay tối đa `4,2 m/s` | Hút `0,56 m/s`, xoay tối đa `3,15 m/s`. Vòng hút `r10 m`, vòng kẹt `r5 m`, lõi `r1,5 m` và mốc kẹt `8 giây` tiếp tục áp dụng. |
+| Dòng ngang trước trạm | Dòng xiên bãi cạn `1,68 m/s`, dòng đẩy bờ trong khoảng `1,61–2,03 m/s` theo cua | Dòng ngang của `current` trước trạm bằng `25%` giá trị sinh thông thường. |
+| Đoạn chuyển `765–865 m` | Cua `R37,8` rồi `R31,05`, dòng ngang ở cường độ đầy đủ | Cua tối thiểu `R50`. Dòng ngang của `current` bắt đầu trong đoạn này bằng `50%` giá trị sinh thông thường. |
+| Đoạn `865–915 m` | Dòng ngang ở cường độ đầy đủ | Dòng ngang của `current` bắt đầu ở đây bằng `75%`. Từ mét 915, dòng mới có cường độ bình thường. |
+
+Trạm nghỉ nằm ở `735–765 m`. Các thông số cân bằng bảng trên áp dụng riêng cho màn 1. Đợt đánh giá và tiêu chí mô phỏng được ghi trong [brief cân bằng hai vai](../../src/game/BALANCE-BRIEF.md).
 
 ---
 
@@ -35,10 +51,11 @@ Tài liệu tra cứu nhanh toàn bộ thông số cấu hình hiện hành tron
   - `'pinchChute'`: Thắt cổ chai `10,0–10,5 m` (chuyển mượt `taper: 10 m`) tại `rapid`, `reverse` và `boost`.
   - `'openPocket'`: Mở mượt `16,0–17,0 m` quanh `gate` và `ducks` sau `boost`.
   - `'vortexPool'`: Vũng xoáy đúng `17,0 m` tại đỉnh cua `R16`.
+  - `'introPocket'`: Chặng đầu màn 1 mở thêm `2 m` bề rộng nền, kể cả tại eo. Vũng xoáy vẫn rộng `17 m`.
 
 ### Nhóm B — Chướng ngại vật & Dòng chảy
 
-> **Cập nhật v0.10 (`2026-12-24`):** theo chỉ đạo của chủ dự án, mọi dòng nước tăng `40%` (`FLOW_SCALE = 1.4` trong `scripts/map/build-levels.mjs`). Dòng nền `+0,7 m/s` (`level.baseFlow`). Bề rộng sông và vị trí vật cản giữ nguyên v0.9. Gió không đổi.
+> **Cập nhật v0.10 (`2026-12-24`):** hệ số nền của đợt tăng dòng nước là `FLOW_SCALE = 1.4` trong `scripts/map/build-levels.mjs`. Dòng nền trong cấu hình là `+0,7 m/s` (`level.baseFlow`). Xem bảng cân bằng màn 1 ở trên cho các ngoại lệ sau mốc v0.10.
 
 - `gate`: 2 hàng đá cách `12 m`, khe rộng `3 m` lệch ngang `6 m` (`±3 m`), hành lang vào `4 × 10 m`, dòng ngang `1,4 m/s` chống hướng lách (dốc `4 m` hai đầu). Nhánh vòng `C¹ R12` (`branchStart = s - 20`, `branchEnd = s + 37`), rộng `≥ 6 m`, sạch mối nguy (dài hơn `~14 m`) nhưng mất Sao 2.
 - `vortex`: Đỉnh cua `R16` trong vũng `17 m`, tâm `y = ±2,5 m` (cách bờ trong `6 m`). Vòng hút `r10 m` (`radial 1,12 m/s`, `swirl max 4,2 m/s`), vòng kẹt `r5 m` (`8 s` là `F3`), lõi `r1,5 m` (`F7`). Lối ngoài vòng kẹt đúng `6,0 m`.
@@ -57,8 +74,8 @@ Tài liệu tra cứu nhanh toàn bộ thông số cấu hình hiện hành tron
 
 ### Nhóm C — Thời tiết & Vật vô hại
 
-- `rain`: Phủ lên `≥ 1` mối nguy thật, giảm tầm nhìn nền còn `60%` (cảnh báo bão `5 s`), giữ rõ dấu cảnh báo `45/55 m`. Không chồng `buffalo`, `vortex` hay vùng đệm `40 m`.
-- `wind`: Lực ngang `75–135 N` (`ramp 3 s`), phủ lên `≥ 1` mối nguy thật. Tránh eo `10 m` và xoáy `R16`.
+- `rain`: Phủ lên ít nhất một mối nguy hoặc một cặp phao tập màn 1. Giảm tầm nhìn nền còn `60%` (cảnh báo bão `5 s`) và giữ rõ dấu cảnh báo `45/55 m`. Tránh `buffalo`, `vortex` và vùng đệm `40 m`.
+- `wind`: Lực ngang `75–135 N` (`ramp 3 s`), phủ lên ít nhất một mối nguy hoặc một cặp phao tập màn 1. Tránh eo và vũng xoáy `R16`.
 - `waves`: Cao `0,15 m`, chỉ hình ảnh & âm thanh, `0` Độ sốc (`QĐ-36`).
 - `softGate`, `hyacinth`, `net`, `raft`: Vật dẫn hướng / căn tỉ lệ hoàn toàn vô hại (`0` hư hại, `0` Giận, `0` Nhiệt, `0` Độ sốc), không chồng lên mối nguy chủ động hay eo hẹp.
 
@@ -70,7 +87,7 @@ Tài liệu tra cứu nhanh toàn bộ thông số cấu hình hiện hành tron
 
 ### 3.1. Đầu ra Xoáy R16 đa dạng (chống lặp)
 
-- **`vortexBend` & `vortexRock`** (`10/18 ≈ 55%` xoáy): Thoát xoáy R16 vào thẳng cua gắt phản chiều `R 23–26 m`, ghép ngẫu nhiên với dòng đẩy bờ ngoài (`bendPush`) hoặc đá ngầm sau đỉnh cua.
+- **`vortexBend` & `vortexRock`** (`10/18 ≈ 55%` xoáy): Thoát xoáy R16 vào cua phản chiều, ghép theo Seed với dòng đẩy bờ ngoài (`bendPush`) hoặc đá ngầm sau đỉnh cua. Cua thoát thông thường có bán kính `23–26 m`. Cua thoát xoáy tập `361 m` là `R90`.
 - **`vortexLog` / `vortexRocks` / `vortexPipeShoal` / `vortexDucks`** (`8/18 ≈ 45%` xoáy): Thoát xoáy R16 ra cua thoáng rồi lập tức gặp gỗ trôi ngang, 2 đá chữ chi, ống xả ↔ bãi cạn hoặc đàn 6 vịt.
 
 ### 3.2. Chuỗi Domino động trên chặng dài

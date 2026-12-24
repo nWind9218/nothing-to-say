@@ -9,7 +9,7 @@ const levelsOutPath = path.join(repoRoot, 'src/map/levels.js');
 
 const spinesRaw = JSON.parse(fs.readFileSync(spinesPath, 'utf8'));
 const meta = [
-  { name: 'Hạ lưu cửa sông', subtitle: 'Sông siêu hẹp 15 m (eo 10,5 m · mở 17 m · cát nông 1,5 m) · 1 trạm nghỉ · 2 chặng dài 705 m · 2 xoáy R16 & combo domino' },
+  { name: 'Hạ lưu cửa sông', subtitle: 'Chặng đầu 17 m có phao tập đổi hướng · trạm nghỉ ở 735 m · chặng sau 15 m (eo 10,5 m · mở 17 m) · 2 xoáy R16' },
   { name: 'Khúc quanh cù lao', subtitle: 'Sông siêu hẹp 14,5 m (eo 10,5 m · mở 17 m · cát nông 1,5 m) · 1 trạm nghỉ · 2 chặng dài 805 m · 2 xoáy R16 & combo domino' },
   { name: 'Vàm nước xiết', subtitle: 'Sông siêu hẹp 14 m (eo 10 m · mở 16,5 m · cát nông 1,5 m) · 2 trạm nghỉ · 3 chặng dài 593 m · 3 xoáy R16 & combo domino' },
   { name: 'Rạch bãi bồi', subtitle: 'Sông siêu hẹp 14 m (eo 10 m · mở 16,5 m · cát nông 1,5 m) · 2 trạm nghỉ · 3 chặng dài 660 m · 3 xoáy R16 & combo domino' },
@@ -153,6 +153,86 @@ const LEVEL_WIDTH=[15.0,14.5,14.0,14.0,13.5,13.5];
 const PINCH_WIDTH=[10.5,10.5,10.0,10.0,10.0,10.0];
 const OPEN_WIDTH=[17.0,17.0,16.5,16.5,16.0,16.0];
 const SHALLOW_EDGE=1.5;
+
+// Chặng đầu màn 1 cho người mới thêm khoảng sửa hướng. Áp dụng sau khi xếp
+// chướng ngại theo Seed để giữ vị trí của chúng và thứ tự sinh chặng sau.
+function easeFirstReach(features,encounters,bends,rest){
+  const featureById=new Map(features.map(f=>[f.id,f]));
+  const introWidth=17, taper=20, minRadius=90;
+  features.push(feature(1,'narrow',0,rest.start-taper,{
+    width:introWidth,name:'Lòng sông chặng đầu · 17 m',
+    description:'Lòng sông rộng 17 m ngoài các eo và vũng xoáy, thu về 15 m khi đến trạm nghỉ.',
+    params:{width:introWidth,taper,role:'introPocket'}
+  }));
+
+  for(let i=0;i<bends.length;i++){
+    const b=bends[i];
+    if(b.start>=rest.end||b.radius===16||b.radius>=minRadius)continue;
+    if(b.end>rest.end)bends.splice(i+1,0,{...b,start:rest.end});
+    bends[i]={...b,end:Math.min(b.end,rest.end),radius:minRadius,source:'Cân bằng chặng đầu màn 1 · cua thoải R90'};
+  }
+
+  // Tăng độ khó dần trong 100 m đầu sau trạm trước khi thử cửa đá.
+  const exit=rest.end+100;
+  for(const b of bends)if(b.start>=rest.end&&b.start<exit&&b.radius<50){
+    b.radius=50;
+    b.source='Cân bằng màn 1 · đoạn chuyển sau trạm R50';
+  }
+  for(const f of features)if(f.s>=rest.end&&f.s<exit+50&&f.type==='current'&&f.params.lateral){
+      f.params.lateral=+(f.params.lateral*(f.s < exit ? .5 : .75)).toFixed(2);
+    f.name='Dòng ngang sau trạm · '+f.s+'–'+f.end+' m';
+    f.description='Dòng ngang tối đa '+viNum(Math.abs(f.params.lateral),2)+' m/s sau trạm. Chèo bù về phía nước sâu.';
+  }
+
+  for(const f of features){
+    if(f.s>=rest.start)continue;
+    if(f.type==='vortex'){
+      f.params.suctionSpeed=+(FLOW.suction*.5).toFixed(2);
+      f.params.maxSwirl=+(FLOW.swirl*.75).toFixed(2);
+      f.name='Xoáy tập R16 · '+f.s+' m';
+      f.description+=' Xoáy đầu hút nhẹ bằng nửa mức thường, tốc độ xoay bằng ba phần tư. Vẫn phải tránh lõi.';
+    }
+    if(f.params.role==='pinchChute'){
+      const span=f.width+introWidth-15;
+      f.params.deepWidth=span-2*SHALLOW_EDGE;
+      f.name='Eo tập · '+viNum(span,1)+' m · '+f.s+'–'+f.end+' m';
+      f.description='Lòng sông thu từ 17 m còn '+viNum(span,1)+' m. Phần nước sâu rộng '+viNum(f.params.deepWidth,1)+' m.';
+    }
+    if(f.params.role==='bendPush')f.name='Dòng đẩy ngang nhẹ · '+f.s+'–'+f.end+' m';
+  }
+  for(const e of encounters){
+    if(e.start>=rest.start)continue;
+    if(e.theme==='gate'){
+      const [gateId,pocketId]=e.featureIds,g=featureById.get(gateId);
+      const index=features.indexOf(g),sign=g.mirror==='left-right'?1:-1;
+      const markers=[g.s,g.end].map((s,i)=>feature(1,'softGate',s,null,{
+        key:i?'B':'A',width:6,y:sign*(i?-1:1)*1.5,
+        name:\`Phao tập đổi hướng \${i+1}/2 · \${s} m\`,
+        description:'Hai lối phao mềm rộng 6 m, lệch ngang 3 m. Chạm phao không làm hỏng xuồng.',
+        params:{harmless:true,warningDistance:45,role:'introMarkers'}
+      }));
+      const pocket=featureById.get(pocketId);
+      if(g.type!=='gate'||pocket?.params.role!=='openPocket')throw Error('Cửa tập thiếu đoạn mở');
+      features.splice(index,1,...markers);
+      features.splice(features.indexOf(pocket),1);
+      Object.assign(e,{theme:'soft4',name:'Phao tập đổi hướng',purpose:'Giữ ga vừa và đổi hướng qua hai cặp phao mềm.',featureIds:markers.map(m=>m.id)});
+    }
+    const currents=e.featureIds.map(key=>featureById.get(key)).filter(f=>f?.type==='current'&&f.params.lateral);
+    for(const f of currents){
+      f.params.lateral=+(f.params.lateral*.25).toFixed(2);
+      f.description=\`Dòng ngang chặng đầu đạt tối đa \${viNum(Math.abs(f.params.lateral),2)} m/s. Đọc mũi tên dòng và chèo bù trước khi tới bờ cát.\`;
+    }
+    if(currents.length){
+      e.purpose='Đọc dòng ngang nhẹ, giảm tốc và chèo bù để giữ xuồng trong luồng.';
+      if(e.name.includes('dòng xiên'))e.name='Bãi cạn và dòng xiên nhẹ';
+    }
+    if(e.featureIds.some(k=>featureById.get(k)?.params.role==='pinchChute'))e.name=e.name.replace(/10([,.]5)? m/,'12,5 m');
+    if(e.theme==='vortexRock'){
+      e.name='Xoáy tập R16 và đá ngầm sau cua';
+      e.purpose='Đi lối ngoài xoáy R16, giảm ga ở cua sau xoáy rồi tránh đá ngầm.';
+    }
+  }
+}
 
 function createLevel(spine,seed){
   const id=spine.id,length=spine.length,width=LEVEL_WIDTH[id-1],pinchWidth=PINCH_WIDTH[id-1],openWidth=OPEN_WIDTH[id-1],half=width/2;
@@ -640,6 +720,7 @@ function createLevel(spine,seed){
     }
   }
 
+  if(id===1)easeFirstReach(features,encounters,bends,sections.find(q=>q.kind==='rest'));
   features.sort((a,b)=>a.s-b.s);
   encounters.sort((a,b)=>a.start-b.start);
 
@@ -701,6 +782,7 @@ function createLevel(spine,seed){
     \`Mọi vùng đệm 40 m trước trạm nghỉ/bến đến đều sạch hoàn toàn (tính cả biên nhánh vòng cửa gắt); gió tránh eo 10 m & xoáy R16, mưa không chồng trâu/xoáy.\`,
     \`Giờ hẹn đề xuất (\${Math.floor(deadline/60)}:\${String(deadline%60).padStart(2,'0')}) áp dụng cho 1 lượt chạy thắng liên tục (1,4× đi sạch), khác với ngân sách lần đầu đã cộng học cơ chế và thử lại các chặng dài.\`
   ];
+  if(id===1)notes.unshift('Chặng vào màn 1: lòng sông 17 m ngoài các eo, cua thường R90 trở lên đến hết trạm 735–765 m. Hai cửa tập là phao mềm; dòng ngang từ bãi cạn và cua còn 25%.');
 
   return {
     id,name:spine.name,subtitle:spine.subtitle,length,width,pinchWidth,openWidth,shallowEdge:SHALLOW_EDGE,baseFlow:FLOW.base,
