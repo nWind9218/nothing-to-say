@@ -10,7 +10,7 @@ Game co-op lái xuồng trên trình duyệt. Tập với Bạn Máy hoặc rủ
 
 ## Chơi thử
 
-Cần Node.js 18 trở lên. Các tệp Blender và phim mẫu tập trung ở [art/characters](art/characters/README.md).
+Cần Node.js 18 trở lên. `npm ci` tự ghép gói Vo-xuong.zip khoảng 188 MiB từ các phần có sẵn trong Git. Các tệp Blender và phim mẫu tập trung ở [art/characters](art/characters/README.md).
 
 ```powershell
 npm ci

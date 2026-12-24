@@ -2,6 +2,8 @@
 
 ## Chưa phát hành
 
+- Chia Vo-xuong.zip thành bốn phần trong Git thường. npm ci tự ghép và kiểm tra SHA-256 trên máy cộng tác viên.
+
 - Tập hợp nguồn Blender, GLB, phim và GIF trong [thư mục nhân vật](art/characters/README.md). Git lưu trực tiếp đủ 69 tệp của gói Vo-xuong trong review/ để cộng tác viên dùng ngay. Thêm [hướng dẫn mở game, chơi cùng bạn và tính sao](docs/huong-dan-choi.md).
 
 - **Cân bằng hai vai.** Mỗi nhịp chèo thẳng đẩy 230 N thay cho 0. Lực ngang tối đa tăng từ 250 lên 560 N, đạt ở 45° thay cho 20°. Tay đòn chèo giảm từ 2,2 còn 1,75 m để hạn chế quay quá tay. Lực hãm tăng từ 200 lên 330 N. Giữ lực đẩy vào điểm tựa 900 N. Tay và mái chèo theo góc mới.

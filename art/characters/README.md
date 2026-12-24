@@ -4,7 +4,7 @@ Chạy các lệnh dưới đây từ thư mục gốc của dự án. Bản ch�
 
 ## Cộng tác
 
-Làm theo [hướng dẫn cập nhật và tạo nhánh](../../README.md#cộng-tác-từ-bản-đã-clone). Nguồn Blender và phim mẫu đi kèm bản clone. Thư mục review/ đã chứa đủ 69 tệp của Vo-xuong.zip. Bản ZIP dự phòng được bỏ qua để tránh lưu trùng.
+Làm theo [hướng dẫn cập nhật và tạo nhánh](../../README.md#cộng-tác-từ-bản-đã-clone). Nguồn Blender và phim mẫu đi kèm bản clone. Thư mục review/ đã chứa đủ 69 tệp của Vo-xuong.zip. Git lưu gói ZIP trong [bốn phần](review/Vo-xuong.parts/). `npm ci` tự ghép lại tại `art/characters/review/Vo-xuong.zip` và kiểm tra SHA-256. Nếu đã có ZIP khác, đổi tên bản cũ rồi chạy `npm run art:restore`. Khi cập nhật ZIP nguồn, chạy `npm run art:pack` và commit cả thư mục các phần.
 
 | Vị trí | Nội dung |
 | --- | --- |
