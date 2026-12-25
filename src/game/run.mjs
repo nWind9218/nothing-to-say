@@ -3,7 +3,7 @@
  * Máy chủ là nơi duy nhất chạy tệp này khi chơi mạng. Không dùng ngẫu nhiên.
  *
  *   const run = createRun({ level: 1, seed, start: null });
- *   run.step({ P1: {left, right, angle}, P2: {left, right, angle, pulls} });
+ *   run.step({ P1: {left, right, angle}, P2: {left, right, pulls} });
  */
 import { createTrio } from '../characters/actions.mjs';
 import { createRiver, findLevel, clamp, VORTEX, PIPE, BUFFALO, GATE } from './river.mjs';
@@ -200,11 +200,12 @@ export function createRun({ level: id = 1, seed = 20261223, start = null, reduce
 
     weather(b0);
     const rAngle = b0.river + PI / 2, gust = [cos(rAngle) * windDir * wind, sin(rAngle) * windDir * wind];
-    const angle1 = clamp(+P1.angle || 0, -180, 180), angle2 = clamp(+P2.angle || 0, -40, 40);
+    const angle1 = clamp(+P1.angle || 0, -180, 180);
     const wantsPush = P1.right && (P1.left || trio.P1.state === 'push');
     const prop1 = wantsPush ? hull.support(trio.P1.state === 'push' ? trio.P1.angle : angle1, t) : null;
     const paddle = { left: !!P1.left, right: !!P1.right, angle: angle1, support: !!prop1, stranded: b0.sand >= 7 };
-    const engine = { right: !!P2.right, angle: angle2, heat: b0.heat, inVortex: !!inVortex };
+    // P1 giữ toàn quyền lái. Chân vịt luôn đẩy dọc thân, góc chuột của P2 không có tác dụng.
+    const engine = { right: !!P2.right, angle: 0, heat: b0.heat, inVortex: !!inVortex };
     const first = { ...engine, toggle, sputter: [] };
     if (pull !== undefined) first.pull = pull;
     if (b0.heat >= 100 - 1e-9) first.sputter.push('C1');

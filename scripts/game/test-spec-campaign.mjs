@@ -77,11 +77,10 @@ function authority(speed, side, row, steer, full) {
 for (const side of [-1, 1]) for (const speed of [2.5, 3.5, 4.05, 4.5]) {
   test(`N1, N2, N9 · 2 giây ở ${speed} m/s · ${side > 0 ? 'trái' : 'phải'}`, () => {
     const row = authority(speed, side, true, false, false);
-    const motor = authority(speed, side, false, true, true);
-    const both = authority(speed, side, true, true, false);
     assert.ok(row.degrees >= 20 && row.drift >= .7, JSON.stringify(row));
-    assert.ok(row.degrees / motor.degrees >= .7 && row.degrees / motor.degrees <= 1.1);
-    assert.ok(both.degrees >= 1.25 * row.degrees);
+    // P2 không lái. Gửi góc ±40° không đổi gì, kể cả khi giữ hết ga.
+    assert.deepEqual(authority(speed, side, false, true, true), authority(speed, side, false, false, true));
+    assert.deepEqual(authority(speed, side, true, true, false), row);
   });
 }
 
@@ -100,25 +99,19 @@ function expectMotion(before, after, { fx = 0, fy = 0, moment = 0 } = {}) {
 }
 
 for (const direction of [-1, 1]) {
-  scenario(`Máy · dìm, tăng ga, lái ${direction > 0 ? 'trái' : 'phải'} và nhấc chân vịt`, run => {
+  scenario(`Máy · dìm, tăng ga, P2 ngắm ${direction > 0 ? 'trái' : 'phải'} vẫn đẩy thẳng và nhấc chân vịt`, run => {
     for (let k = 1; k <= 140; k++) {
       const previous = { ...run.state };
       const next = tick(run, {}, { left: k === 1 || k === 121, right: true, angle: direction * 40 });
       const p = next.trio.P2;
       const g = Math.min(1, k / 120);
       const depth = Math.max(0, Math.min(1, k / 15, (135 - k) / 15));
-      const angle = direction * Math.min(40, 90 * k * DT);
       near(p.depth, depth, 'Độ dìm');
       near(p.throttle, g, 'Ga');
-      near(p.angle, angle, 'Góc cần');
+      near(p.angle, 0, 'Góc cần');
       const [u] = local(previous.vx, previous.vy, previous.yaw);
-      const delta = angle * Math.PI / 360;
       const thrust = 2500 * g ** 2 * depth * Math.max(0, 1 - u / 12);
-      expectMotion(previous, next, {
-        fx: thrust * Math.cos(delta),
-        fy: -thrust * Math.sin(delta),
-        moment: 2.4 * thrust * Math.sin(delta),
-      });
+      expectMotion(previous, next, { fx: thrust });
       const heating = 14 * g ** 2 * (depth < .5 ? 2 : 1);
       const cooling = g < .2 ? 12 : depth < .5 ? 3 : 5;
       near(next.heat, Math.max(0, previous.heat + (heating - cooling) * DT), 'Nhiệt');
@@ -211,11 +204,11 @@ scenario('Giật dây · bốn cú riêng biệt mới nổ lại, giữ nguyên
   }
 });
 
-// Cua đầu được nới lên R90. Bẻ phải để cắt bờ cát trong cùng khoảng đo.
+// Cua đầu được nới lên R90. P1 chèo phải để cắt bờ cát trong cùng khoảng đo.
 // Dùng sự kiện thay cho mốc bước cố định để cú cứu luôn đến sau lúc máy bị kẹt.
 function jam(run) {
   for (let k = 1; k <= 600; k++) {
-    const state = tick(run, {}, { left: k === 1, right: true, angle: -12 });
+    const state = tick(run, { left: true, angle: -12 }, { left: k === 1, right: true });
     if (events(run).includes('sputter')) {
       assert.deepEqual(state.trio.P2.causes, ['C2']);
       assert.ok(state.trio.P2.depth > 0 && state.trio.P2.throttle > .3);
@@ -252,7 +245,7 @@ scenario('C2 · không cứu thì máy tắt đúng một lần', run => {
 scenario('F5 · giữ ga lái vào bờ và nằm yên trên cát', run => {
   jam(run);
   for (let k = 0; k < 450; k++) {
-    const b = tick(run, {}, { right: true });
+    const b = tick(run, { left: true, angle: -12 }, { right: true });
     if (b.result) {
       assert.equal(b.result, 'F5');
       assert.ok(events(run).includes('fail'));
@@ -334,6 +327,8 @@ scenario('Trạm · giận không thể hạ dưới 10', run => {
 
 // Các ca dưới đây chỉ gửi đầu vào chuột. Hướng tiếp tuyến tính từ các cung
 // tròn của Map v0.9. Cố ý lái qua vật cản thay vì dùng bot của trò chơi.
+// Đường đi chỉ do P1 chèo, P2 giữ ga. Độ lệch đích và độ nhạy được chọn
+// theo từng ca để tới đúng tình huống cần kiểm, không đổi điều kiện nghiệm thu.
 function tangent(map, s) {
   let a = 0;
   for (const bend of map.bends) {
@@ -344,18 +339,17 @@ function tangent(map, s) {
   return a;
 }
 
-function steer(run, map, offset, throttle, { look = 13, center = .18, damping = .75, gain = 88, starter } = {}) {
+function steer(run, map, offset, throttle, { look = 13, center = .18, damping = .75, gain = 88, dead = 10, starter } = {}) {
   const { s, n, yaw, omega, trio, tick: t } = run.state;
   const desired = tangent(map, s + look) - Math.atan(center * (n - offset));
   const diff = desired - yaw - damping * omega;
-  const angle = gain * Math.atan2(Math.sin(diff), Math.cos(diff));
+  const angle = Math.max(-60, Math.min(60, gain * Math.atan2(Math.sin(diff), Math.cos(diff))));
   const restart = starter && ['dead', 'pulling'].includes(trio.P2.state);
   if (restart && (t + 1) % 19 === 0) starter.pulls++;
-  return tick(run, {}, {
+  return tick(run, { left: Math.abs(angle) >= dead, angle }, {
     left: t === 0,
     right: Boolean(restart) || trio.P2.throttle < throttle,
     pulls: starter?.pulls ?? 0,
-    angle: Math.min(40, Math.max(-40, angle)),
   });
 }
 
@@ -366,7 +360,7 @@ for (const cracks of [0, 2]) {
     for (let k = 1; k <= 2100; k++) {
       const before = run.state.anger;
       // Cùng đường vào hàng đá ở cả hai ca. Chỉ số vết nứt cũ khác nhau.
-      const b = steer(run, map, 1, .75, { starter });
+      const b = steer(run, map, .9, .75, { starter, look: 6, center: .3, dead: 20 });
       if (!b.result) continue;
       const hit = run.events.find(e => e.type === 'hit');
       const fail = run.events.find(e => e.type === 'fail');
@@ -431,10 +425,10 @@ for (const clock of [160, 1250]) {
   }, 6, 100006, saved(6, 4, { clock, anger: 70, ducksKilled: 2, rested: [4] }));
 }
 
-for (const [offset, gas, reason] of [[-.9, .8, 'F1'], [2, .75, 'F2']]) {
+for (const [offset, gas, reason, aim] of [[-1.55, .8, 'F1', { gain: 120 }], [1.85, .75, 'F2', { gain: 260, dead: 15 }]]) {
   scenario(`${reason} · va trâu, xét vỡ trước rơi khách`, (run, map) => {
     for (let k = 1; k <= 1250; k++) {
-      const b = steer(run, map, offset, gas);
+      const b = steer(run, map, offset, gas, aim);
       if (!b.result) continue;
       const contact = run.events.find(e => e.type === 'hit');
       const failure = run.events.find(e => e.type === 'fail');
@@ -469,7 +463,7 @@ scenario('Trâu · mỗi chu kỳ chỉ báo bọt và trồi lên một lần',
 }, 4);
 
 // Cùng đường va bên sườn đá ở màn 4 cho cả C3 và F8 khi quá giờ.
-const rockOffset = 2.1;
+const rockOffset = 2.35;
 scenario('C3 · va đá từ 2 m/s, nhả ga và nhấc chân vịt vẫn tắt sau 1 giây', (run, map) => {
   let hit;
   for (let k = 0; k < 1450; k++) {
@@ -494,7 +488,7 @@ scenario('C3 · va đá từ 2 m/s, nhả ga và nhấc chân vịt vẫn tắt 
 scenario('Ống xả · dính bẩn cộng 25 Giận một lần, đủ 5 giây êm mới hồi', (run, map) => {
   let dirtyAt = null;
   for (let k = 1; k <= 1700; k++) {
-    const b = steer(run, map, -2, .69);
+    const b = steer(run, map, -4.15, .69, { gain: 260, dead: 7 });
     if (events(run).includes('dirty')) {
       assert.equal(dirtyAt, null, 'Tính dính bẩn hai lần cùng một ống');
       dirtyAt = k;

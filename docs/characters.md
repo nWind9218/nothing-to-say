@@ -108,11 +108,13 @@ Chỉ dẫn chuột trong phim mô tả đầu vào theo vai trong đặc tả. 
 
 - **P1 có 15 hoạt ảnh.** Một nhịp chèo kéo dài 24 bước, nghỉ tới mốc phát kế tiếp 0,625 giây tính từ đầu nhịp. Có điểm tì mới đẩy được 900 N. Giơ mất 0,15 giây, sau đó chống thêm 0,10 giây mới đủ điều kiện giảm va ở mũi. Chèo gãy nếu đã chống và tốc độ va ban đầu từ 2,5 m/s. Sau 2 giây liên tục ở trạm nghỉ với tốc độ không quá 1 m/s, P1 nhận chèo và trở về Nghỉ. Nếu không thao tác, `P1.replace` diễn đủ 1,5 giây. Bản thử cho phép chèo hoặc giơ chống ngay khi lệnh hợp lệ. Nhịp quạt tay trước đó vẫn có hồi 0,625 giây và khoảng đệm lệnh 0,15 giây.
 - **P2 có 18 hoạt ảnh.** Cần lái giới hạn ±40°, đổi tối đa 90°/s. Hướng lực quay bằng nửa góc cần. Khớp nâng quay quanh chốt cố định ngoài đuôi. Tay ga tác động trong 2 giây khi tăng và 5 giây khi giảm. Máy có nóng, lọc xọc, chết máy, giật hụt, giật đủ bốn lần và nổ lại. Độ nóng, nguyên nhân sự cố và lớp hoạt ảnh co chân được xử lý riêng.
+
+Từ ngày 2026-12-25, trong bản chơi hai người, Điều tốc không còn lái: góc cần luôn bằng 0 và chỉ Điều hướng đổi được hướng. Các phim, nhật ký CSV và [Bến tập](#tự-chơi-và-đối-chiếu) (trang `art/characters/play`) vẫn cho thấy cách lái cũ. Xem [bản chơi](game.md#lực-và-phối-hợp-hai-vai).
 - **Anh Khoa có 16 hoạt ảnh.** Sốc từ 0,6 m/s làm chao, từ 1,2 m/s chuyển sang bám, từ 3 m/s làm rơi. Hướng giật chọn mạn giữa, đuôi, chân P2 hoặc mạn gần mũi. Khi `gripSpeed` trên 3 m/s liên tục 0,5 giây, máy trạng thái chọn `NPC.grip5`. Về 2,5 m/s hoặc thấp hơn đủ 0,5 giây thì trở lại dáng bám trước đó. Leo cần tích lũy 3 giây ở trạm hoặc đích khi tốc độ không quá 1 m/s. Cạn sức bám dẫn tới F1, giận đạt 100 dẫn tới F8.
 
 Trong hệ trục thân xuồng, x hướng mũi và y hướng trái. Ga `g` và độ dìm `d` nằm trong [0, 1]. Vận tốc dọc so với nước là `u`. Khi máy chạy, lực đẩy `T = 2500 g² d max(0, 1 − u/12)` N. Máy tắt hoặc chân vịt nhấc hẳn thì T bằng 0.
 
-Trong bản chơi hiện hành, tay lái còn ăn nước khi xuồng trôi tới với chân vịt nhúng. Tải do dòng nước là `d × min(520, 130 × max(0, u)²)` N. Phản lực ngang ở đuôi dùng giá trị lớn hơn giữa tải này và `T`, nhân với sin của nửa góc cần lái. Tay đòn ở đuôi là 2,4 m. Bản ghi trong phim và CSV chỉ dùng lực đẩy `T` để tính phản lực ngang. Bổ sung tải do dòng nước giúp P2 giữ lái ở ga thấp.
+Trong bản chơi hiện hành, chân vịt chỉ đẩy dọc thân xuồng với lực `T`, không có phản lực ngang ở đuôi. Phim, CSV và Bến tập còn tính lực ngang theo góc cần lái.
 
 Chèo thẳng đẩy tới 230 N, từ 0 N ở bản ghi cũ. Lực dọc giảm tuyến tính theo góc ngắm và về 0 N khi ngắm ngang 90°. Lực ngang tăng tuyến tính tới 560 N ở 45° rồi giữ mức đó đến 120°. Bản ghi cũ đạt tối đa 250 N ở 20°. Tay đòn hiệu dụng giảm từ 2,2 m xuống 1,75 m để tăng lực dạt trong khi hạn chế đà xoay. Ngắm quá 120° tạo lực hãm 330 N, từ 200 N ở bản ghi cũ. Sau khi gãy chèo, quạt tay tạo 25% lực theo cùng hướng.
 

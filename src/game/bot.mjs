@@ -2,8 +2,7 @@
  * Bạn Máy chỉ điều khiển qua hai nút, góc ngắm và số lần giật dây.
  * act() điều khiển cả hai ghế, hoặc phối hợp với đầu vào của ghế người.
  */
-import { PADDLE_ARM, PADDLE_SWEEP, PADDLE_SIDE, paddleForward, rudderLoad, stroke } from '../characters/physics.mjs';
-import { touch } from './hull.mjs';
+import { PADDLE_ARM, PADDLE_SWEEP, PADDLE_SIDE, paddleForward, stroke } from '../characters/physics.mjs';
 import { clamp, bypass, GATE, VORTEX, PIPE } from './river.mjs';
 
 const { abs, min, max, sin, cos, atan2, hypot, PI, floor, sqrt, sign, round } = Math;
@@ -174,15 +173,15 @@ function scoreObstacles(score, obs, offset, n, c, l, time) {
 }
 
 // Mỗi nhịp chèo dài 38 bước, trong đó 24 bước phát lực. Dự báo 11 nhịp,
-// mỗi nhịp có ba biến điều khiển là lực ngang, tay lái và mốc ga.
+// mỗi nhịp có hai biến điều khiển là lực ngang của chèo và mốc ga.
 // s,n theo trục và pháp tuyến sông. u,v là tốc độ trên bờ theo hai trục đó.
 // Giảm số lần tra địa hình bằng cách xấp xỉ mỗi nhịp trong sáu đoạn ngắn.
-const BEAT = 38, N = 11, SUB = 6, STRIDE = BEAT / SUB;
+const ROW_COST = 1, BEAT = 38, N = 11, SUB = 6, STRIDE = BEAT / SUB;
 // Cần 1,6 s để tăng từ 20% lên hết ga. Hạ nhiệt từ xa để còn sức
 // vượt cả lõi và đoạn dốc ra, rồi nhả dần trước khi rời ghềnh.
 function targetGas(f, heat, gas) {
   if (f.climb) return heat < 72 ? 1 : .93;
-  // Chỉ nhả sâu lúc nước êm. Trong dòng xiên, đuôi cần lực để giữ lái.
+  // Chỉ nhả sâu lúc nước êm. Trong dòng xiên, giữ đà bằng lực đẩy dọc thân.
   if (heat > f.heatLimit) {
     if (f.whirl || f.pipe || abs(f.cy) > 1) return min(gas, clamp(.43 + abs(f.cy) * .09, .55, .82));
     return min(gas, heat > f.heatLimit + 22 ? .18 : .43);
@@ -195,12 +194,11 @@ function predict(b, seq, lookup, phase, dock, cut, human) {
   const { P1: p, P2: e, NPC } = b.trio;
   const ca = cos(b.bearing), sa = sin(b.bearing);
   let a = wrap(b.yaw - b.bearing), u = ca * b.vx + sa * b.vy, v = ca * b.vy - sa * b.vx;
-  let g = e.throttle, rudder = e.angle, heat = b.heat;
+  let g = e.throttle, heat = b.heat;
   const hanging = NPC.state === 'grip', spin = hanging && NPC.anchor?.pose !== 4 ? 150 * sign(NPC.anchor?.y ?? 0) : 0;
   let cost = 0, t = 0;
   for (let j = 0; j < N; j++) {
-    const move = j * 3;
-    const angle = 40 * seq[move + 1], gas = seq[move + 2];
+    const move = j * 2, gas = seq[move + 1];
     // Một người buông chèo chỉ còn lực của phần nhịp đã xuống nước.
     // Không dựa vào cú chèo tương lai mà bộ giải không có quyền thực hiện.
     const rowing = !human?.P1 && (j || !phase);
@@ -263,14 +261,12 @@ function predict(b, seq, lookup, phase, dock, cut, human) {
       const force = human?.P1 ? clamp((.4 - p.time - t) / dt, 0, 1) : clamp((rowEnd - old) / (end - old), 0, 1);
       const target = targetGas(f, heat, gas);
       const g1 = min(e.capped && radius > 10 ? .5 : 1, g + clamp(target - g, -.2 * dt, .5 * dt));
-      const a1 = rudder + clamp(angle - rudder, -90 * dt, 90 * dt);
-      const throttle = g + (g1 - g) * .58, steer = (rudder + (a1 - rudder) * .58) * rad * .5;
+      const throttle = g + (g1 - g) * .58;
       const depth = min(1, e.depth + 4 * (t + dt / 2));
       const T = 2500 * throttle * throttle * depth * max(0, 1 - along / 12);
-      const load = rudderLoad(along, depth, T), fy = (T + load) * sin(steer);
-      const ax = (T * cos(steer) - load * sin(steer) ** 2 + oar.x * force - 45 * along * abs(along) * (hanging ? 1.15 : 1) + b.wind * sn) / 630;
-      const ay = (oar.y * force - fy - 350 * across * abs(across) - 150 * across + b.wind * cs) / 990;
-      const dw = (2.4 * fy + oar.moment * force + spin - omega * (900 * abs(omega) + 300 + 400 * abs(along))) / 2000;
+      const ax = (T + oar.x * force - 45 * along * abs(along) * (hanging ? 1.15 : 1) + b.wind * sn) / 630;
+      const ay = (oar.y * force - 350 * across * abs(across) - 150 * across + b.wind * cs) / 990;
+      const dw = (oar.moment * force + spin - omega * (900 * abs(omega) + 300 + 400 * abs(along))) / 2000;
       const du = (cs * ax - sn * ay + pu) * dt, dv = (sn * ax + cs * ay + pv) * dt;
       const ds = (u + .58 * du) * scale * dt, da = curvature * ds;
       t += dt;
@@ -281,7 +277,7 @@ function predict(b, seq, lookup, phase, dock, cut, human) {
       const uu = u + du, vv = v + dv;
       u = uu * (1 - .5 * da * da) + da * vv;
       v = vv * (1 - .5 * da * da) - da * uu;
-      g = g1; rudder = a1;
+      g = g1;
       heat = max(0, heat + (14 * g * g - (g < .2 ? 12 : 5)) * dt);
       if (sub % 2 === 0 && !f.gateZone) continue;
       const dx = s - f.s, deviation = n - f.aim - f.gradient * dx;
@@ -314,9 +310,8 @@ function predict(b, seq, lookup, phase, dock, cut, human) {
       cost += w * score;
       if (cost > cut) return cost;
     }
-    // Càng đi nhanh, giữ cua bằng cần máy càng lợi. Chừa nhịp chèo
-    // để sửa hướng nhanh và dạt khỏi vật cản, nhất là ở tốc độ thấp.
-    cost += .11 * sq(seq[move + 1]) + (1 + 2 * abs(u)) * sq(row);
+    // Chèo là lực lái duy nhất. Phạt nhẹ để bot không quạt thừa trên đoạn thẳng.
+    cost += ROW_COST * sq(row);
   }
   return cost;
 }
@@ -420,7 +415,7 @@ function gateAlong(data, h, y, c, s) {
 
 function gateTrial(env, ctrl, residual) {
   const { start, flow, warm, gas } = env, { data, wind } = flow;
-  let { x, y, a, u, v, w, depth, throttle, angle, force } = start;
+  let { x, y, a, u, v, w, depth, throttle, force } = start;
   const dt = 1 / 60;
   // Gió về phía khe đầu cản cú chuyển ngang 6 m sang khe sau.
   // Tăng trọng số cho khoảng hở hàng thứ hai, vẫn ưu tiên lọt hàng đầu.
@@ -428,8 +423,7 @@ function gateTrial(env, ctrl, residual) {
   let mark = 0, at = 0;
   while (marks[mark] <= x) mark++;
   for (let t = 0; t < 1260 && mark < marks.length; t++) {
-    const i = min(ctrl.length - 2, 2 * floor(t / PERIOD));
-    const row = ctrl[i + 1];
+    const row = ctrl[min(ctrl.length - 1, floor(t / PERIOD))];
     const finishing = t < PERIOD && start.recovering;
     const paddle = finishing ? (t < start.rowTicks ? start.rowForce : 0)
       : t % PERIOD < 24 ? row * PADDLE_SIDE * start.rowScale : 0;
@@ -438,7 +432,6 @@ function gateTrial(env, ctrl, residual) {
     const limit = t < start.capLeft ? .5 : 1;
     throttle = throttle < gas ? min(limit, throttle + .5 * dt) : max(0, throttle - .2 * dt);
     depth = min(1, depth + 4 * dt);
-    angle += bound(40 * ctrl[i] - angle, 1.5);
 
     const h = clamp((x + 32) * 20, 0, 1399), j = floor(h) * 6, z = h - floor(h), f = 1 - z;
     const coeff = data[j + 2] * f + data[j + 8] * z;
@@ -453,14 +446,13 @@ function gateTrial(env, ctrl, residual) {
       gateAlong(data, h + 22 * c, y + 1.1 * s, c, s) + gateAlong(data, h + 44 * c, y + 2.2 * s, c, s)) / 5;
     const U = u * c + v * s - mean;
     const thrust = 2500 * throttle * throttle * depth * max(0, 1 - U / 12);
-    const load = rudderLoad(U, depth, thrust), lateral = (thrust + load) * sin(angle * rad / 2);
     // Gió thổi ngang sông. Chiếu lên trục thân trước khi chia cho
     // khối lượng hiệu dụng dọc và ngang, như trong hull.step.
-    const fx = (thrust * cos(angle * rad / 2) - load * sin(angle * rad / 2) ** 2 + paddleX - 45 * U * abs(U) + force * s) / 630;
-    const fy = (-lateral + paddle - (350 * abs(V) + 150) * V + force * c) / 990 + ay * c - ax * s;
+    const fx = (thrust + paddleX - 45 * U * abs(U) + force * s) / 630;
+    const fy = (paddle - (350 * abs(V) + 150) * V + force * c) / 990 + ay * c - ax * s;
     u += dt * (fx * c - fy * s);
     v += dt * (fx * s + fy * c);
-    w += dt * (2.4 * lateral + PADDLE_ARM * paddle - w * (900 * abs(w) + 300 + 400 * abs(U))) / 2000;
+    w += dt * (PADDLE_ARM * paddle - w * (900 * abs(w) + 300 + 400 * abs(U))) / 2000;
     x += dt * u; y += dt * v; a += dt * w;
     while (mark < marks.length && x >= marks[mark]) {
       const point = marks[mark++], back = u > 0 ? (x - point) / u : 0;
@@ -472,8 +464,8 @@ function gateTrial(env, ctrl, residual) {
     at = measure(residual, at, warm, secondWeight, marks[mark++], bound(y, 23), bound(a, 1.19), v, w);
   }
   for (let i = 0; i < ctrl.length; i++) {
-    residual[at++] = (i % 2 ? .1 : .08) * ctrl[i];
-    residual[at++] = .075 * (ctrl[i] - (ctrl[i - 2] ?? 0));
+    residual[at++] = .1 * ctrl[i];
+    residual[at++] = .075 * (ctrl[i] - (ctrl[i - 1] ?? 0));
   }
 }
 
@@ -483,10 +475,10 @@ function gateScore(residual) {
   return score;
 }
 
-// Một bước Gauss–Newton có giảm chấn. Hai biến đầu là nhịp đang thực hiện.
-// Khóa biến vượt hành trình cần lái hoặc lực chèo rồi giải lại hệ con.
+// Một bước Gauss–Newton có giảm chấn. Biến đầu là nhịp đang thực hiện.
+// Khóa biến vượt lực chèo tối đa rồi giải lại hệ con.
 function eliminate(A, rhs, n) {
-  for (let i = 2; i < n; i++) {
+  for (let i = 1; i < n; i++) {
     const d = A[i * n + i];
     for (let j = i + 1; j < n; j++) {
       const q = A[j * n + i] / d;
@@ -495,7 +487,7 @@ function eliminate(A, rhs, n) {
       rhs[j] -= q * rhs[i];
     }
   }
-  for (let i = n - 1; i >= 2; i--) {
+  for (let i = n - 1; i >= 1; i--) {
     for (let j = i + 1; j < n; j++) rhs[i] -= A[i * n + j] * rhs[j];
     rhs[i] /= A[i * n + i];
   }
@@ -504,19 +496,19 @@ function eliminate(A, rhs, n) {
 function* boundedStep(normal, rhs, ctrl, damping) {
   const n = ctrl.length, matrix = normal.slice(), b = rhs.slice();
   const tmp = new Float64Array(n * n), dx = new Float64Array(n);
-  for (let i = 2; i < n; i++) matrix[i * n + i] += damping;
+  for (let i = 1; i < n; i++) matrix[i * n + i] += damping;
   for (let pass = 0; pass < n; pass++) {
     if (pass && pass % 2 === 0) yield 0;
     tmp.set(matrix); dx.set(b);
     eliminate(tmp, dx, n);
     let worst = 1 + 1e-7, index = -1;
-    for (let i = 2; i < n; i++) {
+    for (let i = 1; i < n; i++) {
       const value = abs(ctrl[i] + dx[i]);
       if (value > worst) { index = i; worst = value; }
     }
     if (index < 0) break;
     const value = sign(ctrl[index] + dx[index]) - ctrl[index];
-    for (let i = 2; i < n; i++) {
+    for (let i = 1; i < n; i++) {
       b[i] -= matrix[i * n + index] * value;
       matrix[i * n + index] = matrix[index * n + i] = 0;
     }
@@ -549,7 +541,7 @@ function* refine(env, ctrl, publish) {
       damping = 3;
     }
     rhs.fill(0);
-    for (let i = 2; i < n; i++) {
+    for (let i = 1; i < n; i++) {
       const value = ctrl[i], delta = value > .95 ? -.01 : .01;
       ctrl[i] = value + delta;
       gateTrial(env, ctrl, trial);
@@ -559,7 +551,7 @@ function* refine(env, ctrl, publish) {
         J[i * m + k] = partial;
         rhs[i] -= r[k] * partial;
       }
-      for (let j = 2; j <= i; j++) {
+      for (let j = 1; j <= i; j++) {
         let dot = 0;
         for (let k = 0; k < m; k++) dot += J[i * m + k] * J[j * m + k];
         normal[i * n + j] = normal[j * n + i] = dot;
@@ -589,11 +581,10 @@ function* refine(env, ctrl, publish) {
 }
 
 // Dự đoán ban đầu cho hai khe cách nhau 12 m. Tọa độ dọc tại cuối
-// mỗi khoảng, góc máy chia cho 40°, lực chèo ngang chia cho lực tối đa.
+// mỗi khoảng, lực chèo ngang chia cho lực tối đa.
 const turnIn = [
-  [-17, -.8, .65], [-14, -.6, -.7], [-10, -.75, -1], [-8, .65, -1],
-  [-4, 1, -1], [-2, .9, -1], [1, -.65, -1], [4, .7, -1], [8, 1, -1],
-  [10, 1, .6], [15, 1, 1], [18, -.55, 1], [21, -1, .8], [24, -.55, .35], [Infinity, 0, 0],
+  [-17, .65], [-14, -.7], [-8, -1], [-4, -1], [1, -1], [8, -.6],
+  [10, .6], [18, 1], [21, .8], [24, .35], [Infinity, 0],
 ];
 
 function gatePilot(river, gate) {
@@ -631,7 +622,7 @@ function gatePilot(river, gate) {
         x, y: side * ((b.y - origin.y) * c - (b.x - origin.x) * s),
         a: side * atan2(sin(a), cos(a)), u: b.vx * c + b.vy * s,
         v: side * (-b.vx * s + b.vy * c), w: side * b.omega,
-        capLeft, depth: e.depth, throttle: e.throttle, angle: e.angle * side, force: b.wind * side,
+        capLeft, depth: e.depth, throttle: e.throttle, force: b.wind * side,
         // Chuyển sang lái qua cửa giữa nhịp chèo. Dù gió thổi bên nào,
         // nhịp cũ vẫn tạo lực và mômen tới hết 0,4 s như trong stroke().
         recovering: p.rowCooldown > .005, rowTicks: max(0, round((.4 - p.time) * 60)),
@@ -640,23 +631,16 @@ function gatePilot(river, gate) {
       const step = PERIOD / 60 * 3.97;
       const count = max(4, Math.ceil((26 - x) / step) + 1);
       if (!ctrl) {
-        ctrl = new Float64Array(count * 2);
+        ctrl = new Float64Array(count);
         for (let i = 0; i < count; i++) {
           const knot = turnIn.find(q => x + i * step < q[0]);
-          ctrl[2 * i] = knot[1];
-          ctrl[2 * i + 1] = knot[2] * sweep;
+          ctrl[i] = knot[1] * sweep;
         }
         const y = start.y + 2 * start.v + .8 * start.a + start.w;
-        // Chỉ bẻ gấp khi trôi ngang nhanh và trượt ngang so với trục thân.
-        // Nếu xuồng đang đi theo mũi thì giữ đường cong vào khe.
-        const slip = start.v * cos(start.a) - start.u * sin(start.a);
-        const drift = max(0, min(start.v - .95, slip - .45));
-        ctrl[0] = bound(-.8 - 1.8 * (start.a - .1) - 3 * start.w +
-          .28 * (4 - start.y) - 3 * drift);
-        ctrl[1] = p.rowCooldown > .005 ? 0 : bound(.95 + 1.5 * (5.4 - y) - (e.throttle > .35 ? .75 : 0));
+        ctrl[0] = p.rowCooldown > .005 ? 0 : bound(.95 + 1.5 * (5.4 - y) - (e.throttle > .35 ? .75 : 0));
       } else {
-        const shifted = new Float64Array(count * 2);
-        shifted.set(ctrl.subarray(2, 2 + shifted.length));
+        const shifted = new Float64Array(count);
+        shifted.set(ctrl.subarray(1, 1 + shifted.length));
         ctrl = shifted;
       }
       const env = { flow, start, gas, strong, warm: tick < PERIOD * 2 && score > 45 };
@@ -681,28 +665,11 @@ function gatePilot(river, gate) {
     const dip = tick === 0 && e.depth < .5;
     tick++;
     return {
-      P1: { left: row, right: false, angle: PADDLE_SWEEP * side * ctrl[1] },
-      P2: { left: dip, right: e.throttle < gas, angle: 40 * side * ctrl[0] },
+      P1: { left: row, right: false, angle: PADDLE_SWEEP * side * ctrl[0] },
+      P2: { left: dip, right: e.throttle < gas, angle: 0 },
     };
   }
   return { prepare, steer };
-}
-
-// Quét cả thân theo đà hiện tại trước khi nhường hướng lái cho người chơi.
-// Dùng mặt cắt cát và vị trí vật ở thời điểm dự kiến, kể cả gỗ/trâu di động.
-function imminent(river, b) {
-  if (b.sand.points > 0) return true;
-  for (const dt of [.35, .7, 1.05]) {
-    const x = b.x + b.vx * dt, y = b.y + b.vy * dt, yaw = b.yaw + b.omega * dt;
-    const s = river.project(x, y, b.s).s;
-    const c = cos(yaw), l = sin(yaw);
-    for (const end of [-2.4, 2.4]) for (const side of [-.4, .4]) {
-      const point = river.project(x + end * c - side * l, y + end * l + side * c, s);
-      if (river.depth(point.s, point.n) < .15) return true;
-    }
-    if (river.near(s, b.tick / 60 + dt, 10).some(o => touch(x, y, yaw, o))) return true;
-  }
-  return false;
 }
 
 /** Dùng run.step(bot.act()) một lần mỗi bước 1/60 s. Tạo lại bot khi đổi run. */
@@ -710,37 +677,28 @@ export function createBot(run, { gate = 'bypass', pace = run.level.id === 0 ? 2.
   const river = run.river;
   const route = plan(river, { gate });
   const want = route.n, lookup = channel(river, want, gate, pace);
-  const seq = new Float64Array(N * 3);
-  for (let j = 2; j < seq.length; j += 3) seq[j] = .48;
+  const seq = new Float64Array(N * 2);
+  for (let j = 1; j < seq.length; j += 2) seq[j] = .48;
   let pilot = null, capUntil = 0;
   let pulls = 0, next = 0, phase = 0, tick = 0, cycle = 0, brace = 0, push = 0, pushAngle = 0, toggle = 0, rest = -1;
-  let oarAngle = 0, oarUntil = 0, held = false, recoverUntil = 0;
+  let oarAngle = 0, oarUntil = 0, held = false;
   // Mỗi bước thử vài thay đổi nhỏ so với phương án tốt nhất của bước trước.
   // Chỉ đổi góc chèo khi bắt đầu nhịp mới.
-  function optimise(b, dock, human, steering) {
-    if (human?.P1) {
-      for (let j = 0; j < seq.length; j += 3) {
-        seq[j] = 0;
-        seq[j + 1] = bound(seq[j + 1], steering);
-      }
-    } else if (human?.P2) {
-      for (let j = 0; j < seq.length; j += 3) {
-        seq[j + 1] = clamp(human.P2.angle / 40, -1, 1);
-        seq[j + 2] = b.trio.P2.throttle;
-      }
-    }
+  function optimise(b, dock, human) {
+    if (human?.P1) for (let j = 0; j < seq.length; j += 2) seq[j] = 0;
+    else if (human?.P2) for (let j = 1; j < seq.length; j += 2) seq[j] = b.trio.P2.throttle;
     let best = predict(b, seq, lookup, phase, dock, Infinity, human);
     for (let pass = 0; pass < (tick < 55 ? 1 : 4); pass++) {
       // 7 và 5 nguyên tố cùng nhau với độ dài hai dãy. Thăm mọi biến
       // rồi thăm lại bốn nhịp gần nhất để sửa lệch nhanh hơn.
-      const idx = cycle++ % (seq.length + 12);
-      const i = idx < seq.length ? idx * 7 % seq.length : (idx - seq.length) * 5 % 12;
-      const mode = i % 3;
+      const idx = cycle++ % (seq.length + 8);
+      const i = idx < seq.length ? idx * 7 % seq.length : (idx - seq.length) * 5 % 8;
+      const mode = i % 2;
       if (human?.P1 && mode === 0 || human?.P2 && mode !== 0) continue;
       if (!i && phase) continue;
-      const high = mode === 1 ? steering : 1, low = mode === 2 ? 0 : -high;
-      const orig = seq[i], big = (floor(cycle / (seq.length + 12)) + i) % 3 === 0;
-      const step = mode === 2 ? big ? .23 : .067 : big ? 1 : .32;
+      const high = 1, low = mode ? 0 : -1;
+      const orig = seq[i], big = (floor(cycle / (seq.length + 8)) + i) % 3 === 0;
+      const step = mode ? big ? .23 : .067 : big ? 1 : .32;
       let pick = orig;
       for (let sign = -1; sign <= 1; sign += 2) {
         const sample = clamp(orig + step * sign, low, high);
@@ -752,7 +710,7 @@ export function createBot(run, { gate = 'bypass', pace = run.level.id === 0 ? 2.
       seq[i] = pick;
     }
   }
-  function driveBoth(b, human, steering = 1) {
+  function driveBoth(b, human) {
     const { P1: p, P2: e, NPC: g } = b.trio;
     const P1 = { left: false, right: false, angle: 0 }, P2 = { left: false, right: false, angle: 0, pulls };
     if (b.result) return { P1, P2 };
@@ -782,31 +740,29 @@ export function createBot(run, { gate = 'bypass', pace = run.level.id === 0 ? 2.
         // Ra cửa, tính lại đường từ hướng và vận tốc đo được.
         pilot = null;
         for (let i = 0; i < N; i++) {
-          seq[3 * i] = seq[3 * i + 1] = 0;
-          seq[3 * i + 2] = .4;
+          seq[2 * i] = 0;
+          seq[2 * i + 1] = .4;
         }
       }
     }
     if (phase >= BEAT) {
-      seq.copyWithin(0, 3);
-      seq[seq.length - 3] = 0;
-      seq[seq.length - 2] *= .7;
+      seq.copyWithin(0, 2);
+      seq[seq.length - 2] = 0;
       phase = 0;
     }
     // Làm nóng dần các mặt cắt, tránh dồn chi phí tra sông vào bước đầu.
     if (tick < 16) {
       const j = round(b.s * 2) + 100;
       for (let i = 0; i < 5; i++) lookup(j - 6 + tick * 5 + i);
-    } else optimise(b, dock, human, steering);
+    } else optimise(b, dock, human);
     const away = dock - b.s;
     const brake = away < 22 && b.speed * b.speed > .55 * max(0, away) && b.speed > .6;
-    const gas = away < 3 || brake ? 0 : targetGas(f, b.heat, seq[2]);
+    const gas = away < 3 || brake ? 0 : targetGas(f, b.heat, seq[1]);
 
     if (e.state === 'dead' || e.state === 'pulling' || e.state === 'restart') {
       P2.right = true;
       if (e.state !== 'restart' && tick >= next) { P2.pulls = ++pulls; next = tick + 14; }
     } else {
-      P2.angle = seq[1] * 40;
       P2.right = e.throttle < gas - .002 && e.state !== 'sputter';
       const dip = !(run.hull.state.propStuck && b.speed < 1.2 || brake && e.throttle > .37);
       if (dip !== (e.depth > .5) && tick >= toggle) { P2.left = true; toggle = tick + 18; }
@@ -846,11 +802,7 @@ export function createBot(run, { gate = 'bypass', pace = run.level.id === 0 ? 2.
   function act(human) {
     const b = run.state;
     if (!human || b.result) return driveBoth(b, human);
-    // Ở chiến dịch, để người cầm chèo quyết định đường đi. Máy phụ
-    // nửa hành trình cần lái, dùng hết khi cứu nguy hoặc ở Bến tập.
-    const danger = human.P1 && imminent(river, b);
-    const steering = human.P1 && river.level.id !== 0 && !danger ? .5 : 1;
-    const command = driveBoth(b, human, steering);
+    const command = driveBoth(b, human);
     if (human.P1) {
       const engine = b.trio.P2;
       const starting = ['dead', 'pulling', 'restart'].includes(engine.state);
@@ -863,43 +815,11 @@ export function createBot(run, { gate = 'bypass', pace = run.level.id === 0 ? 2.
         if (!held || oarAngle * human.P1.angle <= 0) oarUntil = tick + 90;
         oarAngle = human.P1.angle;
       }
-      if (held && !rowing && abs(oarAngle) >= 6 && abs(oarAngle) <= 120) recoverUntil = tick + 600;
       held = rowing;
-      if (rowing || tick < oarUntil) {
-        if (abs(oarAngle) > 120) {
-          // Khi người chèo muốn hãm, nhả ga nhưng vẫn cho phép giật lại máy.
-          if (command.P2.right && !starting && !danger) command.P2.right = false;
-        } else if (abs(oarAngle) >= 6 && !danger) {
-          // Phụ lái nhẹ khi mái chèo xuống nước, rồi giữ trung tính khi hồi tay.
-          const side = Math.sign(oarAngle);
-          command.P2.angle = rowing ? side * min(10, abs(oarAngle) / 4) : 0;
-        }
-      } else if (tick < recoverUntil && !starting && !danger) {
-        // Sau khi buông tay, ngắm trở lại đường đi và tính cả đà xoay
-        // còn lại. Giữ nước qua chân vịt để máy có thể trả lái.
-        const s = min(river.level.length, b.s + max(8, 3 * b.speed));
-        const goal = river.place(s, want(s));
-        const error = wrap(atan2(goal.y - b.y, goal.x - b.x) - b.yaw);
-        command.P2.angle = 110 * (error - 1.2 * b.omega);
-        if (b.zone !== 'rest' && b.zone !== 'finish' && b.heat < 70 && b.speed < pace) {
-          command.P2.right = engine.throttle < .34;
-        }
-      }
-      command.P2.angle = bound(command.P2.angle, 40 * steering);
-      // Đừng dùng một cú vọt ga để đổi hướng trong bài tập đọc lời nhắc.
+      // Khi người chèo muốn hãm, nhả ga nhưng vẫn cho phép giật lại máy.
+      if ((rowing || tick < oarUntil) && abs(oarAngle) > 120 && !starting) command.P2.right = false;
+      // Đừng dùng một cú vọt ga trong bài tập đọc lời nhắc.
       if (river.level.id === 0 && !starting && (b.speed > pace || engine.throttle > .38)) command.P2.right = false;
-    } else if (human.P2 && phase === 1 && b.trio.P2.depth >= .5 && abs(human.P2.angle) > 10 &&
-      !command.P1.right && abs(command.P1.angle) <= 120 && !imminent(river, b)) {
-      // Đổi nhịp ở đầu pha chèo. Không cắt động tác phanh, chống hay đẩy.
-      const side = Math.sign(human.P2.angle);
-      command.P1.left = true;
-      command.P1.angle = side * max(min(12, abs(human.P2.angle) * .3), side * command.P1.angle);
-    } else if (human.P2 && phase === 1 && !command.P1.right && abs(command.P1.angle) <= 120) {
-      const heading = wrap(b.yaw - b.bearing);
-      if (abs(heading) > 25 * rad && abs(human.P2.angle) <= 10 && heading * b.omega > -.14) {
-        command.P1.left = true;
-        command.P1.angle = -sign(heading) * PADDLE_SWEEP;
-      }
     }
     return command;
   }

@@ -96,7 +96,7 @@ test('Thua: phát lại rồi tự hồi sinh với seed mới; cả hai bỏ qu
   const { run } = t.room, { seed } = t.last('P1').run;
   const sink = () => { const h = t.room.run.hull.state; h.cracks = 2; Object.assign(h, t.room.run.river.place(87, 0), { s: 87, n: 0, yaw: h.river, vx: 5, vy: 0 }); };
   void run; sink();
-  for (let i = 0; i < 60 * 40 && t.room.phase === 'run'; i++) { Object.assign(t.hands.P2, { right: true, presses: 1, angle: 40 }); t.go(DT); }
+  for (let i = 0; i < 60 * 40 && t.room.phase === 'run'; i++) { Object.assign(t.hands.P2, { right: true, presses: 1 }); t.go(DT); }
   assert.equal(t.room.phase, 'fail');
   assert.match(t.last('P1').fail.code, /^F\d$/);
   t.room.receive('P1', { t: 'vote', kind: 'skip' }); t.go(.5); assert.equal(t.room.phase, 'fail');

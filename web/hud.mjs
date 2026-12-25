@@ -22,7 +22,7 @@ const LESSONS = {
   P2: [
     { text: '<b>Bấm chuột trái</b> để hạ chân vịt xuống nước.', need: 1, done: v => v.trio.P2.depth > .8 },
     { text: '<b>Giữ phải</b> để lên ga, nhả sớm để tập chạy 2–2,5 m/s.', need: 1, done: v => v.speed >= 2 },
-    { text: 'Rê chuột <b>cùng hướng bạn chèo</b>. Chân vịt nhúng vẫn ăn lái khi trôi tới.', need: 1, done: v => abs(v.trio.P2.angle) > 12 && v.trio.P2.depth > .5 },
+    { text: 'Máy chỉ đẩy thẳng. <b>Bấm trái nhấc chân vịt</b> cho xuồng chậm lại, bạn chèo dễ quay mũi.', need: 1, done: (v, before) => before.trio.P2.depth >= .5 && v.trio.P2.depth < .5 },
     { text: 'Ga lớn thì máy nóng. <b>Nhả ga</b> trước khi thanh Nhiệt chạm vạch đỏ.', hold: 6 },
     { text: 'Gần trạm nghỉ hoặc bến đến, <b>nhả ga và nhấc chân vịt</b> để bạn chèo hãm xuồng.', hold: 6 },
   ],
@@ -65,15 +65,19 @@ export function createHud({ store }) {
       if (rested) return rower ? 'Chèo thẳng rời trạm. Sắp tới cua trái.' : 'Hạ chân vịt nếu đang nhấc, lên ga nhẹ để rời trạm.';
       return rower ? 'Đã lưu. Chèo lùi để hãm, giữ tối đa 1 m/s trong 2 giây.' : 'Đã lưu. Nhả ga, giữ tối đa 1 m/s trong 2 giây để vá xuồng.';
     }
-    if (s >= 243) return 'Luồn giữa hai phao, chờ đuôi qua rồi đổi hướng. Cửa đá ở màn 1 còn có lối vòng.';
+    if (s >= 243) return rower
+      ? 'Luồn giữa hai phao, chờ đuôi qua rồi đổi hướng. Cửa đá ở màn 1 còn có lối vòng.'
+      : 'Luồn giữa hai phao. <b>Nhả ga</b> cho bạn kịp đổi hướng. Cửa đá ở màn 1 còn có lối vòng.';
     if (s >= 200) return rower
       ? '<b>Chèo chếch trái</b> vào cua, trả dần về thẳng. Chừa chỗ cho đuôi tránh đá.'
-      : '<b>Bẻ trái</b> cùng bạn chèo, nhả bớt ga. Trả lái trước khi hết cua.';
+      : 'Cua trái! <b>Nhả ga, nhấc chân vịt</b> cho bạn chèo quay mũi. Hết cua thì hạ lại.';
     if (s >= 130) return rower
       ? 'Thử đẩy khỏi cát. <b>Trỏ sang mép cát bên phải, giữ phải rồi bấm trái</b> khi mũi ở sát bãi.'
       : 'Bãi cát bên phải. <b>Nhả ga</b>, giữ giữa luồng cho bạn tập đẩy. Chạm cát thì nhấc chân vịt.';
-    if (s >= 96) return 'Né đàn vịt. Gặp xoáy ở màn 1, đi lối ngoài. Trước ghềnh ngược, giữ thẳng và lấy đà.';
-    if (s >= 67) return rower ? 'Đá bên trái. Chèo lệch phải để né, <b>giữ phải</b> trước khi va.' : 'Đá bên trái. Lái cùng bạn sang phải rồi trả về thẳng.';
+    if (s >= 96) return rower
+      ? 'Né đàn vịt. Gặp xoáy ở màn 1, đi lối ngoài. Trước ghềnh ngược, giữ thẳng và lấy đà.'
+      : 'Gần đàn vịt thì bớt ga. Gặp xoáy ở màn 1, chờ bạn chèo ra lối ngoài. Trước ghềnh ngược, lên ga lấy đà.';
+    if (s >= 67) return rower ? 'Đá bên trái. Chèo lệch phải để né, <b>giữ phải</b> trước khi va.' : 'Đá bên trái. <b>Nhả ga</b> cho bạn chèo né sang phải.';
     return '';
   }
   function coach(v, dt) {

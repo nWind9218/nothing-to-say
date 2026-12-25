@@ -218,7 +218,8 @@ for (const [section, field] of [[2, 'anger'], [2, 'clock'], [6, 'anger'], [6, 'c
 }
 
 
-// Cùng một đường lái, xoay cần ở cuối để đuôi xuồng tránh cạ hàng đá thứ hai.
+// Cùng điểm đặt và ga. P1 quạt một nhịp ngắn rồi giữ chèo chếch ở cuối
+// để đuôi xuồng tránh cạ hàng đá thứ hai.
 for (const turn of [false, true]) {
   fixture(turn ? 'Qua hai hàng cửa theo thứ tự, cả thân lọt khe' : 'Đuôi cạ đá sau khi tâm qua cửa phải mất điều kiện qua cửa sạch', run => {
     const gate = run.river.gates[0];
@@ -235,10 +236,12 @@ for (const turn of [false, true]) {
     });
     let first = false, second = false;
     for (let k = 1; k <= 350; k++) {
-      const b = step(run, {}, {
+      let P1 = {};
+      if (turn && k === 117) P1 = { left: true, angle: -sign * 60 };
+      else if (turn && k > 154) P1 = { left: true, angle: sign * 45 };
+      const b = step(run, P1, {
         left: k === 1,
         right: run.state.trio.P2.throttle < .7,
-        angle: turn && k > 218 ? sign * 40 : 0,
       });
       if (k === 1) assert.ok(b.shock < 1 && b.trio.NPC.state !== 'grip');
       assert.equal(b.result, null);
