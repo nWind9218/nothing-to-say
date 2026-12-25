@@ -9,8 +9,21 @@ const A = await seat('a' + tag, ''); A.document.getElementById('create').click()
 await wait(() => A.game.info);
 const B = await seat('b' + tag, '#' + A.game.link.code); B.document.getElementById('enter').click();
 await wait(() => B.game.info);
+// Một con chuột dùng chung cho cả hai khung thử. Ưu tiên khung giữ khóa
+// vì trong lúc khóa, trình duyệt có thể không cập nhật :hover.
+const seats = [A, B];
+function syncCursor() {
+  const owner = seats.find(w => w.document.pointerLockElement) ?? seats.find(w => w.frameElement.matches(':hover'));
+  for (const w of seats) w.document.getElementById('cursor').hidden = w !== owner;
+}
+for (const w of seats) {
+  w.frameElement.addEventListener('pointerenter', syncCursor);
+  w.frameElement.addEventListener('pointerleave', syncCursor);
+  w.document.addEventListener('pointerlockchange', syncCursor);
+}
+syncCursor();
 globalThis.two = { A, B, ready: async (level, options) => {
   A.game.link.send({ t: 'level', id: level }); await wait(() => B.game.info.level === level);
   if (options) { await A.game.pilot(options); await B.game.pilot(options); }
-  for (const w of [A, B]) w.document.getElementById('ready').click();
+  for (const w of seats) w.document.getElementById('ready').click();
 } };

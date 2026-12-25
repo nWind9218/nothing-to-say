@@ -596,6 +596,14 @@ export function createAudio() {
       case 'buffaloRise': play(e.stage === 'bubbles' ? 'bubbles' : 'buffalo', 'world', 1, 1, 8); break;
       case 'dirty': play('dirty'); lingering.pipe = simTime + 1.6; break;
       case 'boostEnter': lingering.boost = simTime + 3; break;
+      case 'rhythmRow':
+        if (e.onLine && e.onPace) play('attention', 'ui', .72, 1.18);
+        else play('miss', 'world', .86, .85);
+        break;
+      case 'vortexPhase':
+        if (e.phase === 'boost') lingering.boost = simTime + 1;
+        if (e.phase === 'trap' || e.phase === 'core') play('slow', 'ui', .85, e.phase === 'core' ? 1.3 : .91, 6, .4);
+        break;
       case 'rapidEnter': lingering.rapid = simTime + 3; break;
       case 'rainStart':
         if (!warnedRain) play('thunder', 'world', .8, 1, 3, 6);

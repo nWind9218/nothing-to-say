@@ -1,5 +1,7 @@
 # Bến tập · Hai Người Một Xuồng
 
+> Tài liệu này mô tả bộ thử hoạt ảnh và mô phỏng nhân vật độc lập. Trong chiến dịch và Bến tập trên máy chủ trò chơi, quyền điều hướng, điều tốc và lực của mái chèo theo [GDD co-op](coop-gdd.md).
+
 Bản thử dùng ba nhân vật và 60 xương trong [Trio.blend](../art/characters/Trio.blend). Tệp này giữ nguyên các dáng và nét mặt gốc. Dùng [Bến tập](#tự-chơi-và-đối-chiếu) để tua từng bước hoặc [lái xuồng GLB](#lái-thử-trên-xuồng-glb) để so các góc nhìn trong Babylon.js.
 
 ## Xem trước

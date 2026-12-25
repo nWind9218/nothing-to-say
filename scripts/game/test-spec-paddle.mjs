@@ -127,8 +127,7 @@ for (const [distance, skew, aim, expected] of [
   });
 }
 
-for (const [angle, x, y] of [[20, 230 * 7 / 9, 560 * 4 / 9], [-20, 230 * 7 / 9, -560 * 4 / 9],
-  [45, 115, 560], [-45, 115, -560], [155, -330, 0]]) {
+for (const [angle, y] of [[20, 560 * 4 / 9], [-20, -560 * 4 / 9], [45, 560], [-45, -560], [155, 0]]) {
   test(`${label} · gãy thật rồi quạt tay góc ${angle}° còn 25% lực`, () => {
     const run = setup(2.95), idle = setup(2.95);
     for (const boat of [run, idle]) {
@@ -136,10 +135,15 @@ for (const [angle, x, y] of [[20, 230 * 7 / 9, 560 * 4 / 9], [-20, 230 * 7 / 9, 
       assert.equal(boat.state.paddleBroken, true);
       for (let i = 1; i <= 36; i++) step(boat, { angle });
     }
+    // Cú va hất ngược xuồng. Dùng ga thật để lấy lại trớn trước khi quạt.
+    for (let i = 0; i < 240 && run.state.u < 1.18; i++) {
+      for (const boat of [run, idle]) boat.step({ P1: { angle }, P2: { left: i === 0, right: true } });
+    }
+    assert.ok(run.state.u >= 1 && !run.state.result);
     const yaw = run.state.yaw;
     const b = step(run, { left: true, angle });
     assert.equal(b.trio.P1.clip, 'P1.paddle');
-    impulse(b, step(idle, { angle }), yaw, .25 * x, .25 * y, 1.75);
+    impulse(b, step(idle, { angle }), yaw, 0, .25 * y, 1.75);
   });
 }
 

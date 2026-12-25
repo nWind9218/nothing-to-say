@@ -31,6 +31,7 @@
       var d = (q.z0 * L + t * (v || 0.55)) % L, e = sm(0, fade, d) * (1 - sm(L - fade, L, d)), y = q.y + (q.wig || 0.12) * Math.sin(q.wk ? d * q.wk : t * 0.25 + q.ph), p = o.at(d, y, 0);
       q.node.position.set(p[0], -0.55 * (1 - e) + 0.03 * Math.sin(t * 1.4 + q.ph), p[2]); q.node.rotation.y = o.yaw(d) + (q.yaw || 0) + (q.spin || 0.05) * Math.sin(t * 0.3 + q.ph) + (q.wk ? -Math.atan(q.wig * q.wk * Math.cos(d * q.wk)) : 0); q.node.rotation.z = 0.02 * Math.sin(t * 1.1 + q.ph);
       q.node.scaling.setAll((q.s || 1) * (0.25 + 0.75 * e)); q.node.setEnabled(e > 0.01);
+      if (k.floatAside) k.floatAside(o.root, q.node, [[p[0], p[2], (q.tail ? 1.1 : 0.68) * q.node.scaling.x]], p[0], p[2]);
     }); };
   }
 

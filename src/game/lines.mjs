@@ -82,7 +82,7 @@ group('vortexApproach', 35, [['V01', 1.8, 'Qua xoáy là cua trái nghen!']]);
 group('vortexApproach', 35, [['V02', 1.8, 'Qua xoáy là cua phải nghen!']]);
 
 // Extra bits for the two calmest moods. The joke is on the situation.
-group('reverse', 5, [['H01', 2.4, 'Máy đòi tới, chèo đòi lui. Tui đứng giữa!']]);
+group('reverse', 5, [['H01', 2.4, 'Mũi giữ thẳng, đuôi vặn ga. Tui ngồi giữa!']]);
 group('stall', 5, [['H02', 2.3, 'Chèo gãy, máy nghỉ. Tui quạt nón nha?']]);
 group('miss', 5, [['H03', 1.9, 'Ủa, mình đẩy… không khí hả?']]);
 group('gateTouched', 5, [['H04', 2.1, 'Mình tính chào cả hai bên cổng hả?']]);

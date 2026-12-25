@@ -42,13 +42,23 @@ export async function createWorld(canvas, progress = () => {}) {
   // ---- Tải mô hình ----
   const load = (dir, file) => B.SceneLoader.ImportMeshAsync('', dir, file, scene);
   let done = 0;
-  const total = CAST.length + 1, tick = got => { progress(++done / total); return got; };
-  const cast = Object.fromEntries(await Promise.all([...CAST, 'boat'].map(async name => [name, tick(await load('/art/characters/export/glb/', name + '.lod1.glb'))])));
+  const total = CAST.length + 2, tick = got => { progress(++done / total); return got; };
+  const [villages, ...people] = await Promise.all([
+    load('/web/', 'riverside.glb').then(tick),
+    ...[...CAST, 'boat'].map(async name => [name, tick(await load('/art/characters/export/glb/', name + '.lod1.glb'))]),
+  ]);
+  const cast = Object.fromEntries(people);
 
   // ---- Cả đội ----
   const crew = createCrew(cast);
   const cam = new B.UniversalCamera('main', new Vector3(-8, 4, 0), scene), close = new B.UniversalCamera('close', new Vector3(), scene);
   const trip = createJourney(scene, cam, bypass), kit = trip.kit;
+  for (const m of villages.meshes) {
+    m.setEnabled(false);
+    if (!m.getTotalVertices()) continue;
+    m.parent = null; m.isPickable = false;
+    kit._protos[m.name] = { mesh: [m], size: m.getBoundingInfo().boundingSphere.radius };
+  }
   for (const m of crew.meshes) m.receiveShadows = true;
   trip.cast(crew.meshes);
 
@@ -76,24 +86,51 @@ export async function createWorld(canvas, progress = () => {}) {
     }
     puff(x, y, 1 + power, .9, .9, tint);
   }
-  /** Pháo giấy lúc cập bến. */
-  function cheer(x, y) {
-    const colors = [[1, .82, .25], [1, .54, .12], [.07, .71, .69], [.18, .62, .35], [1, .96, .87]];
-    for (let i = 0; i < 26; i++) { const a = 2 * PI * Math.random(), v = .6 + 2.4 * Math.random(); Object.assign(beads[beadAt = (beadAt + 1) % beads.length], { x, y, h: 1.4, vx: v * cos(a), vy: v * sin(a), vh: 4.5 + 3 * Math.random(), life: 3, size: 1.6 + Math.random(), tint: colors[i % 5], gravity: 4.5 }); }
+  // Hai chùm pháo giấy hai bên xuồng. Cùng một lưới, xoay và rơi riêng từng mảnh.
+  const paper = B.MeshBuilder.CreatePlane('pháo giấy', {width:.105, height:.24, sideOrientation:B.Mesh.DOUBLESIDE}, scene);
+  paper.material = paint('pháo giấy', '#ffffff', {emissiveColor:new Color3(.52,.52,.52)});
+  const confetti = pool(paper, 320, {depth:true}), strips = [];
+  const paperPose = Matrix.Identity(), paperRotation = Quaternion.Identity(), paperSize = Vector3.One(), paperPosition = Vector3.Zero();
+  paper.setEnabled(false);
+  function cheer(x, y, angle = heading) {
+    if (calm) return;
+    const colors = [[1,.78,.02], [1,.22,.04], [.04,.84,.81], [1,.16,.38], [1,.98,.79]];
+    for (let i=0; i<80; i++) {
+      const side = i%2 ? 1 : -1, a = angle + side * (1.52 + 2.3*(Math.random()-.5)), speed = 1 + Math.random()*3.5;
+      strips.push({x:x-side*sin(angle),y:y+side*cos(angle),h:.48,vx:speed*cos(a),vy:speed*sin(a),vh:4.7+3.5*Math.random(),
+        age:0, angle:a, spin:5+6*Math.random(), tint:colors[i%colors.length]});
+    }
+    if (strips.length > confetti.count) strips.splice(0,strips.length-confetti.count);
+  }
+  function drift(dt) {
+    if (!strips.length) { if (paper.isEnabled()) paper.setEnabled(false); return; }
+    let n = 0;
+    for (const d of strips) {
+      d.age += dt;
+      d.vh = max(-2.3,d.vh-dt*7.8);
+      d.h += d.vh*dt;
+      if (d.h < 0 || d.age > 3.6) continue;
+      const r = d.angle+d.spin*d.age;
+      d.x += dt*(d.vx + .33*sin(r)); d.y += dt*(d.vy + .35*cos(r));
+      d.vx *= exp(-1.36*dt); d.vy *= exp(-1.36*dt);
+      Quaternion.RotationYawPitchRollToRef(r,1.4*sin(r*.7),r*.57,paperRotation);
+      Matrix.ComposeToRef(paperSize,paperRotation,paperPosition.set(d.x,d.h,-d.y),paperPose);
+      paperPose.copyToArray(confetti.at,16*n);
+      confetti.color.set(d.tint,n*4); confetti.color[n*4+3] = min(1,d.h*2);
+      strips[n++] = d;
+    }
+    strips.length = paper.thinInstanceCount = n; paper.setEnabled(n>0); confetti.flush();
   }
   function smoke(x, y, h, dark) { Object.assign(beads[beadAt = (beadAt + 1) % beads.length], { x, y, h, vx: .3 * (Math.random() - .5), vy: .3 * (Math.random() - .5), vh: .7 + .5 * Math.random(), life: 1.1, size: 2.2 + 2 * Math.random(), tint: dark ? [.25, .24, .23] : [.86, .86, .84], gravity: -.4 }); }
 
-  // ---- Dấu nhắm và dấu gọi trên mặt nước ----
+  // ---- Con trỏ chỉ vẽ ở HUD. Trên nước giữ hướng mũi, tầm chống và dấu gọi. ----
   const ring = sketch('ring', 128, (g, n) => { g.strokeStyle = '#fff'; g.lineWidth = 12; g.beginPath(); g.arc(n / 2, n / 2, n * .38, 0, 7); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(n / 2, n / 2, n * .07, 0, 7); g.fill(); });
   const arrow = sketch('arrow', 256, (g, n) => { g.fillStyle = '#fff'; for (let i = 0; i < 4; i++) { g.globalAlpha = .35 + .2 * i; const x = n * (.06 + .2 * i); g.beginPath(); g.moveTo(x, n * .3); g.lineTo(x + n * .13, n * .5); g.lineTo(x, n * .7); g.lineTo(x + n * .07, n * .7); g.lineTo(x + n * .2, n * .5); g.lineTo(x + n * .07, n * .3); g.fill(); } });
   const reach = sketch('reach', 256, (g, n) => { g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 8; g.setLineDash([22, 14]); g.beginPath(); g.arc(n / 2, n / 2, n * .47, 0, 7); g.stroke(); });
   const stop = sketch('stop', 128, (g, n) => { g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 8; i++) { const a = PI / 8 + i * PI / 4; g.lineTo(n * (.5 + .46 * cos(a)), n * (.5 + .46 * sin(a))); } g.fill(); g.globalCompositeOperation = 'destination-out'; g.fillRect(n * .22, n * .42, n * .56, n * .16); });
   const decal = (name, map, w, d = w) => { const m = B.MeshBuilder.CreateGround(name, { width: w, height: d }, scene); m.material = paint(name, '#ffffff', { opacityTexture: map, disableLighting: true, emissiveColor: Color3.White(), disableDepthWrite: true, zOffset: -2 }); m.isPickable = false; m.isVisible = false; m.position.y = .12; return m; };
-  const marks = Object.fromEntries(['P1', 'P2'].map(role => {
-    const dot = decal('nhắm ' + role, ring, .9), way = decal('hướng ' + role, arrow, 2.6, 1.3);
-    dot.material.emissiveColor = way.material.emissiveColor = Color3.FromHexString(TINT[role]);
-    return [role, { dot, way }];
-  }));
+  const way = decal('hướng P1', arrow, 2.6, 1.3);
+  way.material.emissiveColor = Color3.FromHexString(TINT.P1);
   const arm = decal('tầm với', reach, 4.4);
   const shouts = Array.from({ length: 3 }, () => ({ ping: decal('gọi', ring, 1.6), halt: decal('chậm', stop, 1.8) }));
   for (const s of shouts) for (const m of [s.ping, s.halt]) { m.billboardMode = B.Mesh.BILLBOARDMODE_NONE; }
@@ -104,6 +141,7 @@ export async function createWorld(canvas, progress = () => {}) {
     level = next; river = createRiver(next);
     trip.build(next, river);
     for (const f of [...puffs, ...beads]) f.life = 0;
+    strips.length = 0; paper.setEnabled(false);
     focus = null; gaze = null;
     return river;
   }
@@ -139,6 +177,7 @@ export async function createWorld(canvas, progress = () => {}) {
 
   // ---- Bọt trôi theo dòng ----
   function streams(view, dt) {
+    drift(dt);
     for (const [i, p] of puffs.entries()) {
       if (p.life > 0) { p.life -= dt; const [cx, cy] = river.current(p.x, p.y, view.s); p.x += cx * dt; p.y += cy * dt; }
       const f = max(0, p.life / (p.full || 1)), size = p.life > 0 ? p.size * (.5 + 1.1 * (1 - f)) : 0, k = p.tint ?? [1, 1, 1];
@@ -154,8 +193,52 @@ export async function createWorld(canvas, progress = () => {}) {
     }
     drops.flush();
   }
-  let churn = 0, oldRow = '';
-  function wake(view, dt) {
+  // Giữ riêng phần lưỡi đến vị trí gãy trên cán. Thả nó vào không gian
+  // sông một lần để xuồng có thể chạy qua mảnh gỗ đang rơi.
+  const oar = crew.meshes.find(m => m.name === 'Chèo mẫu');
+  const shard = oar.clone('lưỡi chèo gãy');
+  shard.parent = null;
+  shard.makeGeometryUnique();
+  const vertices = shard.getVerticesData(B.VertexBuffer.PositionKind);
+  for (let i = 0; i < vertices.length; i += 3) {
+    if (vertices[i + 2] > -.45) {
+      vertices[i] *= .13; vertices[i + 1] *= .13; vertices[i + 2] = -.45;
+    }
+    vertices[i + 2] += 1.54;
+  }
+  shard.setVerticesData(B.VertexBuffer.PositionKind, vertices);
+  shard.setEnabled(false);
+  let fragment = null, snapped = false, churn = 0, wet = false;
+  function breakOar(view, dt, cut) {
+    const p = view.trio.P1;
+    if (cut) { snapped = false; fragment = null; shard.setEnabled(false); wet = false; }
+    if (p.clip !== 'P1.break') snapped = false;
+    else if (!snapped && p.time >= .1) {
+      snapped = true;
+      const side = p.side || Math.sign(p.angle) || 1;
+      const v = V(cos(view.yaw),sin(view.yaw)), n = V(-side*sin(view.yaw),side*cos(view.yaw));
+      const start = V(view.x,view.y,1.12).add(v.scale(2.05)).add(n.scale(.67));
+      fragment = { age: 0, start, side, yaw: view.yaw, velocity: V(view.vx*.45,view.vy*.45,1.9).add(n.scale(2.3)) };
+      shard.setEnabled(true);
+      shard.scaling.setAll(1 / 2.2);
+    }
+    if (!fragment) return;
+    const f = fragment, t = f.age += dt;
+    const height = f.start.y + f.velocity.y*t - 4.905*t*t;
+    if (height <= .08 && !f.landed) {
+      splash(shard.position.x,-shard.position.z,.72);
+      trip.impact?.(shard.position.x,-shard.position.z,1.2);
+      f.landed = t;
+    }
+    const drift = f.landed ? t - f.landed : 0;
+    shard.position.copyFrom(f.start).addInPlace(f.velocity.scale(t - .7 * drift));
+    shard.position.y = f.landed ? .08 + .03*sin(6*t) - .34*smooth(.95,1.55,drift) : height;
+    const spin = 8 * min(t, f.landed || t);
+    Quaternion.RotationYawPitchRollToRef(f.yaw + f.side*(.39 + .42*spin),
+      (.18 + sin(spin))*(1 - smooth(.45,.65,t)), spin, shard.rotationQuaternion);
+    if (drift > 1.55) { shard.setEnabled(false); fragment = null; }
+  }
+  function wake(view, dt, contact) {
     const { x, y, yaw, trio: { P1, P2 } } = view, c = cos(yaw), s = sin(yaw), at = (u, v) => [x + c * u - s * v, y + s * u + c * v];
     churn += dt * (6 + 26 * P2.throttle * P2.depth + 5 * view.water);
     while (churn > 1) {
@@ -165,9 +248,17 @@ export async function createWorld(canvas, progress = () => {}) {
       if (view.water > 1.2) { const side = Math.random() < .5 ? -1 : 1, [px, py] = at(1.9 - 1.6 * Math.random(), side * (.6 + .15 * Math.random())); puff(px, py, .22 + .09 * view.water, .8, .5); }
     }
     if (['hot', 'sputter'].includes(P2.state) && Math.random() < (P2.state === 'sputter' ? 26 : 5) * dt) { const [px, py] = at(-2.6, 0); smoke(px, py, .8, P2.state === 'sputter'); }
-    const row = ['P1.row', 'P1.reverse', 'P1.paddle'].includes(P1.clip) && P1.time > .1 && P1.time < .3 ? P1.clip : '';
-    if (row && !oldRow) { const side = P1.angle >= 0 ? -1 : 1, [px, py] = at(2.1, side * .95); splash(px, py, row === 'P1.paddle' ? .3 : .6); }
-    oldRow = row;
+    // Dùng chính đầu ngón tay hoặc mép lưỡi vừa giải trên khung xương.
+    const p = contact && Vector3.TransformCoordinates(Vector3.FromArray(contact),oar.parent.computeWorldMatrix(true));
+    if (p && p.y <= .04) {
+      const hand = P1.clip === 'P1.paddle';
+      if (!wet) {
+        splash(p.x,-p.z,hand ? .43 : .66);
+        trip.impact?.(p.x,-p.z,hand ? .65 : 1.1);
+      }
+      puff(p.x,-p.z,hand ? .26 : .42,.37,.78);
+      wet = true;
+    } else wet = false;
   }
 
   // ---- Camera: góc chủ dự án chọn trong vòng 4 ----
@@ -229,20 +320,19 @@ export async function createWorld(canvas, progress = () => {}) {
     } else flung = false;
     const c = cos(yaw), s = sin(yaw);
     const far = { x: x + 900, y, radius: 1 };   // bộ dựng tự thêm một tảng đá khi vỡ xuồng, cảnh này đã có đá thật
-    crew.pose(trio, clock, cut, crash, { x, y, yaw, vx: view.vx, vy: view.vy, omega: view.omega, u: view.vx * c + view.vy * s, v: view.vy * c - view.vx * s,
-      lateral: view.lateral, delta: delta ?? [0, 0], wind, pilot: true, ...(crash != null && { rock: far }) });
+    const contact = crew.pose(trio, clock, cut, crash, { x, y, yaw, vx: view.vx, vy: view.vy, omega: view.omega, u: view.vx * c + view.vy * s, v: view.vy * c - view.vx * s,
+      lateral: view.lateral, delta: delta ?? [0, 0], wind, pilot: true, game: true, ...(crash != null && { rock: far }) });
+    breakOar(view,dt,cut);
     herd(view, t, dt);
-    if (dt) { if (!(crash > 0)) wake(view, dt); streams(view, dt); }
-    trip.update(view, dt, clock);
+    if (dt) { if (!(crash > 0)) wake(view, dt, contact); streams(view, dt); }
+    trip.update(view, dt, clock, shot?.turn ?? 0);
     scene.fogEnd = kit.T.fog.end - 90 * view.rain; scene.fogStart = kit.T.fog.start - 30 * view.rain; kit.sun.intensity = kit.T.sun.intensity * (1 - .35 * view.rain);
 
-    for (const role of ['P1', 'P2']) {
-      const { dot, way } = marks[role], mine = role === me, angle = mine && aim ? aim.angle : view.aim[role], base = role === 'P1' ? 2.2 : -2.2;
-      const a = yaw + (role === 'P2' ? clamp(angle, -40, 40) : angle) * PI / 180, on = !!me && crash == null;
-      dot.isVisible = on && mine && !!aim?.point; way.isVisible = on;
-      if (dot.isVisible) dot.position.copyFrom(V(aim.point.x, aim.point.y, .12));
-      const from = role === 'P1' ? [x + c * base, y + s * base] : [x + c * 3.1, y + s * 3.1], d = role === 'P1' ? 2.4 : 1.9;
-      way.position.copyFrom(V(from[0] + cos(a) * d, from[1] + sin(a) * d, .115)); way.rotation.y = a;
+    way.isVisible = !!me && crash == null;
+    if (way.isVisible) {
+      const mine = me === 'P1', angle = mine && aim ? aim.angle : view.aim.P1;
+      const a = yaw + angle * PI / 180;
+      way.position.copyFrom(V(x + c * 2.2 + cos(a) * 2.4, y + s * 2.2 + sin(a) * 2.4, .115)); way.rotation.y = a;
       way.material.alpha = mine ? .95 : .35; way.scaling.setAll(mine ? 1.45 : .9);
     }
     arm.isVisible = me === 'P1' && brace && crash == null; if (arm.isVisible) { arm.position.copyFrom(V(x + 2.2 * c, y + 2.2 * s, .11)); arm.rotation.y = -.3 * clock; arm.material.emissiveColor = Color3.FromHexString(TINT.P1); }

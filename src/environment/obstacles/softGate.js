@@ -4,8 +4,18 @@
   var NTS = G.NTS, bake = NTS.gopKhoi, WHITE = '#fff6e6';
   /* fn(n, sg, e): n là node bên cổng đặt ở mép trong; e = hướng +x ra xa lòng cổng. */
   function sides(k, o, amp, fn) {
-    var w = (o.f.width || 4) / 2, L = []; [1, -1].forEach(function (sg) { var p = k.group(o.root, o.at(0, o.y + sg * w, 0), [0, o.yaw(0), 0]), n = k.group(p); fn(n, sg, -sg, p); L.push([n, sg]); });
-    return function (t) { L.forEach(function (q) { var a = t * 1.5 + q[1] * 0.9; q[0].position.y = amp * Math.sin(a); q[0].rotation.z = 0.05 * Math.sin(a * 0.8 + 1); q[0].rotation.x = 0.045 * Math.sin(a * 1.1); }); };
+    var w = (o.f.width || 4) / 2, L = [];
+    [1, -1].forEach(function (sg) {
+      var pos = o.at(0, o.y + sg * w, 0), p = k.group(o.root, pos, [0, o.yaw(0), 0]), n = k.group(p);
+      fn(n, sg, -sg, p);
+      var x = pos[0];
+      L.push({ node: n, sg: sg, root: p, x: x, discs: [[x - sg * 1.04, 0, 1], [x - sg * 2.35, 0.5, 0.42], [x - sg * 3.1, 0.95, 0.34]] });
+    });
+    return function (t) { L.forEach(function (q) {
+      var a = t * 1.5 + q.sg * 0.9;
+      q.node.position.y = amp * Math.sin(a); q.node.rotation.z = 0.05 * Math.sin(a * 0.8 + 1); q.node.rotation.x = 0.045 * Math.sin(a * 1.1);
+      if (k.floatAside) k.floatAside(o.root, q.root, q.discs, q.x, 0, q.node);
+    }); };
   }
   function ring(k, p, x, z, r) { var m = k.foamRing(p, [x, 0.08, z], r); m._noCast = true; m.material.zOffsetUnits = -6; }
   function canTex(k) { if (k._pmRan) return k._pmRan; return (k._pmRan = k.canvasTex(128, 128, function (c) { c.fillStyle = '#fff6e6'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#7a3b35'; c.globalAlpha = 0.72; for (var i = 0; i < 4; i++) { c.fillRect(i * 32, 0, 16, 128); c.fillRect(0, i * 32, 128, 16); } })), k._pmRan.wrapU = k._pmRan.wrapV = 1, k._pmRan; }
@@ -15,6 +25,17 @@
       build: function (k, o) {
         var ran = k._pmRanM; if (!ran) { ran = k._pmRanM = k.mat('#fffdf8', { flat: true }).clone('khanran'); ran.diffuseTexture = canTex(k); ran.diffuseTexture.uScale = 4; ran.diffuseTexture.vScale = 1.5; ran.bumpTexture = null; }
         var gloss = { spec: 0.55, power: 60, flat: true };
+        // Chỉ dải sáng ở giữa cặp vịt là làn tính nhịp. Một mũi tên chậm,
+        // hai mũi tên nhanh, vẽ đúng biên dùng để chấm tâm xuồng.
+        var marker = o.params.rhythm;
+        if (marker) {
+          var color = marker.index % 2 ? '#ffdc5a' : '#75ffec', mat = { glow: 0.74, flat: true };
+          k.tube(o.root, color, [o.at(0, o.y - marker.margin, 0.13), o.at(0, o.y + marker.margin, 0.13)], 0.09, { mat: mat });
+          for (var i = 0; i <= marker.index % 2; i++) {
+            var s = -0.45 - i * 0.8;
+            k.tube(o.root, color, [o.at(s - 0.5, o.y - 0.65, 0.12), o.at(s, o.y, 0.12), o.at(s - 0.5, o.y + 0.65, 0.12)], 0.085, { mat: mat, smooth: false });
+          }
+        }
         return sides(k, o, 0.07, function (n, sg, e, p) {
           var duck = function (g, x, z, s, yaw, scarf) {
             var d = k.group(g, [x, 0, z], [0, yaw, 0]); d.scaling.setAll(s); var Y = scarf ? '#ffc933' : '#ffdc6b';

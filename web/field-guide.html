@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#053d37">
+<title>Hai người một xuồng · Sổ tay chơi thử</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="field-guide.css">
+<script defer src="review/opening.js"></script>
+<script defer src="field-guide.js"></script>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="#dau"><svg viewBox="0 0 54 42" aria-hidden="true"><path fill="#ffca45" d="M13 16 25 2l14 14Z"/><path fill="currentColor" d="M1 20h52Q47 33 27 33T1 20"/><path stroke="currentColor" fill="none" stroke-width="3" d="M7 38q5-4 10 0t10 0 10 0 10 0"/></svg>Nothing to Say</a>
+  <nav aria-label="Nội dung"><a href="#go">Gỡ đuôi</a><a href="#nhip">Nhịp chơi</a><a href="#cham">Va chạm</a><a href="#cuu">Gãy chèo, tắt máy</a><a href="#nghien-cuu">Nghiên cứu</a><a href="#phieu">Phiếu thử</a></nav>
+  <a class="button" href="update.html">Bản đồ &amp; xoáy ↗</a>
+</div></header>
+<main id="dau">
+  <div class="hero">
+    <div><p class="label">Sổ tay chơi thử &nbsp; / &nbsp; 26.12.2026</p>
+      <h1>Hai người<br><em>một xuồng.</em></h1>
+      <p>Chỉ cần hai nút chuột. Người ở mũi chọn đường. Người ở đuôi chọn lúc lấy đà, hãm và nhấc chân vịt. Cả hai cùng gỡ nếu đuôi vướng cát.</p>
+      <div class="actions"><a href="#go" class="button gold">Xem cách gỡ ↓</a><a href="#nhip">So hai cách chơi</a></div>
+    </div>
+    <figure><img src="review/opening.png" width="1440" height="900" alt="Góc nhìn người điều hướng qua hàng phao vịt A, phía sau là hàng B">
+    <figcaption>Góc nhìn P1 &nbsp; / &nbsp; Còn 6 m đến hàng A</figcaption></figure>
+  </div>
+  <p id="offline" hidden>Trang này mở được ngoại tuyến. Để lái thử 3D, chạy <b>Choi.cmd</b> trong gói Windows hoặc <code>npm run play</code> từ dự án. Liên kết game dùng cổng 4200.</p>
+  <div class="summary">
+    <div><b>133/133</b>ca gỡ đuôi đủ điều kiện đã thoát trong 5 giây</div>
+    <div><b>0°</b>góc mũi đổi do P2 rê chuột trên nước lặng</div>
+    <div><b>42 m</b>hàng phao phối hợp đầu tiên, sau 27 m di chuyển</div>
+  </div>
+
+  <section id="go">
+    <p class="label">01 &nbsp; / &nbsp; Thực hành hai ghế</p>
+    <h2>Mũi đã nổi, đuôi còn mắc</h2>
+    <div class="split">
+      <div>
+        <p>Chèo ở mũi chỉ vươn được 2,2 m. Khi bãi cát đã ở sau lưng, cố chống từ mũi dễ hụt. Hãy nhìn dòng <b>Đuôi vướng!</b> trên màn hình.</p>
+        <ol class="steps">
+          <li><b>P2 nhả ga.</b> Nếu chân vịt còn dưới nước, bấm trái một lần để nhấc hẳn. Chờ bạn quạt.</li>
+          <li><b>P1 trỏ về nước sâu.</b> Giữ trái để quạt liên tiếp. Thả nút phải để chèo có thể quạt.</li>
+          <li><b>Khi đuôi nổi</b>, P1 trả mũi về luồng. P2 bấm trái hạ chân vịt rồi tăng ga nhẹ.</li>
+        </ol>
+        <a class="button" data-game="70" href="/?map=1&amp;s=70" target="_blank" rel="noopener">Tập gỡ đuôi trong game ↗</a>
+      </div>
+      <div class="switcher">
+        <div class="switch" role="group" aria-label="Gỡ đuôi"><button aria-pressed="true">Khi kẹt</button><button aria-pressed="false">Đã thoát</button></div>
+        <figure><img loading="lazy" src="review/stuck.png" alt="Ghế máy nhận hướng dẫn nhấc chân vịt ở bãi cát"><figcaption>Bài tập ở 70 m · Chọn Cầm máy, chờ hết đếm ngược rồi bấm trái.</figcaption></figure>
+        <figure hidden><img loading="lazy" src="review/clear.png" alt="Màn hình kết quả sau khi gỡ đuôi"><figcaption>Chrome · Một lần bấm trái của P2, P1 do Bạn Máy cầm chèo. Đuôi đã nổi sau 3,5 giây.</figcaption></figure>
+      </div>
+    </div>
+    <details><summary>Những trường hợp nào vẫn mắc cạn?</summary>
+      <p>Nếu <b>mũi còn sát cát</b>, P1 trỏ vào điểm tựa, giữ phải rồi bấm trái để đẩy. Cơ chế quạt gỡ đuôi chỉ áp dụng khi mũi nổi, đáy sau hoặc chân vịt còn chạm cát, tốc độ dưới 1,2 m/s và dưới 13 trong 21 điểm đáy bị mắc.</p>
+      <p>Khi đủ điều kiện, nhịp quạt về nước sâu giúp thân xuồng trượt theo dốc cát. Lực tối đa 900 N, ma sát giảm tối đa 60% trong nhịp. Không có bước dịch chuyển tức thời. Nếu gãy chèo, P1 vẫn có thể <a href="#quat-tay">quạt bằng tay</a> để gỡ. Quạt trên nước lặng khi chưa có đà vẫn không đưa xuồng rời bến.</p>
+      <p>Đã thử 144 tư thế tại 15, 65 và 225 m ở Bến tập, hai bờ, tám góc, ba độ lấn. Với cùng thao tác, số ca thoát trong 5 giây tăng từ 0 lên 133, trong đó 85 ca ngoài tầm chống. Thời gian gỡ là 0,98–4,45 giây. 11 ca còn lại chạm ít nhất 13 điểm, dưới 0,5 m/s đủ một giây nên vẫn thua vì mắc cạn nặng (F5).</p>
+    </details>
+  </section>
+
+  <section id="nhip">
+    <p class="label">02 &nbsp; / &nbsp; Quyền điều khiển</p>
+    <h2>Chậm ở A, lấy đà sang B</h2>
+    <div class="split">
+      <div class="switcher">
+        <div class="switch" role="group" aria-label="Chọn ghế để xem"><button aria-pressed="true">P1 · Điều hướng</button><button aria-pressed="false">P2 · Điều tốc</button></div>
+        <figure><img loading="lazy" src="review/opening.png" alt="P1 ngắm dải sáng bên trái"><figcaption>P1 rê chuột về dải sáng, bấm trái lệch bên khi cần quạt. Qua A thì đổi làn. Trỏ thẳng và bấm trái để ghìm xoay.</figcaption></figure>
+        <figure hidden><img loading="lazy" src="review/throttle.png" alt="P2 thấy tốc độ cần đạt ở hàng B"><figcaption>P2 bấm trái hạ chân vịt, giữ phải tăng ga. Nhả sớm để đi chậm, nhấc chân vịt khi cần hãm. Nếu máy tắt, <a href="#giat-may">giật dây đủ bốn nấc</a>.</figcaption></figure>
+      </div>
+      <div>
+        <h3>Cùng nhìn phao, mỗi ghế một việc</h3>
+        <p><b>Từ mốc 24 m</b>, cả hai thấy chỉ dẫn. Hàng A ở 42 m cần 1,5–2,8 m/s. Hàng B ở 54 m đổi sang mạn kia và cần 3–4,5 m/s. Tâm xuồng được lệch tối đa 1,25 m mỗi bên so với tâm dải sáng.</p>
+        <p>Ở Bến tập, trượt chỉ hiện lời nhắc. Đầu màn 1, mỗi hàng trượt mất 18% đà một lần, không tăng giận. Để lấy ba sao vẫn cần trọn một cặp tính điểm ở 194–206 hoặc 528–540 m cùng những điều kiện khác.</p>
+        <a class="button" data-game="32" href="/?map=1&amp;s=32" target="_blank" rel="noopener">Lái thử cặp khởi động ↗</a>
+      </div>
+    </div>
+    <div class="experiment">
+      <div class="titlebar"><h3>Thử bỏ một ghế</h3><label>Bản đồ <select id="seed" aria-label="Mã bản đồ"></select></label></div>
+      <p>Chọn cùng một mã bản đồ (seed) để so các cách chơi. Mỗi lượt xuất phát ở 15 m, kết thúc sau hàng B, khi thua hoặc sau 40 giây. Giờ tính từ lúc được điều khiển.</p>
+      <div class="chart" aria-live="polite">
+        <div><span>Hàng đầu trước sửa</span><i id="oldBar"></i><b id="oldTime"></b></div>
+        <div><span>Hàng đầu hiện tại</span><i id="newBar"></i><b id="newTime"></b></div>
+      </div>
+      <p id="timing"></p>
+      <table><caption>Kết quả từng cách chơi</caption><thead><tr><th scope="col">Cách chơi</th><th scope="col">A</th><th scope="col">B</th><th scope="col">Xa nhất</th></tr></thead><tbody id="trials"></tbody></table>
+      <p class="note">Thời gian cũ đo trên bản trước thay đổi ngày 26/12. Hàng đầu khi đó ở 194 m. Đồ thị đo thời điểm qua phao của bot phối hợp. Nó không đo số giây người chơi thấy nhàm chán.</p>
+    </div>
+    <h3>Vì sao xuồng vẫn có thể đổi hướng khi tăng ga?</h3>
+    <p>Ga chỉ đẩy dọc thân. P1 điều khiển lực lái nhờ nước đi qua chân vịt đang nhúng. Khi đã có đà, P1 có thể bẻ lái mạnh hơn. Dòng, gió, va chạm và quán tính vẫn có thể làm xuồng xoay. Trong chế độ một người cầm máy, <b>Bạn Máy là người cầm mũi</b>.</p>
+    <p>Thử trên nước lặng khi rê 40° trong 2 giây, đo ở giây 10. P2 rê chuột làm đổi 0°, P1 rê làm đổi <b id="yaw"></b>. Trong phòng không có bot, chỉ P2 chơi thì không tới trạm đầu ở cả hai seed thử. Một lượt vẫn trôi đến hơn 400 m. Bài kiểm tra tách việc có thể đi xa khỏi việc tự chọn hướng đi.</p>
+  </section>
+
+  <section id="cham">
+    <p class="label">03 &nbsp; / &nbsp; Tín hiệu trên màn hình</p>
+    <h2>Một dấu ngắm, bốn vật nổi</h2>
+    <div class="split">
+      <div class="switcher">
+        <div class="switch" role="group" aria-label="Ảnh so sánh con trỏ"><button aria-pressed="true">Sau sửa</button><button aria-pressed="false">Trước sửa</button></div>
+        <figure><img loading="lazy" src="review/cursor-after.png" alt="Chỉ khung bên trái có con trỏ khi bấm trái"><figcaption>Sau sửa · Tâm trỏ giữ đúng vị trí (570, 400), sai số dưới 0,001 px trong lần đo này.</figcaption></figure>
+        <figure hidden><img loading="lazy" src="review/cursor-before.png" alt="Vòng chuột lệch khỏi điểm ngắm trong khung trái, khung phải vẫn hiện vòng"><figcaption>Trước sửa · Tâm vòng trượt tới (399, 280). Cả điểm ngắm 3D lẫn vòng giao diện cùng hiện.</figcaption></figure>
+        <p>Giờ chỉ khung nhận chuột vẽ con trỏ. Vòng tầm chống, hướng mũi và dấu gọi bạn có chức năng riêng. Đã thử chuột tự do, khóa chuột và chuyển giữa hai khung Chrome.</p>
+      </div>
+      <div class="switcher">
+        <div class="switch" role="group" aria-label="Vật bị đẩy"><button aria-pressed="true">Bè</button><button aria-pressed="false">Lục bình</button><button aria-pressed="false">Lưới</button><button aria-pressed="false">Phao</button></div>
+        <figure><img loading="lazy" src="review/raft.jpg" alt="Bè chuối dạt sang mạn trái"><figcaption>Bè chuối · Cả bè dạt cùng nhau, nghiêng nhẹ rồi trôi trở lại. Ở khung hình này bè lệch 1,39 m.</figcaption></figure>
+        <figure hidden><img loading="lazy" src="review/hyacinth.jpg" alt="Lục bình tách theo thân xuồng"><figcaption>Lục bình · Từng cụm tách theo hai mạn. Cụm được theo dõi lệch 1,30 m.</figcaption></figure>
+        <figure hidden><img loading="lazy" src="review/net.jpg" alt="Lưới cá võng theo mạn xuồng"><figcaption>Lưới cá · Đoạn sát xuồng võng vào theo mạn rồi duỗi dần. Điểm đo lệch 0,94 m.</figcaption></figure>
+        <figure hidden><img loading="lazy" src="review/marker.jpg" alt="Phao vịt dạt sang bên"><figcaption>Phao vịt · Phao dạt sang bên và nhấp nhô trên gợn nước. Ở đây phao lệch 1,62 m.</figcaption></figure>
+        <p>Nhìn từ lúc mũi vừa chạm đến khi đuôi đi qua. Nước gợn ở điểm chạm, vật nổi còn trôi theo đà rồi mới chậm lại. Cả bốn loại đều không làm nứt hay hãm xuồng. Việc xét làn và tốc ở vạch phao diễn ra riêng.</p>
+      </div>
+    </div>
+    <details><summary>Đo độ dạt của vật nổi thế nào?</summary>
+      <p>Ảnh Chrome ghi lại lúc xuồng đi qua với tốc độ 3 m/s. Ở từng khung hình, nhóm so các điểm trên vật với cùng thời điểm khi xuồng còn ở xa, rồi lấy độ lệch lớn nhất theo một trục. Độ dạt thay đổi theo góc và tốc độ. Bè và lưới được đặt thêm trong bản sao Bến tập để thử.</p>
+      <p>Đã thử 288 lượt với bốn loại vật, hai phía, ba góc, bốn tốc độ từ 1,5 đến 7 m/s và ba tốc độ khung hình (30, 60, 120 hình/giây). Trong các lượt này, vùng va chạm của vật và thân xuồng không chồng lên nhau. Từng vật dạt ra, trôi tiếp rồi trở về vị trí ban đầu.</p>
+    </details>
+    <div class="split hazard" id="xoay">
+      <div>
+        <h3>Khi nào nước kéo cả xuồng?</h3>
+        <p><b>Xoáy I · Chill</b> cho đi xuyên. P1 ngắm qua vệt bọt, P2 hạ chân vịt và giữ ga nhẹ. Nếu bắt được đà, hãy nhìn ngay khúc cua phía trước.</p>
+        <p><b>Từ cấp II · Vừa</b>, nước bắt đầu hút. P1 chọn lối ngoài theo chỉ dẫn. Nếu đã kẹt, quạt ra khỏi tâm. P2 giữ đà, chờ mũi hướng ra rồi tăng ga. Ở ngoài vòng kẹt đủ một giây để xóa thời gian kẹt.</p>
+        <p><b>Cấp III · Lớn</b> chỉ cho tối đa một giây để thoát lõi. Với <b>cấp IV · Tử thần</b>, chạm lõi là thua.</p>
+        <a class="button" data-game="396" data-map="6" href="/?map=6&amp;s=396" target="_blank" rel="noopener">Thử né xoáy Tử thần ↗</a>
+      </div>
+      <figure><img loading="lazy" src="review/water-vortex.png" width="1440" height="900" alt="Xoáy Tử thần có vệt bọt cuộn vào phễu đỏ sẫm bên trái xuồng"><figcaption>Khám phá · Màn 6, mốc 396 m. Nhìn vệt bọt cuốn xuống phễu đỏ bên trái. Ở đoạn này, vòng ra bên phải để tránh lõi.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="cuu">
+    <p class="label">04 &nbsp; / &nbsp; Kỹ thuật từng ghế</p>
+    <h2>Gãy chèo, tắt máy</h2>
+    <div class="split">
+      <div class="switcher" id="quat-tay">
+        <h3>P1 · Quạt bằng tay</h3>
+        <div class="switch" role="group" aria-label="Khi gãy chèo"><button aria-pressed="true">Quạt tay</button><button aria-pressed="false">Lúc gãy</button></div>
+        <figure><img loading="lazy" src="review/hand.png" width="1180" height="690" alt="Người ngồi mũi nghiêng vai sang phải, bàn tay chạm nước tạo một gợn trắng"><figcaption>P1 hạ vai, đưa tay xuống nước rồi quạt về sau. Gợn nước xuất hiện ngay dưới bàn tay.</figcaption></figure>
+        <figure hidden><img loading="lazy" src="review/break.png" width="1180" height="690" alt="Mảnh chèo gãy văng khỏi tay người ngồi ở mũi xuồng"><figcaption>Va mạnh khi chống có thể làm gãy chèo. Sau nửa giây, P1 có thể quạt bằng tay.</figcaption></figure>
+        <ol class="steps">
+          <li>Khi nghe tiếng gãy, <b>thả hai nút rồi giữ trái</b>. Mỗi nhịp quạt tay kéo dài 0,6 giây.</li>
+          <li><b>Trỏ về bên muốn quạt</b> trước mỗi nhịp. Trỏ thẳng để đổi tay luân phiên và ghìm xoay. P2 giữ đà vừa đủ cho mũi còn lái được.</li>
+          <li>Khi chèo gãy, P1 không chống được vào bờ. <b>Ở trạm nghỉ ít nhất hai giây</b> với tốc độ tối đa 1 m/s để nhận chèo mới.</li>
+        </ol>
+      </div>
+      <div id="giat-may">
+        <h3>P2 · Giật dây máy</h3>
+        <p class="drill">Khám phá · Màn 3 · Giật máy ở 15 m</p>
+        <figure><img loading="lazy" src="review/cord.jpg" width="1440" height="900" alt="Ghế máy báo đạt hai trong bốn nấc, lực kéo 91% và đang thu dây"><figcaption>Vạch xanh ở 80% thanh lực. Ảnh chụp nhịp hai đạt 91%, dây đang thu về. Đủ bốn nấc thì máy nổ.</figcaption></figure>
+        <ol class="steps">
+          <li>Chọn <b>Cầm máy</b>. Sau đếm ngược, giữ chuột phải để nắm dây. Giữ nguyên nút trong cả bốn nhịp.</li>
+          <li><b>Kéo nhanh theo một hướng</b> tới vạch xanh rồi dừng hẳn. Nếu thấy “Hụt lực”, kéo dài hơn ở nhịp sau.</li>
+          <li><b>Đợi “Sẵn sàng”</b> rồi lặp lại. Rê liên tục hoặc lắc qua lại khiến dây chưa sẵn sàng. Khi chơi trên sông, hạ chân vịt rồi lên ga sau khi máy nổ.</li>
+        </ol>
+        <a class="button" data-game="15" data-map="3" href="/?map=3&amp;s=15" target="_blank" rel="noopener">Tập giật dây máy ↗</a>
+      </div>
+    </div>
+    <details><summary>Vì sao giật rất nhanh mà chưa lên nấc?</summary>
+      <p>Một nhịp đạt cần đi đủ xa trong <b>42–200 mili giây</b>. Mặc định, kéo thẳng một đoạn bằng <b>12% chiều cao cửa sổ game</b>, khoảng 108 px nếu cửa sổ cao 900 px. Đổi hướng giữa nhịp làm hụt lực. Một cú nhảy con trỏ tức thời cũng không được tính.</p>
+      <p>Sau mỗi nhịp, dây cần <b>0,30 giây để thu về</b> và chuột cần đứng yên ít nhất <b>115 mili giây</b>. Hai khoảng này có thể trùng nhau. Dừng ngay sau khi kéo và quan sát thông báo trước khi giật tiếp.</p>
+    </details>
+  </section>
+  <div class="reading">
+<section id="nghien-cuu" aria-labelledby="tieu-de-nghien-cuu">
+  <p class="label">05 &nbsp; / &nbsp; Cơ sở thiết kế</p>
+  <h2 id="tieu-de-nghien-cuu">Ít nút có làm người chơi chán?</h2>
+  <p><strong>Hai nút vẫn đủ để thử sức người cầm máy.</strong> Chẳng hạn, khi mũi xuồng vừa lọt qua khe, bạn sẽ tăng ga ngay hay chờ đuôi ra khỏi bãi cát? Nếu lần nào giữ nguyên ga cũng qua dễ dàng, người cầm máy có thể thấy mình thừa. Đây là giả thuyết cần thử trên sông.</p>
+
+  <h3>Ba điều dễ nhầm khi nhìn tay người chơi</h3>
+  <ul>
+    <li><strong>Thao tác</strong> là việc tay làm. Với một nút, lúc bấm, thời gian giữ và lúc nhả có thể dẫn tới ba kết quả khác nhau. <a href="https://www.gamedeveloper.com/design/one-button-games">Berbank Green minh họa bằng nguyên mẫu một nút</a>. Ép người chơi bấm liên tục hoặc giữ quá lâu cũng có thể gây khó khăn về vận động, theo <a href="https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/107">hướng dẫn điều khiển của Xbox</a>.</li>
+    <li><strong>Cảm giác làm chủ</strong> (<span lang="en">agency</span>) xuất hiện khi bạn thấy lựa chọn của mình có tác dụng. Trong <a href="https://www.cs.uky.edu/~sgware/reading/papers/cardonarivera2014foreseeing.pdf">thử nghiệm của Cardona-Rivera và cộng sự với 88 người</a>, người chơi cảm thấy chủ động hơn khi dự liệu được hai lựa chọn dẫn tới tình huống khác nhau. Nghiên cứu dùng truyện tương tác. Với xuồng, hãy thử hỏi người cầm máy xem nhả ga muộn hơn sẽ thay đổi điều gì.</li>
+    <li><strong>Khoảng nghỉ</strong> (<span lang="en">downtime</span>) có thể là lúc nhìn luồng, bàn cách vào cua hoặc thư giãn. Khảo sát 16 người ghi nhận cả việc tận dụng lúc chờ để chuẩn bị lẫn cảm giác khó chịu khi chờ vô ích. <a href="https://acris.aalto.fi/ws/portalfiles/portal/198070552/Towards_Understanding_Waiting_in_Video_Games.pdf#page=22">Tepponen và cộng sự, mục 4.5.3–4.5.4</a>. Chỉ đếm giây không bấm chuột sẽ bỏ sót những khác biệt này.</li>
+  </ul>
+
+  <h3>Hai ghế có thật sự cần nhau?</h3>
+  <p><strong>Co-op bất đối xứng</strong> nghĩa là cùng một đích, mỗi người có quyền riêng. Người cầm chèo chọn đường qua khe. Người cầm máy quyết định lúc lấy đà theo hướng mũi. Vận tốc lại quyết định người cầm chèo còn bao nhiêu thời gian để sửa hướng. Trong hai thử nghiệm trên một trò chơi khác, <a href="https://uwaterloo.ca/touchlab/references/asymmetry-and-beyond-improving-social-connectedness">Harris và Hancock</a> cho thấy việc đổi thời điểm phối hợp và ai cần ai có thể tăng cảm giác gắn kết.</p>
+  <p>Theo <a href="https://www.asc.ohio-state.edu/peck.33/gametheory/cooperative.pdf#page=5">lý thuyết trò chơi hợp tác, định nghĩa 4.3</a>, một vai thiết yếu phải có mặt trong mọi nhóm có thể thắng. Áp dụng riêng cho từng mục tiêu, vì <strong>đến trạm</strong> và <strong>qua đúng cả hai hàng phao</strong> là hai kết quả khác nhau.</p>
+  <table>
+    <caption>Phép thử trên cùng đoạn sông, cùng điểm xuất phát và giới hạn thời gian</caption>
+    <thead><tr><th scope="col">Ai điều khiển?</th><th scope="col">Câu hỏi cần trả lời</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Cả hai</th><td>Hai người phối hợp có thể hoàn thành mục tiêu và còn đường sửa sai không?</td></tr>
+      <tr><th scope="row">Chỉ cầm máy</th><td>Giữ lái ở giữa, tắt trợ giúp. Liệu điều tốc theo dòng có đủ để qua?</td></tr>
+      <tr><th scope="row">Chỉ cầm chèo</th><td>Máy không đẩy. Dòng, quán tính và điểm tựa cho phép đi xa đến đâu?</td></tr>
+      <tr><th scope="row">Cả hai buông tay</th><td>Nước tự đưa xuồng đi được bao xa?</td></tr>
+    </tbody>
+  </table>
+  <p>Nếu một ghế tự qua, mục tiêu đó có thể đạt khi thiếu ghế kia. Nhiều lượt thất bại chỉ cho biết những cách đã thử chưa thành công. Thử thêm một lượt giữ ga cố định để xem ghế máy có cần ra quyết định sau khi rời bến hay không.</p>
+</section>
+
+<section id="choi-thu" aria-labelledby="tieu-de-choi-thu">
+  <p class="label">06 &nbsp; / &nbsp; Đánh giá trải nghiệm</p>
+  <h2 id="tieu-de-choi-thu">Một vòng chơi thử với năm cặp mới</h2>
+  <p><strong>Đề xuất cho vòng đầu</strong> · Mô phỏng giúp tìm đường đi và lỗi vật lý. Muốn biết đoạn nào thư giãn, đoạn nào tẻ nhạt, hãy hỏi riêng từng người ngay sau lượt chơi.</p>
+  <ol>
+    <li><strong>Chuẩn bị</strong> · Cho mỗi cặp tự đọc hướng dẫn trên màn hình, chơi hai người đến trạm đầu màn 1, tối đa ba lượt rồi đổi ghế. Ghi bản game, mã tạo bản đồ (<span lang="en">seed</span>), ghế và số lượt. Đánh dấu khi hồi sinh đổi bản đồ. Tách lượt đầu khỏi các lượt đã quen đường.</li>
+    <li><strong>Bấm giờ từ lúc được điều khiển</strong> · Ghi mốc đầu mỗi ghế phải chọn cách xử lý sau khi rời bến, mốc đầu hai người cần phối hợp và khoảng dài nhất mỗi ghế có thể giữ nguyên lệnh. Ghi cả giây lẫn mét. Nếu chưa gặp tình huống đó trước khi thua, ghi “chưa gặp”.</li>
+    <li><strong>Ghi lại một tình huống cụ thể</strong> · Với phao, đánh dấu lúc thấy báo, lúc đổi hướng và lúc đổi ga, rồi ghi riêng đúng làn và đúng tốc độ. Với bờ cát, ghi đầu nào mắc, cách gỡ và số giây đến khi đuôi ra khỏi cát. Với vật mềm, hỏi xem người chơi có nhận ra cú chạm và hướng bật ra hay không.</li>
+    <li><strong>Hỏi riêng trước khi hai người trao đổi</strong> · “Bạn đã quyết định điều gì khiến xuồng đi khác đi?” “Lúc nào bạn cần người kia nhất?” “Đoạn nào bạn được nghỉ, đoạn nào bạn chỉ biết chờ?” “Bạn có muốn chơi lại ghế này không? Vì sao?” Ghi cả trường hợp người chơi chủ động chờ.</li>
+  </ol>
+  <p><strong>Thử riêng sau lượt chính</strong> · Ở màn 3, cho P2 thử giật máy tại 15 m. Ghi số nhịp hụt và hỏi khi nào họ biết đã có thể kéo tiếp. Nếu chèo gãy trong lượt chơi, hỏi P1 nhận ra mình có thể quạt tay nhờ dấu hiệu nào. Với xoáy, ghi phía người chơi chọn né và lúc P2 tăng ga. Ghi kết quả từng bài vào phần ghi chú chung, tách khỏi thời gian tới trạm.</p>
+  <p>Ghi riêng mức dễ điều khiển, độ khó và độ rõ của phản hồi theo cách phân biệt của <a href="https://playerexperienceinventory.org/instrument">Player Experience Inventory</a>. Các câu hỏi trên do nhóm đề xuất để trò chuyện, chưa được kiểm định như thang đo gốc.</p>
+
+  <h3>Khi nào nên sửa tiếp?</h3>
+  <ul>
+    <li><strong>Cả 5 cặp tới trạm ngay mà không cần đổi nhịp</strong> · Thử thu hẹp riêng dải tốc độ ở cặp phao thứ hai. Kiểm tra lại xem việc đổi ga có ảnh hưởng tới mục tiêu người chơi quan tâm hay chỉ ảnh hưởng tới sao.</li>
+    <li><strong>Dưới 3 cặp tới trạm sau ba lượt</strong> · Xem lại chỗ kẹt đầu tiên, thời điểm báo và lối thoát trước khi tăng độ khó.</li>
+    <li><strong>Từ 2 người cùng ghế không kể được quyết định có tác dụng</strong> · Nếu thao tác đã đổi kết quả, làm phản hồi dễ nhận ra hơn. Nếu giữ nguyên lệnh vẫn qua, chỉnh tình huống để ghế đó cần chọn thời điểm.</li>
+  </ul>
+  <p>Đây là ngưỡng thăm dò nội bộ. Mỗi vòng chỉ đổi một yếu tố, chạy lại mô phỏng trên cùng bộ bản đồ rồi thử với cặp mới. So từng ghế về thời gian chờ, khả năng qua trạm và mong muốn chơi lại. Ghi rõ lý do giữ hoặc bỏ thay đổi.</p>
+</section>
+  </div>
+  <section id="phieu">
+    <p class="label">07 &nbsp; / &nbsp; Ghi nhận tại chỗ</p>
+    <h2>Phiếu cho một lượt chơi</h2>
+    <p>Ghi theo mã cặp. Bỏ trống điều chưa quan sát được. Mỗi ghế trả lời riêng sau lượt chơi. Dữ liệu lưu ở trình duyệt này nếu được phép.</p>
+    <form id="sheet">
+      <div class="fields">
+        <label>Mã cặp<input name="cap" required placeholder="C01"></label>
+        <label>Mã bản đồ<input name="seed" inputmode="numeric"></label>
+        <label>Lượt<input type="number" name="luot" min="1" value="1" required></label>
+        <label>Đổi ghế<select name="doi"><option>Chưa</option><option>Đã đổi</option></select></label>
+      </div>
+      <div class="fields">
+        <label>Phối hợp lần đầu (s)<input type="number" name="phoiHop" step="any" min="0"></label>
+        <label>Điểm gặp (m)<input type="number" name="moc" step="any" min="0"></label>
+        <label>Thời gian gỡ đuôi (s)<input type="number" name="goDuoi" step="any" min="0"></label>
+        <label>Tới trạm 735 m<select name="toiTram"><option>Chưa rõ</option><option>Có</option><option>Không</option></select></label>
+      </div>
+      <div class="split" id="seats"></div>
+      <label>Ghi chú chung<textarea name="quanSat" rows="3" placeholder="Lượt chính · Khi nào thấy báo? Hàng nào trượt làn hoặc tốc? Vật dạt về đâu? Dấu ngắm có trùng?&#10;Bài riêng · Số nhịp giật hụt, cách nhận ra có thể quạt tay, hướng né xoáy và lúc tăng ga."></textarea></label>
+      <div class="actions"><button class="button gold" type="submit">Tải phiếu JSON ↓</button><button id="new" type="button">Lượt tiếp theo</button><output id="saved" aria-live="polite"></output></div>
+    </form>
+    <details><summary>Chạy lại vòng kiểm tra kỹ thuật</summary>
+      <p>Từ thư mục dự án có Node, npm và Chrome hoặc Edge, chạy <code>npm run game:evaluate</code>. Lệnh kiểm tra 50 seed, chuyển động và va chạm, hai cửa sổ nhận thao tác, bài thử từng vai, đường vòng và cửa chính. Sau khi qua các bài kiểm thử, lệnh đo lại chiến dịch, tái tạo hai tệp số đo sau sửa và xây HTML. Giữ nguyên các tệp đối chứng.</p>
+      <p>Trong bảng, các thời điểm phao mới và góc lái được tính lại khi dựng trang. Ảnh, số liệu ca kẹt, kết quả Chrome và các ghi chú viết tay là biên bản của ngày 26/12. Khi chỉnh cơ chế, kiểm tra chúng với nhật ký mới rồi cập nhật biên bản. Chỉ đổi một yếu tố mỗi vòng.</p>
+    </details>
+  </section>
+</main>
+<footer><span>Nothing to Say &nbsp; / &nbsp; Tài liệu thử nghiệm nội bộ</span><a href="#dau">Về đầu trang ↑</a></footer>
+</body>
+</html>

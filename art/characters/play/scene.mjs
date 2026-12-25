@@ -1,4 +1,5 @@
 import { createTether, createMotion, createLean, createDrop, airPush } from './tether.mjs';
+import * as motion from '../../../src/characters/motion-curves.mjs';
 
 // Blender exports each rigid piece in armature space. The ten values per
 // sample are translation, quaternion xyzw, scale. Zero scale hides a piece.
@@ -357,7 +358,214 @@ function paddleStroke(rower, s, boat) {
   }
 }
 
-function fittings(stage, driver, guest, engine, crash) {
+// Preserve the wrist joint when switching between the open hand and fist.
+function gripHand(actor, side, closed, point, hint) {
+  const before=actor.hands[side].find(h=>h.value[7]);
+  const hand=actor.parts.get('Hand.'+side+'|'+(closed?'Nắm.':'Xòe.')+side);
+  if (before!==hand) {
+    hand.value.set(before.value);
+    before.value.fill(0,7);
+  }
+  const chain=[actor.parts.get('Arm.'+side),actor.parts.get('Forearm.'+side),hand];
+  const wrist=withinReach(...chain,point);
+  reachTarget(...chain,wrist,hint);
+  return {hand,wrist};
+}
+
+// Game angles are positive to port. Boat-space +Y runs to starboard.
+// Rotate the blade over the bow before dipping it on the other side.
+function gamePaddle(actor, s, clock, cut) {
+  const paddle=actor.parts.get('prop|Chèo mẫu').value;
+  const stub=actor.parts.get('prop|Cán gãy').value;
+  const t=s.time, rowing=s.clip==='P1.row'||s.clip==='P1.reverse', push=s.clip==='P1.push';
+  const snap=s.clip==='P1.break', handStroke=s.clip==='P1.paddle';
+  const broken=handStroke||s.clip==='P1.broken'||(snap && t>=.1);
+  const desired=s.clip==='P1.idle' && Math.abs(s.angle)>3 ? -Math.sign(s.angle) : -(s.side || Math.sign(s.angle) || 1);
+  if (cut || !actor.swap) actor.swap={from:desired,to:desired,start:clock};
+  if (desired!==actor.swap.to && !snap) {
+    actor.swap={from:actor.across,to:desired,start:clock-(rowing||handStroke ? Math.min(t,.08) : 0)};
+  }
+  const swap=actor.swap;
+  const progress=clampUnit((clock-swap.start)/.235);
+  const side=actor.across=swap.from+(swap.to-swap.from)*(.4*progress+.6*smooth(progress));
+  const reach=Math.sin(side*Math.PI/2), crossing=Math.cos(side*Math.PI/2);
+  const q=motion.sweep(t), pull=s.clip==='P1.reverse'?1-q:q;
+  const load=(rowing||push ? motion.immerse(t) : 0)*(1-crossing);
+  const brace=snap ? 1-windowEase(t,.07,.18) : s.clip==='P1.raise' ? windowEase(t,0,.15) :
+    s.clip==='P1.brace' ? 1 : s.clip==='P1.lower' ? 1-windowEase(t,0,.15) :
+    s.clip==='P1.miss' ? 1-.93*Math.sin(Math.PI*clampUnit(t/.4)) : push ? 1-load : 0;
+  const lean=handStroke ? motion.reach(t) : 0;
+  const recoil=snap ? motion.snap(t) : 0;
+  leanBody(actor,[-.25*load-.28*lean+.32*recoil,
+    reach*(.37*load-.21*recoil+.06*brace)+desired*1.28*lean]);
+  paddle.set(identity); stub.fill(0,7);
+  if (cut || !snap) actor.beforeBreak=null;
+  if (broken) {
+    paddle.fill(0,7);
+    const dir=desired, stroke=dir<0?'L':'R', other=dir<0?'R':'L';
+    // Recoil from the actual grips on the last intact frame. The blade
+    // separates immediately, but the elbows take time to follow it.
+    const recover=windowEase(t,.1,.27), forward=motion.palm(t);
+    const releaseHand=(side,closed,target,hint)=>{
+      const from=actor.beforeBreak?.[side];
+      if (from) {
+        target=lerp(from.wrist,target,recover);
+        hint=lerp(from.hint,hint,recover);
+      }
+      const result=gripHand(actor,side,closed,target,hint);
+      if (from && recover<1) alignPalm(actor,side,{shaft:from.axis,crossing:recover});
+      else if (side===stroke) alignPalm(actor,side,{dip:mul(unit([-.28+.56*forward,dir*.19,-1]),lean)});
+      else alignPalm(actor,side);
+      return result;
+    };
+    // The free hand plants fingers-first, sweeps towards the hip, then exits.
+    const contact=[-4.08+1.12*forward,dir*(1.62+.18*Math.sin(forward*Math.PI)),.16];
+    const target=lerp([-3.98,dir*(1+.28*recoil),1.76+recoil],contact,lean);
+    const {hand}=releaseHand(stroke,false,target,lerp(elbow(actor,stroke),[.4,dir,-.18],lean));
+    const release=snap ? windowEase(t,.29,.49) : 1;
+    const palm=lerp(add(joint(actor,'Arm.'+other),[-.56,-dir*.18,-.35+.45*recoil]),
+      [-3.98,-dir,1.76],release);
+    const handle=releaseHand(other,release<.5,palm,elbow(actor,other));
+    if (release<1) {
+      stub.set(identity);
+      const fall=windowEase(release,.5,1);
+      const at=add(handle.wrist,[.24*fall,0,-1.43*fall]);
+      beam(stub,at,add(at,[-.22-fall,-dir*.7,.7-fall]));
+    }
+    return handStroke ? transform(hand.value,add(hand.pivot,[0,0,.43])) : null;
+  }
+  const sweep=Math.min(1,Math.abs(s.angle)/45);
+  const blade=push ? [-4.80-.63*q,1.68,-.24] :
+    [-4.98+(1.12-.32*sweep)*pull,2.76+(.1-.44*sweep)*(pull-.5),-.34];
+  const tip=lerp([-4.65-1.87*crossing-.4*brace,2.19+.24*brace,1.15+.76*crossing+1.12*brace],blade,load);
+  tip[1]*=reach;
+  const guide=lerp([-4.11+.12*crossing,.04*reach,2.41+.19*brace],[-4.22,.14*reach,2.16],load);
+  const grips=['L','R'].map(name=>{
+    const lower=(name==='R'?1:-1)*reach;
+    const grip=2.625-lower*(.60-.14*load);
+    return {name,shoulder:joint(actor,'Arm.'+name),lo:grip-.16,hi:grip+.16,grip};
+  });
+  const axis=fitShaft(tip,guide,grips), center=add(tip,mul(axis,2.625));
+  beam(paddle,center,add(center,axis));
+  const feather=reach*((1-load)*.58+.46*sweep*load);
+  prependRotation(paddle,[...mul(axis,Math.sin(feather)),Math.cos(feather)]);
+  for (const {name,shoulder,lo,hi,grip} of grips) {
+    const release=name==='L' ? windowEase(crossing,.56,.96) : 0;
+    const distance=gripDistance(tip,axis,shoulder,lo,hi,grip);
+    const contact=add(tip,mul(axis,distance));
+    const target=add(contact,[0,-.35*release,.16*release]);
+    const out=name==='R'?1:-1;
+    const hint=[.14+.3*out*reach,.62*out,-1.2];
+    const {wrist}=gripHand(actor,name,!release,target,hint);
+    if (snap) (actor.beforeBreak??={})[name]={wrist,hint,axis};
+    alignPalm(actor,name,{shaft:axis,crossing});
+  }
+  return rowing||push ? tip : null;
+}
+
+// The separate hand meshes do not inherit the forearm bone. Their fingers
+// extend along +Z and the grip crosses the palm along X. Solve both axes
+// after IK without moving the wrist socket or changing either bone length.
+const direction = (v, axis) => unit(sub(transform(v,axis),v));
+function rollGrip(v, pivot, normal, across) {
+  const x = direction(v,[1,0,0]);
+  const angle = Math.atan2(dot(cross(x,across),normal),dot(x,across));
+  spin(v,[...mul(normal,Math.sin(angle/2)),Math.cos(angle/2)],pivot);
+}
+function alignPalm(actor, side, {across,shaft,crossing,dip}={}) {
+  const hand=actor.hands[side].find(h=>h.value[7]);
+  const wrist=transform(hand.value,hand.pivot);
+  const forearm=unit(sub(wrist,joint(actor,'Forearm.'+side)));
+  let aim=forearm;
+  if (!across) {
+    // Carry a relaxed palm from bow-facing (-X) onto the forearm. When the
+    // shaft passes end-on, its projection alone would flip the thumb 180°.
+    const forward=[-1,0,0], thumb=[0,-1,0];
+    across=add(thumb,mul(add(forward,forearm),-dot(thumb,forearm)/Math.max(.001,1+dot(forward,forearm))));
+    if (shaft) {
+      across=add(across,mul(shaft,1.15*(1-crossing)*dot(shaft,across)));
+      // Rotate into the grip without folding the wrist to fit a steep shaft.
+      const tilt=dot(shaft,forearm);
+      aim=unit(sub(forearm,mul(sub(shaft,mul(forearm,tilt)),.62*tilt*(1-crossing))));
+    } else if (dip) aim=unit(add(forearm,mul(dip,.73)));
+  }
+  const fingers=direction(hand.value,[0,0,1]);
+  const swing=dot(fingers,aim)<-.999999 ? [...direction(hand.value,[1,0,0]),0] : between(fingers,aim);
+  spin(hand.value,swing,wrist);
+  rollGrip(hand.value,wrist,aim,across);
+}
+
+// A seated turn goes around the free side of the seat. Use the same signed
+// route for the pelvis, shoulders and gaze instead of interpolating three
+// near-180 degree rotations along independently chosen shortest paths.
+function starterBody(actor, s, turn, knee) {
+  const power=clampUnit(s.pullPower ?? 0), t=s.time;
+  const weak=s.clip==='P2.weakPull', tension=.54*power;
+  const tug=weak || s.clip==='P2.pull' || s.clip==='P2.restart';
+  const reach=windowEase(turn,.67,1);
+  const yank=reach*(tug ? (tension+(weak ? .09 : 1-tension)*motion.yank(t))*motion.returnGrip(t)
+    : s.clip==='P2.ready' ? tension : 0);
+  const pivot=joint(actor,'Hips');
+  const pelvis=windowEase(turn,.06,.94), chest=windowEase(turn,.03,.92);
+  const yawToStern=(part,offset) => {
+    const facing=direction(actor.parts.get(part).value,[0,-1,0]);
+    const yaw=Math.atan2(facing[1],facing[0]);
+    return (yaw>0 ? 0 : -2*Math.PI)-yaw+offset*rad;
+  };
+  const hips=pelvis*yawToStern('Hips',14);
+  const shoulders=chest*yawToStern('Spine.5',4-19*yank);
+  const gaze=windowEase(turn,0,.86)*yawToStern('Head',-4);
+  const rotate=a=>[0,0,Math.sin(a/2),Math.cos(a/2)];
+  const lower=rotate(hips), upper=rotate(shoulders);
+  for (const part of actor.tracks) if (part.value[7])
+    spin(part.value,part.layer==='legs'||part.name==='Hips' ? lower : upper,pivot);
+  actor.torso+=shoulders;
+  // Slide from the forward lip to the aft lip and unweight the seat mid-turn.
+  const lift=Math.sin(Math.PI*pelvis);
+  moveActor(actor,[(knee ? -.07 : .42)*pelvis,.09*lift,.18*lift]);
+  // The seated idle clip swings the feet. Plant them in succession as the
+  // body turns, keeping the right shin free when the passenger holds it.
+  for (const side of ['R','L']) {
+    if (side==='R' && knee) continue;
+    const chain=['Thigh','Shin','Foot'].map(name=>actor.parts.get(name+'.'+side));
+    const planted=side==='R' ? [4.16,-.46,.45] : [3.8,.71,.48];
+    const weight=side==='R' ? windowEase(turn,.56,.8) : windowEase(turn,.67,.86);
+    const target=lerp(joint(actor,'Foot.'+side),planted,weight);
+    if (weight) reachTarget(...chain,withinReach(...chain,target));
+  }
+  leanBody(actor,[reach*(.21-.56*yank),-.045*reach]);
+  const neck=joint(actor,'Head');
+  const head=actor.parts.get('Head').value;
+  const goal=unit([1,-.07,-.56+.32*yank]);
+  const aim=rotate(gaze-shoulders);
+  for (const p of actor.tracks) if (p.name.startsWith('Head') && p.value[7]) spin(p.value,aim,neck);
+  const pitch=between(direction(head,[0,-1,0]),goal,reach);
+  for (const p of actor.tracks) if (p.name.startsWith('Head') && p.value[7]) spin(p.value,pitch,neck);
+  return {reach,yank};
+}
+
+function starterHands(actor, {reach,yank}, turn) {
+  // Facing +X puts the right shoulder on -Y. Draw the handle back beside
+  // the lower ribs, lead with the elbow and brace the other hand on its knee.
+  const hold=windowEase(turn,.03,.22), sweep=windowEase(turn,.45,.99);
+  const right=[4.24-.64*yank,-.16-.5*yank,1.54+.76*yank];
+  const left=add(joint(actor,'Shin.L'),[.075,.105,.20]);
+  for (const side of ['R','L']) {
+    const h=actor.hands[side].find(p=>p.value[7]);
+    const grip=side==='R';
+    const start=transform(h.value,h.pivot);
+    const target=lerp(start,grip ? right : left,sweep);
+    target[2]+=.28*Math.sin(Math.PI*sweep);
+    const hint=lerp(elbow(actor,side),grip ? [-.92,-.19-.49*yank,-.8+.83*yank] : [-.46,.8,-.5],sweep);
+    gripHand(actor,side,grip || hold<.5,target,hint);
+  }
+  const cord=actor.parts.get('prop|Giật máy mẫu').value;
+  if (reach>.93) cord.set(identity);
+  else cord.fill(0,7);
+  actor.grab=1-hold;
+}
+
+function fittings(stage, driver, guest, engine, crash, gameplay) {
   const motor = stage.get('motor')?.[0], bow = stage.get('bow')?.[0];
   if (!motor || !bow) return;
   const handle = driver.parts.get('prop|Tay ga mẫu').value;
@@ -367,6 +575,8 @@ function fittings(stage, driver, guest, engine, crash) {
     // Positive steering points the grip to the helmsman's right (+Y).
     // Its pin stays on the lever while the shaft turns at half the angle.
     const pin = [3.26,-.82,1.54+.2*(1-engine.depth)];
+    // When let go, the tiller settles beside the seat, clear of the elbow.
+    if (gameplay) pin[2]-=.36*windowEase(driver.turn,.14,.66);
     handle.set(identity);
     handle[0] = -.39;
     yaw(handle,-engine.angle*rad);
@@ -397,9 +607,22 @@ function fittings(stage, driver, guest, engine, crash) {
   const tip = transform(handle,[.39,0,0]);
   attach('link',handle[7],tip,transform(motor,[4.85,-.39,1.25]));
   attach('joint',handle[7],tip);
+  if (gameplay) {
+    const across=[Math.cos(driver.torso),Math.sin(driver.torso),0];
+    alignPalm(driver,'R',{across:driver.cranking ? lerp(across,[-.5,1,.12],windowEase(driver.turn,.69,1)) : across});
+    alignPalm(driver,'L',{across});
+  }
   if (pull[7]) {
     const hand = driver.hands.R.find(h => h.value[7]);
-    beam(pull,transform(hand.value,hand.pivot),transform(motor,[4.48,0,1.29]),-1.89);
+    const wrist=transform(hand.value,hand.pivot);
+    beam(pull,wrist,transform(motor,[4.48,0,1.29]),-1.89);
+    if (driver.cranking) {
+      // Let the T-handle roll freely on the cord, then take the small
+      // remaining tilt in the wrist so the bar lies across the fingers.
+      const across=direction(hand.value,[1,0,0]);
+      rollGrip(pull,wrist,direction(pull,[0,0,1]),across);
+      spin(hand.value,between(across,direction(pull,[1,0,0])),wrist);
+    }
   }
   // Older packs still carry the rope crane. The guest holds the boat itself.
   attach('mast',0);
@@ -1060,25 +1283,38 @@ export function animator({ meshes, clips, anchors }) {
     const gale = airPush(hull,wind).push;
     const world = { dt, cut, boat: hull, wind, felt };
     const knee = top && grip === 3;
+    const gameplay=boat?.game && !(crash>0);
+    const cranking=gameplay && ['P2.stall','P2.dead','P2.ready','P2.pull','P2.weakPull','P2.restart'].includes(state.P2.clip);
+    // Stay facing the motor between pulls, including a missed stroke or
+    // a released button. Only a running motor sends the driver forward.
+    driver.turn = !gameplay ? 0 : cut || driver.turn==null ? Number(cranking)
+      : clampUnit(driver.turn+dt*(cranking ? 1/.58 : -1/.64));
     for (const actor of actors) {
       actor.pilot = Boolean(boat?.pilot);
       const s = state[actor.role];
       const { clip, time, blend } = s;
+      const rowing=actor===rower && gameplay, starter=actor===driver && (cranking || driver.turn>0);
       const launched = crash >= .23 && actor.role !== 'NPC';
       const base = launched ? frame(clips[actor.role === 'P1' ? 'P1.impact' : 'P2.panic'], .23)
+        : starter ? frame(clips['P2.idle'],clock)
+        : rowing && !['P1.impact','P1.startle','P1.replace','P1.stranded'].includes(clip) ? frame(clips['P1.idle'],clock)
         // Beside the rim one body pose serves every pull. The face still follows the clip.
         : clip === 'P1.reverse' ? frame(clips['P1.row'],Math.max(0,.4-time))
         : frame(clips[actor.role === 'NPC' && top && rimStations[grip] ? 'NPC.grip'+(grip === 2 ? 2 : 1) : clip], time);
       const face = launched ? base : frame(clips[clip], time);
       actor.began = false;
       const masks = {};
-      let key = clip + (actor.role === 'P2' && knee ? '+knee' : '');
+      let key = (starter ? 'P2.starter' : clip) + (actor.role === 'P2' && knee ? '+knee' : '');
       if (!launched) for (const layer of s.overlays ?? []) {
+        if (starter && layer.mask==='arms') continue;
         masks[layer.mask] = frame(clips[layer.clip], layer.time);
         key += '+' + layer.clip;
       }
       if (cut || key !== actor.key) {
         actor.fade = cut || !actor.key ? 0 : (key.includes('+knee') || actor.key.includes('+knee') ? .3 : blend);
+        if (rowing || (starter && actor.cranking)) actor.fade=0;
+        else if (starter && !cut) actor.fade=.16;
+        actor.cranking=starter;
         if (actor.role==='P1') {
           if (cut) actor.recoverUntil=0;
           else if (actor.key==='P1.push' && (clip==='P1.brace' || clip==='P1.lower')) {
@@ -1143,11 +1379,14 @@ export function animator({ meshes, clips, anchors }) {
       for (const { name, value } of actor.tracks)
         if (name.startsWith('Head|') && (value[7] || (actor.role==='NPC' && name==='Head|Nón & kính')))
           value.set(head);
-      let shin;
+      let shin, draw;
       if (actor.role === 'NPC') {
         if (top) actor.anchor = grip;
         shin = positionGuest(actor, s, grip || 1, top, driver, crash, world);
-      } else seated(actor, s, knee, crash);
+      } else {
+        seated(actor,starter ? { clip:'P2.idle' } : s,knee,crash);
+        if (starter) draw=starterBody(actor,s,driver.turn,knee);
+      }
       if (k < 1) {
         blendPose(actor,k, shin && actor.hold, actor.transfer && kneeTargets(driver));
         if (shin && actor.hold) {
@@ -1165,7 +1404,7 @@ export function animator({ meshes, clips, anchors }) {
         const planted = actor.role !== 'NPC' || loose ? [] : ['L','R'].map(side => actor.hands[side].find(h => h.value[7]))
           .map(h => [h,transform(h.value,h.pivot)]).filter(([,p]) => p[2] < 1.25);
         // The paddler reaches over the working side with his whole trunk.
-        const reach = actor.role === 'P1' ? strokeWeight(s) : 0;
+        const reach = actor.role === 'P1' && !rowing ? strokeWeight(s) : 0;
         leanBody(actor,[sway[0]*(1-actor.loose)-.04*reach,sway[1]*(1-actor.loose)+.27*reach]);
         for (const [h,p] of planted) {
           const upper=actor.parts.get('Arm.'+h.name[5]), lower=actor.parts.get('Forearm.'+h.name[5]);
@@ -1173,12 +1412,13 @@ export function animator({ meshes, clips, anchors }) {
         }
       }
       if (actor.role==='NPC') followWrist(actor);
+      if (starter) starterHands(actor,draw,driver.turn);
       if (launched) for (const part of actor.tracks) {
         if (part.name.startsWith('prop|')) part.value.fill(0, 7);
       }
     }
     rower.recovering=clock<rower.recoverUntil && ['P1.brace','P1.lower','P1.break'].includes(state.P1.clip);
-    paddleStroke(rower,state.P1,boat);
+    const contact=gameplay ? gamePaddle(rower,state.P1,clock,cut) : paddleStroke(rower,state.P1,boat);
     if (crash >= .23) {
       // The released oar lands on the water and then drifts past the bow.
       const oar=rower.parts.get('prop|Chèo mẫu').value;
@@ -1189,7 +1429,8 @@ export function animator({ meshes, clips, anchors }) {
       oar.set(identity);
       beam(oar,center,add(center,axis));
     }
-    fittings(pieces,driver,guest,state.P2,crash);
+    fittings(pieces,driver,guest,state.P2,crash,gameplay);
+    return contact;
   };
 }
 

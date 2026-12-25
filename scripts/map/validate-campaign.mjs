@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { STAGES, TIERS, VORTEX, whirlProfile, rhythmRows, openingRows } from '../../src/game/encounters.mjs';
 
 // Hardened independent validator for v0.9 ultra-narrow (~14m/10m), reduced-checkpoint, random bend-push & domino-combo campaign (50 seeds + cross-seed diversity).
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -37,6 +38,7 @@ function validateCampaign(d, isPrimary) {
   const expectedVortices = [2, 2, 3, 3, 4, 4];
   let total = 0, restCount = 0, encounterCount = 0;
   let prevTight = -1, prevNW = -1;
+  let lastWhirl = null;
 
   for (const l of d.levels) {
     const prefix = `Seed#${d.seed}/M${l.id}`;
@@ -118,10 +120,19 @@ function validateCampaign(d, isPrimary) {
       assert(rests[0].start === 735, `${prefix}: first checkpoint must stay at 735m`);
       assert(allGates.length === 1 && allGates[0].s === 941, `${prefix}: expected hard gate at 941m`);
       assert(l.bends.every(b => b.start < 765 || b.start >= 865 || b.radius >= 50), `${prefix}: tight turn after station`);
+      const warm = openingRows(l);
+      assert(warm.length === 2 && warm[0].s === 42 && warm[1].s === 54 && warm[0].y === -warm[1].y &&
+        warm[0].high < warm[1].low && warm.every(row => Math.abs(row.y) > row.margin),
+      `${prefix}: warm-up must require a lane and pace change before the first hazard`);
       const markers = group(l, 'softGate').filter(f => f.params.role === 'introMarkers');
       assert(markers.length === 4 && markers.every((f, i) =>
         f.s === [194, 206, 528, 540][i] && f.width === 6 && Math.abs(f.y) === 1.5 && f.params.harmless),
-      `${prefix}: expected two harmless 6m slaloms before the checkpoint`);
+      `${prefix}: expected two 6m slaloms with no collision damage before the checkpoint`);
+      const rows = rhythmRows(l);
+      assert(rows.length === markers.length && rows.every((row, i) =>
+        row.id === markers[i].id && row.margin > 0 && row.margin <= markers[i].width / 2 &&
+        row.low < row.high && (i % 2 === 0 || rows[i - 1].high < row.low)),
+      `${prefix}: each pair must require a lane choice and a change from low to high speed`);
       const opening = group(l, 'narrow').find(f => f.params.role === 'introPocket');
       assert(opening?.s === 0 && opening.end + opening.params.taper === 735 && opening.width === 17,
         `${prefix}: introduction width must taper to 15m at the checkpoint`);
@@ -200,11 +211,25 @@ function validateCampaign(d, isPrimary) {
 
     const vortices = group(l, 'vortex');
     assert(vortices.length === expectedVortices[l.id - 1], `${prefix}: vortex count ${vortices.length} !== ${expectedVortices[l.id - 1]}`);
+    assert(STAGES[l.id].length === reaches.length, `${prefix}: expected a vortex profile for every reach`);
+    for (const reach of reaches) {
+      const whirl = vortices.find(v => v.s >= reach.start && v.s < reach.end)?.params;
+      assert(whirl && (!lastWhirl || (whirl.tier >= lastWhirl.tier &&
+        whirl.maxSwirl > lastWhirl.maxSwirl && whirl.suctionSpeed > lastWhirl.suctionSpeed)),
+      `${prefix}: missing or non-progressive vortex at reach ${reach.start}m`);
+      lastWhirl = whirl;
+    }
     for (const v of vortices) {
       assert(v.radius === 10 && v.params?.trapRadius === 5 && v.params?.coreRadius === 1.5, `${prefix}/${v.id}: vortex radii`);
-      const intro = l.id === 1 && v.s === 361;
-      assert(v.params.suctionSpeed === (intro ? .56 : 1.12) && v.params.maxSwirl === (intro ? 3.15 : 4.2),
-        `${prefix}/${v.id}: vortex flow`);
+      // Gameplay looks up the reach by distance, independently of the generator's spine index.
+      const { tier, speed, inflow, limit, grace } = whirlProfile(l, v.s);
+      assert(tier >= 1 && tier <= 4 && v.params.tier === tier && v.name.includes(TIERS[tier]) &&
+        v.params.suctionSpeed === inflow && v.params.maxSwirl === speed && v.params.warningDistance === VORTEX.warn &&
+        v.params.trapLimitSeconds === limit && v.params.coreGraceSeconds === grace,
+      `${prefix}/${v.id}: vortex does not match gameplay at ${v.s}m, run npm run map:rebuild`);
+      assert((tier === 1 ? limit === null : limit > 0) &&
+        (tier < 3 ? grace === null : tier === 3 ? grace > 0 : grace === 0),
+      `${prefix}/${v.id}: F3/F7 inconsistent with tier ${tier}`);
       const bend = l.bends.find(b => b.radius === 16 && v.s >= b.start && v.s <= b.end);
       assert(bend, `${prefix}/${v.id}: vortex not on R16 bend`);
       assert(Math.abs(v.s - (bend.start + bend.end) / 2) <= 0.6, `${prefix}/${v.id}: vortex not at R16 bend apex`);

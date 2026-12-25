@@ -24,6 +24,7 @@
  * Clip chỉ đọc kết quả. Không lấy độ dài tệp, khung hình hay tư thế diễn
  * của rig để tính va chạm, điều khiển, thắng thua hoặc sửa trạng thái game.
  */
+import { PULL_TARGET, RECOIL } from './starter.mjs';
 const EPS = 1e-9;
 const clamp = (x, low, high) => Math.max(low, Math.min(x, high));
 const reached = (t, deadline) => t + EPS >= deadline;
@@ -63,7 +64,7 @@ function read(a, t) {
 function newPaddle() {
   return {
     ...track('idle', 'P1.idle'), nextRow: 0, nextPush: 0, raised: 0,
-    left: false, repeat: false, pending: null, docked: 0, angle: 0,
+    left: false, repeat: false, pending: null, docked: 0, angle: 0, side: -1,
   };
 }
 
@@ -112,6 +113,7 @@ function paddle(a, t, dt, input, stopped, fresh) {
   // Phải được xử lý trước trái. Chỉ đệm một cạnh xuống, không lặp đẩy.
   if (!left) a.repeat = false;
   if (a.state === 'brace') {
+    if (Math.abs(angle) > 3) a.side = Math.sign(angle);
     const ready = Math.max(a.raised, a.nextPush);
     if (press && reached(t + 0.15, ready)) a.pending = 'push';
     if (a.pending === 'push' && reached(t, ready)) {
@@ -125,10 +127,14 @@ function paddle(a, t, dt, input, stopped, fresh) {
       a.repeat = true;
       if (reached(t + 0.15, a.nextRow)) a.pending = 'row';
     }
-    if ((a.repeat || a.pending === 'row') && reached(t, a.nextRow)) {
+    // Buffer a tap during the break without charging a phantom stroke.
+    const breaking = a.state === 'broken' && !reached(t - a.since, .5);
+    if (!breaking && (a.repeat || a.pending === 'row') && reached(t, a.nextRow)) {
       a.pending = null;
       a.nextRow = t + 0.625;
       a.angle = angle;
+      // Latch a bank for the entire stroke, even if aim changes mid-sweep.
+      a.side = Math.abs(angle) > 3 ? Math.sign(angle) : -a.side;
       if (a.state === 'broken') {
         cue(a, 'P1.paddle', t, 0.6);
       } else {
@@ -153,7 +159,7 @@ function newEngine(level) {
     level, heat: 0, throttle: 0, depth: 0, dip: false, angle: 0,
     steering: 0, gasClip: null, gasStart: 0, changingGas: false,
     causes: new Set(), weakUntil: 0, capUntil: 0, fatalHeat: false,
-    pulls: 0, nextPull: 0, tuckUntil: 0,
+    pulls: 0, nextPull: 0, pullPower: 0, tuckUntil: 0,
   };
 }
 
@@ -179,21 +185,29 @@ function starter(a, t, dt, input, fresh) {
   a.throttle = 0;
   if (input.heat == null && a.state !== 'restart') a.heat = Math.max(0, a.heat - 12 * dt);
   if (input.right && a.state === 'dead') enter(a, 'pulling', t);
-  if (!input.right && a.state === 'pulling') enter(a, 'dead', t);
+  // A player may release just after crossing the mark, before the next 60 Hz
+  // sample. Honour the captured peak only if they already gripped the cord.
+  const released = !input.right && a.state === 'pulling';
+  if (released && !(input.pull != null && input.pullPeak > 0)) enter(a, 'dead', t);
   if (fresh && a.state === 'pulling' && input.pull != null && reached(t, a.nextPull)) {
-    if (!input.pull) {
-      cue(a, 'P2.weakPull', t, 0.3);
+    // Direct simulation inputs can supply a pre-qualified stroke. Network inputs
+    // always include the measured peak, independently of the live cord position.
+    a.pullPower = clamp(input.pullPeak ?? (input.pull ? 1 : .35), 0, 1);
+    if (!input.pull || a.pullPower < PULL_TARGET) {
+      cue(a, 'P2.weakPull', t, RECOIL);
     } else if (++a.pulls === 4) {
       // Nổ ngay ở nấc thứ tư, tay vẫn giật đủ 0,3 s qua lớp ghép riêng.
       a.pulls = 0;
       enter(a, 'restart', t);
-      cue(a, 'P2.restart', t, 0.3);
+      cue(a, 'P2.restart', t, RECOIL);
     } else {
-      a.nextPull = t + 0.15;
-      cue(a, 'P2.pull', t, 0.3);
+      a.nextPull = t + RECOIL;
+      cue(a, 'P2.pull', t, RECOIL);
     }
   }
-  if (a.state === 'restart' && reached(t - a.since, 0.3)) {
+  if (released && a.state === 'pulling') enter(a, 'dead', t);
+  if (a.state === 'restart' && reached(t - a.since, RECOIL)) {
+    a.pullPower = 0;
     if (a.causes.has('C1')) {
       a.capUntil = t + 20;
       a.weakUntil = 0;
@@ -204,7 +218,9 @@ function starter(a, t, dt, input, fresh) {
     play(a, a.state === 'hot' ? 'P2.hot' : a.dip ? 'P2.drive' : 'P2.idle', t);
     return;
   }
-  play(a, activeCue(a, t) ?? (a.state === 'pulling' ? 'P2.ready' : 'P2.dead'), t);
+  const active = activeCue(a, t);
+  if (!active) a.pullPower = input.right ? clamp(input.pullPower ?? 0, 0, 1) : 0;
+  play(a, active ?? (a.state === 'pulling' ? 'P2.ready' : 'P2.dead'), t);
 }
 
 function sputter(a, t, right, lifting) {
@@ -423,10 +439,10 @@ export function createTrio({ level = 1, reducedMotion = false } = {}) {
       overlays.push({ clip: e.gasClip, time: t - e.gasStart, mask: 'arms' });
     }
     return {
-      P1: { ...read(p, t), angle: p.angle, rowCooldown: Math.max(0, p.nextRow - t),
+      P1: { ...read(p, t), angle: p.angle, side: p.side, rowCooldown: Math.max(0, p.nextRow - t),
         pushCooldown: Math.max(0, p.nextPush - t) },
       P2: { ...read(e, t), angle: e.angle, depth: e.depth, throttle: e.throttle,
-        heat: e.heat, pulls: e.pulls, causes: [...e.causes], weak: !reached(t, e.weakUntil),
+        heat: e.heat, pulls: e.pulls, pullPower: e.pullPower, causes: [...e.causes], weak: !reached(t, e.weakUntil),
         capped: !reached(t, e.capUntil), tuck, overlays },
       NPC: { ...read(g, t), grip: g.grip, climb: g.climb, mood: g.mood, anger: g.anger,
         stain: g.stain, bend: g.bend, anchor: g.anchor && { ...g.anchor },

@@ -21,7 +21,7 @@ import { LIMIT, ROLES, VERSION } from '../net/protocol.mjs';
 
 const root = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
-  '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+  '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
 // Chỉ những thư mục này ra ngoài. Mã máy chủ dùng chung (room.mjs) cho chế độ luyện tập.
 const OPEN = ['web', 'src/game', 'src/net', 'src/map', 'src/characters', 'src/environment/core', 'src/environment/shared', 'src/environment/obstacles', 'src/environment/maps', 'art/characters/export/glb'].map(p => resolve(root, p) + sep);
 const FILES = new Set(['src/server/room.mjs', 'art/characters/export/crew-babylon.mjs', 'art/characters/export/trio-babylon.mjs', 'art/characters/play/scene.mjs', 'art/characters/play/tether.mjs',
@@ -73,7 +73,13 @@ export function start({ port = 4200, host = '127.0.0.1', origins = null, secret 
   function open(code = newCode()) {
     const box = { code, links: { P1: null, P2: null }, tokens: { P1: null, P2: null }, lost: { P1: 0, P2: 0 } };
     box.room = createRoom({ random: () => randomInt(2 ** 40) / 2 ** 40, onEnd: () => rooms.delete(code),
-      send: (role, msg) => { const ws = box.links[role]; if (ws?.readyState === 1 && ws.bufferedAmount < 65536) ws.send(JSON.stringify(msg)); } });
+      send(role, msg) {
+        const ws = box.links[role];
+        if (ws?.readyState !== 1) return;
+        // Lược khung trung gian khi đường truyền chậm. Giữ chuyển pha, sự kiện và khung kết thúc.
+        if (ws.bufferedAmount >= 65536 && Array.isArray(msg) && box.room.phase === 'run' && !box.room.run.state.result) return;
+        ws.send(JSON.stringify(msg));
+      } });
     box.room.swapped = () => {
       for (const key of ['links', 'tokens', 'lost']) box[key] = { P1: box[key].P2, P2: box[key].P1 };
       for (const role of ROLES) { const ws = box.links[role]; if (ws) { ws.seat.role = role; ws.send(JSON.stringify({ t: 'you', role })); } }

@@ -51,7 +51,7 @@ test('Tab 6 · T01–T40 đúng thứ tự, giữ biến, vai và các cặp chu
   assert.equal(HINTS[16].role, 'P1');
   assert.equal(HINTS[21].role, 'both');
   assert.equal(HINTS[26].text, '{vai}: Chú ý! / {vai}: Chậm lại!');
-  assert.equal(HINTS[35].text, 'Trần ga sau nổ lại: tối đa 50% / Trong xoáy: trần tạm bỏ');
+  assert.equal(HINTS[35].text, 'Sau khi nổ lại, ga tối đa 50%. Từ xoáy cấp II, tạm bỏ trần trong vùng hút.');
 });
 
 test('Mỗi mã có ít nhất bốn tiêu đề khác nhau, hai máy nhận cùng thẻ theo tick', () => {

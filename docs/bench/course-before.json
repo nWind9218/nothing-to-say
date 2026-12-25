@@ -1,0 +1,2366 @@
+{
+  "seeds": [
+    100001,
+    777123,
+    20261223
+  ],
+  "protocol": {
+    "voyage": "Từ bến, giới hạn 1.500 s, không hồi sinh. section là chỉ số trong level.sections. Mỗi chặng ghi section của bến hoặc trạm ngay trước đó.",
+    "straight": "Giữ chèo thẳng và ga tới 3,5 m/s, không đổi hướng.",
+    "center": "Hai vai bám tim sông 9 m phía trước, ga tới 3,5 m/s, bỏ qua chướng ngại vật.",
+    "bot": "Bạn Máy điều khiển hai vai, đi đường vòng ở các cửa gắt.",
+    "coast": "Đặt xuồng trên tim sông trước xoáy 11 m, vận tốc 3,5 m/s hướng vào tâm, thả tay tới sau mốc xoáy 10 m hoặc hết 15 s. Timeout chỉ ghi nhận hết thời gian quan sát.",
+    "scope": "Đây là kịch bản mô phỏng. Số lượt thắng không đại diện cho người chơi thật."
+  },
+  "summary": {
+    "coast": {
+      "F7": 54
+    },
+    "straight": {
+      "results": {
+        "F7": 1,
+        "F5": 17
+      },
+      "reachedFirstRest": 0,
+      "reachedFirstRestM1": 0
+    },
+    "center": {
+      "results": {
+        "F1": 6,
+        "F2": 5,
+        "F5": 6,
+        "timeout": 1
+      },
+      "reachedFirstRest": 2,
+      "reachedFirstRestM1": 2
+    },
+    "bot": {
+      "results": {
+        "win": 18
+      },
+      "reachedFirstRest": 18,
+      "reachedFirstRestM1": 3
+    }
+  },
+  "runs": [
+    {
+      "seed": 100001,
+      "level": 1,
+      "tightBends": 2,
+      "sections": [
+        {
+          "section": 0,
+          "start": 30,
+          "end": 735,
+          "encounters": 14,
+          "domino": 1,
+          "gates": 0,
+          "whirls": [
+            {
+              "s": 361,
+              "tier": null,
+              "speed": 3.15,
+              "inflow": 0.56,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.75,
+                "closest": 1.5,
+                "peakSpeed": 4.72,
+                "peakTrap": 1.2
+              }
+            }
+          ]
+        },
+        {
+          "section": 2,
+          "start": 765,
+          "end": 1470,
+          "encounters": 12,
+          "domino": 4,
+          "gates": 1,
+          "whirls": [
+            {
+              "s": 1202,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 4.27,
+                "closest": 1.49,
+                "peakSpeed": 5.86,
+                "peakTrap": 2.82
+              }
+            }
+          ]
+        }
+      ],
+      "straight": {
+        "result": "F7",
+        "seconds": 102.45,
+        "farthest": 359.56,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 48.91
+        },
+        "peakTrap": 1,
+        "rhythmHits": null,
+        "events": {
+          "sandWarn": 4,
+          "stall": 2,
+          "vortexEnter": 1
+        }
+      },
+      "center": {
+        "result": "F1",
+        "seconds": 250.92,
+        "farthest": 870.41,
+        "section": 2,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 268.07
+        },
+        "peakTrap": 0,
+        "rhythmHits": null,
+        "events": {
+          "sandWarn": 3,
+          "vortexEnter": 1,
+          "vortexLeave": 1,
+          "hit": 3,
+          "stationEnter": 1,
+          "stationLeave": 1
+        }
+      },
+      "bot": {
+        "result": "win",
+        "seconds": 437.78,
+        "farthest": 1482.44,
+        "section": 2,
+        "stars": 3,
+        "firstIncident": null,
+        "peakTrap": 0,
+        "rhythmHits": null,
+        "events": {
+          "vortexEnter": 2,
+          "vortexLeave": 2,
+          "stationEnter": 2,
+          "stationRest": 1,
+          "stationLeave": 1,
+          "gateBypass": 1
+        }
+      }
+    },
+    {
+      "seed": 100001,
+      "level": 2,
+      "tightBends": 5,
+      "sections": [
+        {
+          "section": 0,
+          "start": 30,
+          "end": 835,
+          "encounters": 15,
+          "domino": 2,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 406,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.32,
+                "closest": 1.48,
+                "peakSpeed": 5.55,
+                "peakTrap": 0.88
+              }
+            }
+          ]
+        },
+        {
+          "section": 2,
+          "start": 865,
+          "end": 1670,
+          "encounters": 14,
+          "domino": 2,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 1230,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.48,
+                "peakSpeed": 5.74,
+                "peakTrap": 1
+              }
+            }
+          ]
+        }
+      ],
+      "straight": {
+        "result": "F5",
+        "seconds": 53.8,
+        "farthest": 97.63,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 34
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 2,
+          "stall": 5
+        }
+      },
+      "center": {
+        "result": "F1",
+        "seconds": 33.88,
+        "farthest": 121.87,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 116.73
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "hit": 1
+        }
+      },
+      "bot": {
+        "result": "win",
+        "seconds": 522.88,
+        "farthest": 1682.49,
+        "section": 2,
+        "stars": 1,
+        "firstIncident": null,
+        "peakTrap": 0,
+        "events": {
+          "gateBypass": 4,
+          "vortexEnter": 2,
+          "vortexLeave": 2,
+          "stationEnter": 2,
+          "stationRest": 1,
+          "stationLeave": 1
+        }
+      }
+    },
+    {
+      "seed": 100001,
+      "level": 3,
+      "tightBends": 7,
+      "sections": [
+        {
+          "section": 0,
+          "start": 30,
+          "end": 624,
+          "encounters": 10,
+          "domino": 1,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 311,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.3,
+                "closest": 1.48,
+                "peakSpeed": 5.54,
+                "peakTrap": 0.87
+              }
+            }
+          ]
+        },
+        {
+          "section": 2,
+          "start": 654,
+          "end": 1247,
+          "encounters": 13,
+          "domino": 3,
+          "gates": 1,
+          "whirls": [
+            {
+              "s": 1016,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.48,
+                "peakSpeed": 5.72,
+                "peakTrap": 0.98
+              }
+            }
+          ]
+        },
+        {
+          "section": 4,
+          "start": 1277,
+          "end": 1870,
+          "encounters": 12,
+          "domino": 1,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 1547,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.32,
+                "closest": 1.47,
+                "peakSpeed": 5.51,
+                "peakTrap": 0.88
+              }
+            }
+          ]
+        }
+      ],
+      "straight": {
+        "result": "F5",
+        "seconds": 14.27,
+        "farthest": 39.68,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 30.19
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "stall": 2
+        }
+      },
+      "center": {
+        "result": "F2",
+        "seconds": 51.07,
+        "farthest": 177.53,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "hit",
+          "s": 177.53
+        },
+        "peakTrap": 0,
+        "events": {
+          "hit": 1,
+          "gateTouched": 1
+        }
+      },
+      "bot": {
+        "result": "win",
+        "seconds": 592.58,
+        "farthest": 1882.48,
+        "section": 4,
+        "stars": 1,
+        "firstIncident": null,
+        "peakTrap": 0,
+        "events": {
+          "gateBypass": 5,
+          "vortexEnter": 3,
+          "vortexLeave": 3,
+          "stationEnter": 3,
+          "stationRest": 1,
+          "stationLeave": 2
+        }
+      }
+    },
+    {
+      "seed": 100001,
+      "level": 4,
+      "tightBends": 9,
+      "sections": [
+        {
+          "section": 0,
+          "start": 30,
+          "end": 690,
+          "encounters": 11,
+          "domino": 1,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 341,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.49,
+                "peakSpeed": 5.73,
+                "peakTrap": 0.98
+              }
+            }
+          ]
+        },
+        {
+          "section": 2,
+          "start": 720,
+          "end": 1380,
+          "encounters": 15,
+          "domino": 2,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 1020,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.45,
+                "closest": 1.49,
+                "peakSpeed": 5.72,
+                "peakTrap": 1
+              }
+            }
+          ]
+        },
+        {
+          "section": 4,
+          "start": 1410,
+          "end": 2070,
+          "encounters": 13,
+          "domino": 2,
+          "gates": 1,
+          "whirls": [
+            {
+              "s": 1817,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.32,
+                "closest": 1.45,
+                "peakSpeed": 5.47,
+                "peakTrap": 0.88
+              }
+            }
+          ]
+        }
+      ],
+      "straight": {
+        "result": "F5",
+        "seconds": 12.8,
+        "farthest": 38.17,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 29.19
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "stall": 2
+        }
+      },
+      "center": {
+        "result": "F1",
+        "seconds": 51.77,
+        "farthest": 184.65,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 131.57
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "hit": 1,
+          "gateTouched": 1
+        }
+      },
+      "bot": {
+        "result": "win",
+        "seconds": 646.38,
+        "farthest": 2082.43,
+        "section": 4,
+        "stars": 1,
+        "firstIncident": null,
+        "peakTrap": 0,
+        "events": {
+          "gateBypass": 5,
+          "vortexEnter": 3,
+          "vortexLeave": 3,
+          "stationEnter": 3,
+          "stationRest": 1,
+          "stationLeave": 2
+        }
+      }
+    },
+    {
+      "seed": 100001,
+      "level": 5,
+      "tightBends": 11,
+      "sections": [
+        {
+          "section": 0,
+          "start": 30,
+          "end": 757,
+          "encounters": 13,
+          "domino": 2,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 371,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.49,
+                "peakSpeed": 5.71,
+                "peakTrap": 0.98
+              }
+            }
+          ]
+        },
+        {
+          "section": 2,
+          "start": 787,
+          "end": 1514,
+          "encounters": 16,
+          "domino": 2,
+          "gates": 1,
+          "whirls": [
+            {
+              "s": 1117,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.5,
+                "peakSpeed": 5.51,
+                "peakTrap": 1
+              }
+            },
+            {
+              "s": 1298,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.32,
+                "closest": 1.45,
+                "peakSpeed": 5.41,
+                "peakTrap": 0.88
+              }
+            }
+          ]
+        },
+        {
+          "section": 4,
+          "start": 1544,
+          "end": 2270,
+          "encounters": 16,
+          "domino": 3,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 1873,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.48,
+                "peakSpeed": 5.46,
+                "peakTrap": 1
+              }
+            }
+          ]
+        }
+      ],
+      "straight": {
+        "result": "F5",
+        "seconds": 12.62,
+        "farthest": 37.99,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 28.71
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "stall": 2
+        }
+      },
+      "center": {
+        "result": "F2",
+        "seconds": 21.58,
+        "farthest": 82.68,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "hit",
+          "s": 82.68
+        },
+        "peakTrap": 0,
+        "events": {
+          "hit": 1
+        }
+      },
+      "bot": {
+        "result": "win",
+        "seconds": 710.43,
+        "farthest": 2282.53,
+        "section": 4,
+        "stars": 1,
+        "firstIncident": null,
+        "peakTrap": 0,
+        "events": {
+          "gateBypass": 5,
+          "vortexEnter": 4,
+          "vortexLeave": 4,
+          "stationEnter": 3,
+          "stationRest": 1,
+          "stationLeave": 2
+        }
+      }
+    },
+    {
+      "seed": 100001,
+      "level": 6,
+      "tightBends": 13,
+      "sections": [
+        {
+          "section": 0,
+          "start": 30,
+          "end": 824,
+          "encounters": 17,
+          "domino": 3,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 401,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.49,
+                "peakSpeed": 5.71,
+                "peakTrap": 0.98
+              }
+            }
+          ]
+        },
+        {
+          "section": 2,
+          "start": 854,
+          "end": 1647,
+          "encounters": 14,
+          "domino": 3,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 1145,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.49,
+                "peakSpeed": 5.71,
+                "peakTrap": 0.98
+              }
+            },
+            {
+              "s": 1450,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.3,
+                "closest": 1.49,
+                "peakSpeed": 5.38,
+                "peakTrap": 0.87
+              }
+            }
+          ]
+        },
+        {
+          "section": 4,
+          "start": 1677,
+          "end": 2470,
+          "encounters": 19,
+          "domino": 2,
+          "gates": 1,
+          "whirls": [
+            {
+              "s": 2174,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.49,
+                "peakSpeed": 5.71,
+                "peakTrap": 0.98
+              }
+            }
+          ]
+        }
+      ],
+      "straight": {
+        "result": "F5",
+        "seconds": 12.65,
+        "farthest": 38.23,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 28.84
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "stall": 2
+        }
+      },
+      "center": {
+        "result": "F5",
+        "seconds": 40.25,
+        "farthest": 132.56,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 72.37
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "stall": 1
+        }
+      },
+      "bot": {
+        "result": "win",
+        "seconds": 764.87,
+        "farthest": 2482.83,
+        "section": 4,
+        "stars": 1,
+        "firstIncident": null,
+        "peakTrap": 0,
+        "events": {
+          "gateBypass": 5,
+          "vortexEnter": 4,
+          "vortexLeave": 4,
+          "stationEnter": 3,
+          "stationRest": 1,
+          "stationLeave": 2
+        }
+      }
+    },
+    {
+      "seed": 777123,
+      "level": 1,
+      "tightBends": 2,
+      "sections": [
+        {
+          "section": 0,
+          "start": 30,
+          "end": 735,
+          "encounters": 11,
+          "domino": 2,
+          "gates": 0,
+          "whirls": [
+            {
+              "s": 361,
+              "tier": null,
+              "speed": 3.15,
+              "inflow": 0.56,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.68,
+                "closest": 1.48,
+                "peakSpeed": 4.67,
+                "peakTrap": 1.13
+              }
+            }
+          ]
+        },
+        {
+          "section": 2,
+          "start": 765,
+          "end": 1470,
+          "encounters": 15,
+          "domino": 2,
+          "gates": 1,
+          "whirls": [
+            {
+              "s": 1202,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 4.27,
+                "closest": 1.49,
+                "peakSpeed": 5.86,
+                "peakTrap": 2.82
+              }
+            }
+          ]
+        }
+      ],
+      "straight": {
+        "result": "F5",
+        "seconds": 29.03,
+        "farthest": 97.25,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 48.91
+        },
+        "peakTrap": 0,
+        "rhythmHits": null,
+        "events": {
+          "sandWarn": 2,
+          "stall": 1
+        }
+      },
+      "center": {
+        "result": "F2",
+        "seconds": 32.18,
+        "farthest": 118.61,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "hit",
+          "s": 118.61
+        },
+        "peakTrap": 0,
+        "rhythmHits": null,
+        "events": {
+          "hit": 1
+        }
+      },
+      "bot": {
+        "result": "win",
+        "seconds": 432.88,
+        "farthest": 1482.48,
+        "section": 2,
+        "stars": 3,
+        "firstIncident": null,
+        "peakTrap": 0,
+        "rhythmHits": null,
+        "events": {
+          "vortexEnter": 2,
+          "vortexLeave": 2,
+          "stationEnter": 2,
+          "stationRest": 1,
+          "stationLeave": 1,
+          "gateBypass": 1
+        }
+      }
+    },
+    {
+      "seed": 777123,
+      "level": 2,
+      "tightBends": 5,
+      "sections": [
+        {
+          "section": 0,
+          "start": 30,
+          "end": 835,
+          "encounters": 16,
+          "domino": 2,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 406,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.32,
+                "closest": 1.48,
+                "peakSpeed": 5.55,
+                "peakTrap": 0.88
+              }
+            }
+          ]
+        },
+        {
+          "section": 2,
+          "start": 865,
+          "end": 1670,
+          "encounters": 13,
+          "domino": 2,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 1230,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.48,
+                "peakSpeed": 5.74,
+                "peakTrap": 1
+              }
+            }
+          ]
+        }
+      ],
+      "straight": {
+        "result": "F5",
+        "seconds": 62.18,
+        "farthest": 191.31,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 34
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 4,
+          "stall": 2
+        }
+      },
+      "center": {
+        "result": "F5",
+        "seconds": 49.38,
+        "farthest": 161.96,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 100.93
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 2,
+          "stall": 2
+        }
+      },
+      "bot": {
+        "result": "win",
+        "seconds": 526.73,
+        "farthest": 1682.65,
+        "section": 2,
+        "stars": 1,
+        "firstIncident": null,
+        "peakTrap": 0,
+        "events": {
+          "gateBypass": 4,
+          "vortexEnter": 2,
+          "vortexLeave": 2,
+          "stationEnter": 2,
+          "stationRest": 1,
+          "stationLeave": 1
+        }
+      }
+    },
+    {
+      "seed": 777123,
+      "level": 3,
+      "tightBends": 7,
+      "sections": [
+        {
+          "section": 0,
+          "start": 30,
+          "end": 624,
+          "encounters": 13,
+          "domino": 2,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 311,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.49,
+                "peakSpeed": 5.73,
+                "peakTrap": 0.98
+              }
+            }
+          ]
+        },
+        {
+          "section": 2,
+          "start": 654,
+          "end": 1247,
+          "encounters": 10,
+          "domino": 2,
+          "gates": 1,
+          "whirls": [
+            {
+              "s": 1016,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.48,
+                "peakSpeed": 5.72,
+                "peakTrap": 0.98
+              }
+            }
+          ]
+        },
+        {
+          "section": 4,
+          "start": 1277,
+          "end": 1870,
+          "encounters": 12,
+          "domino": 1,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 1547,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.32,
+                "closest": 1.47,
+                "peakSpeed": 5.51,
+                "peakTrap": 0.88
+              }
+            }
+          ]
+        }
+      ],
+      "straight": {
+        "result": "F5",
+        "seconds": 14.27,
+        "farthest": 39.68,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 30.19
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "stall": 2
+        }
+      },
+      "center": {
+        "result": "F5",
+        "seconds": 43.73,
+        "farthest": 139.5,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 70.93
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 2,
+          "stall": 2
+        }
+      },
+      "bot": {
+        "result": "win",
+        "seconds": 595.82,
+        "farthest": 1882.43,
+        "section": 4,
+        "stars": 1,
+        "firstIncident": null,
+        "peakTrap": 0,
+        "events": {
+          "gateBypass": 5,
+          "vortexEnter": 3,
+          "vortexLeave": 3,
+          "stationEnter": 3,
+          "stationRest": 1,
+          "stationLeave": 2
+        }
+      }
+    },
+    {
+      "seed": 777123,
+      "level": 4,
+      "tightBends": 9,
+      "sections": [
+        {
+          "section": 0,
+          "start": 30,
+          "end": 690,
+          "encounters": 12,
+          "domino": 2,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 341,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.48,
+                "closest": 1.49,
+                "peakSpeed": 5.66,
+                "peakTrap": 1.05
+              }
+            }
+          ]
+        },
+        {
+          "section": 2,
+          "start": 720,
+          "end": 1380,
+          "encounters": 14,
+          "domino": 1,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 1020,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.48,
+                "peakSpeed": 5.72,
+                "peakTrap": 0.98
+              }
+            }
+          ]
+        },
+        {
+          "section": 4,
+          "start": 1410,
+          "end": 2070,
+          "encounters": 14,
+          "domino": 3,
+          "gates": 1,
+          "whirls": [
+            {
+              "s": 1817,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.32,
+                "closest": 1.45,
+                "peakSpeed": 5.47,
+                "peakTrap": 0.88
+              }
+            }
+          ]
+        }
+      ],
+      "straight": {
+        "result": "F5",
+        "seconds": 12.8,
+        "farthest": 38.17,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 29.19
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "stall": 2
+        }
+      },
+      "center": {
+        "result": "F1",
+        "seconds": 51.4,
+        "farthest": 184.52,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 74.17
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "hit": 1,
+          "gateTouched": 1
+        }
+      },
+      "bot": {
+        "result": "win",
+        "seconds": 654.03,
+        "farthest": 2082.46,
+        "section": 4,
+        "stars": 1,
+        "firstIncident": null,
+        "peakTrap": 0,
+        "events": {
+          "gateBypass": 5,
+          "vortexEnter": 3,
+          "vortexLeave": 3,
+          "stationEnter": 3,
+          "stationRest": 1,
+          "stationLeave": 2
+        }
+      }
+    },
+    {
+      "seed": 777123,
+      "level": 5,
+      "tightBends": 11,
+      "sections": [
+        {
+          "section": 0,
+          "start": 30,
+          "end": 757,
+          "encounters": 15,
+          "domino": 2,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 371,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.49,
+                "peakSpeed": 5.71,
+                "peakTrap": 0.98
+              }
+            }
+          ]
+        },
+        {
+          "section": 2,
+          "start": 787,
+          "end": 1514,
+          "encounters": 16,
+          "domino": 2,
+          "gates": 1,
+          "whirls": [
+            {
+              "s": 1117,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.45,
+                "closest": 1.49,
+                "peakSpeed": 5.55,
+                "peakTrap": 1.02
+              }
+            },
+            {
+              "s": 1298,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.32,
+                "closest": 1.45,
+                "peakSpeed": 5.41,
+                "peakTrap": 0.88
+              }
+            }
+          ]
+        },
+        {
+          "section": 4,
+          "start": 1544,
+          "end": 2270,
+          "encounters": 16,
+          "domino": 2,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 1873,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.48,
+                "peakSpeed": 5.46,
+                "peakTrap": 1
+              }
+            }
+          ]
+        }
+      ],
+      "straight": {
+        "result": "F5",
+        "seconds": 12.62,
+        "farthest": 37.99,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 28.71
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "stall": 2
+        }
+      },
+      "center": {
+        "result": "F5",
+        "seconds": 23.42,
+        "farthest": 80.21,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 73.39
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "stall": 1
+        }
+      },
+      "bot": {
+        "result": "win",
+        "seconds": 713.37,
+        "farthest": 2282.68,
+        "section": 4,
+        "stars": 1,
+        "firstIncident": null,
+        "peakTrap": 0,
+        "events": {
+          "gateBypass": 5,
+          "vortexEnter": 4,
+          "vortexLeave": 4,
+          "stationEnter": 3,
+          "stationRest": 1,
+          "stationLeave": 2
+        }
+      }
+    },
+    {
+      "seed": 777123,
+      "level": 6,
+      "tightBends": 13,
+      "sections": [
+        {
+          "section": 0,
+          "start": 30,
+          "end": 824,
+          "encounters": 15,
+          "domino": 3,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 401,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.49,
+                "peakSpeed": 5.71,
+                "peakTrap": 0.98
+              }
+            }
+          ]
+        },
+        {
+          "section": 2,
+          "start": 854,
+          "end": 1647,
+          "encounters": 17,
+          "domino": 3,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 1145,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.42,
+                "closest": 1.48,
+                "peakSpeed": 5.75,
+                "peakTrap": 0.97
+              }
+            },
+            {
+              "s": 1450,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.52,
+                "closest": 1.5,
+                "peakSpeed": 5.81,
+                "peakTrap": 1.05
+              }
+            }
+          ]
+        },
+        {
+          "section": 4,
+          "start": 1677,
+          "end": 2470,
+          "encounters": 19,
+          "domino": 3,
+          "gates": 1,
+          "whirls": [
+            {
+              "s": 2174,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.48,
+                "peakSpeed": 5.44,
+                "peakTrap": 1
+              }
+            }
+          ]
+        }
+      ],
+      "straight": {
+        "result": "F5",
+        "seconds": 12.65,
+        "farthest": 38.23,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 28.84
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "stall": 2
+        }
+      },
+      "center": {
+        "result": "F1",
+        "seconds": 57.75,
+        "farthest": 200.53,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "hit",
+          "s": 200.53
+        },
+        "peakTrap": 0,
+        "events": {
+          "hit": 1,
+          "gateTouched": 1
+        }
+      },
+      "bot": {
+        "result": "win",
+        "seconds": 768.68,
+        "farthest": 2482.38,
+        "section": 4,
+        "stars": 1,
+        "firstIncident": null,
+        "peakTrap": 0,
+        "events": {
+          "gateBypass": 5,
+          "vortexEnter": 4,
+          "vortexLeave": 4,
+          "stationEnter": 3,
+          "stationRest": 1,
+          "stationLeave": 2
+        }
+      }
+    },
+    {
+      "seed": 20261223,
+      "level": 1,
+      "tightBends": 2,
+      "sections": [
+        {
+          "section": 0,
+          "start": 30,
+          "end": 735,
+          "encounters": 12,
+          "domino": 2,
+          "gates": 0,
+          "whirls": [
+            {
+              "s": 361,
+              "tier": null,
+              "speed": 3.15,
+              "inflow": 0.56,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.75,
+                "closest": 1.5,
+                "peakSpeed": 4.72,
+                "peakTrap": 1.2
+              }
+            }
+          ]
+        },
+        {
+          "section": 2,
+          "start": 765,
+          "end": 1470,
+          "encounters": 14,
+          "domino": 2,
+          "gates": 1,
+          "whirls": [
+            {
+              "s": 1202,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.42,
+                "closest": 1.49,
+                "peakSpeed": 5.75,
+                "peakTrap": 0.98
+              }
+            }
+          ]
+        }
+      ],
+      "straight": {
+        "result": "F5",
+        "seconds": 29.07,
+        "farthest": 98.2,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 48.91
+        },
+        "peakTrap": 0,
+        "rhythmHits": null,
+        "events": {
+          "sandWarn": 2,
+          "stall": 1
+        }
+      },
+      "center": {
+        "result": "F5",
+        "seconds": 258.55,
+        "farthest": 883.07,
+        "section": 2,
+        "stars": 0,
+        "firstIncident": {
+          "type": "hit",
+          "s": 122.1
+        },
+        "peakTrap": 0,
+        "rhythmHits": null,
+        "events": {
+          "hit": 3,
+          "vortexEnter": 1,
+          "vortexLeave": 1,
+          "stationEnter": 1,
+          "stationLeave": 1,
+          "sandWarn": 1,
+          "stall": 1
+        }
+      },
+      "bot": {
+        "result": "win",
+        "seconds": 435.93,
+        "farthest": 1482.5,
+        "section": 2,
+        "stars": 3,
+        "firstIncident": null,
+        "peakTrap": 0,
+        "rhythmHits": null,
+        "events": {
+          "vortexEnter": 2,
+          "vortexLeave": 2,
+          "stationEnter": 2,
+          "stationRest": 1,
+          "stationLeave": 1,
+          "gateBypass": 1
+        }
+      }
+    },
+    {
+      "seed": 20261223,
+      "level": 2,
+      "tightBends": 5,
+      "sections": [
+        {
+          "section": 0,
+          "start": 30,
+          "end": 835,
+          "encounters": 13,
+          "domino": 4,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 406,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.48,
+                "peakSpeed": 5.74,
+                "peakTrap": 1
+              }
+            }
+          ]
+        },
+        {
+          "section": 2,
+          "start": 865,
+          "end": 1670,
+          "encounters": 16,
+          "domino": 2,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 1230,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.48,
+                "peakSpeed": 5.74,
+                "peakTrap": 1
+              }
+            }
+          ]
+        }
+      ],
+      "straight": {
+        "result": "F5",
+        "seconds": 29.97,
+        "farthest": 93.79,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 34
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 2,
+          "stall": 2
+        }
+      },
+      "center": {
+        "result": "timeout",
+        "seconds": 1500,
+        "farthest": 125.38,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 117.54
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "stall": 432
+        }
+      },
+      "bot": {
+        "result": "win",
+        "seconds": 527.4,
+        "farthest": 1682.57,
+        "section": 2,
+        "stars": 1,
+        "firstIncident": null,
+        "peakTrap": 0,
+        "events": {
+          "gateBypass": 4,
+          "vortexEnter": 2,
+          "vortexLeave": 2,
+          "stationEnter": 2,
+          "stationRest": 1,
+          "stationLeave": 1
+        }
+      }
+    },
+    {
+      "seed": 20261223,
+      "level": 3,
+      "tightBends": 7,
+      "sections": [
+        {
+          "section": 0,
+          "start": 30,
+          "end": 624,
+          "encounters": 12,
+          "domino": 1,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 311,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.49,
+                "peakSpeed": 5.73,
+                "peakTrap": 0.98
+              }
+            }
+          ]
+        },
+        {
+          "section": 2,
+          "start": 654,
+          "end": 1247,
+          "encounters": 9,
+          "domino": 3,
+          "gates": 1,
+          "whirls": [
+            {
+              "s": 1016,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.48,
+                "peakSpeed": 5.72,
+                "peakTrap": 0.98
+              }
+            }
+          ]
+        },
+        {
+          "section": 4,
+          "start": 1277,
+          "end": 1870,
+          "encounters": 12,
+          "domino": 1,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 1547,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.32,
+                "closest": 1.47,
+                "peakSpeed": 5.51,
+                "peakTrap": 0.88
+              }
+            }
+          ]
+        }
+      ],
+      "straight": {
+        "result": "F5",
+        "seconds": 14.27,
+        "farthest": 39.68,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 30.19
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "stall": 2
+        }
+      },
+      "center": {
+        "result": "F2",
+        "seconds": 54.97,
+        "farthest": 189.54,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 71.11
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 2,
+          "hit": 1,
+          "gateTouched": 1
+        }
+      },
+      "bot": {
+        "result": "win",
+        "seconds": 597.65,
+        "farthest": 1882.69,
+        "section": 4,
+        "stars": 1,
+        "firstIncident": null,
+        "peakTrap": 0,
+        "events": {
+          "gateBypass": 5,
+          "vortexEnter": 3,
+          "vortexLeave": 3,
+          "stationEnter": 3,
+          "stationRest": 1,
+          "stationLeave": 2
+        }
+      }
+    },
+    {
+      "seed": 20261223,
+      "level": 4,
+      "tightBends": 9,
+      "sections": [
+        {
+          "section": 0,
+          "start": 30,
+          "end": 690,
+          "encounters": 14,
+          "domino": 1,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 341,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.48,
+                "closest": 1.49,
+                "peakSpeed": 5.66,
+                "peakTrap": 1.05
+              }
+            }
+          ]
+        },
+        {
+          "section": 2,
+          "start": 720,
+          "end": 1380,
+          "encounters": 13,
+          "domino": 1,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 1020,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.47,
+                "closest": 1.5,
+                "peakSpeed": 5.61,
+                "peakTrap": 1.03
+              }
+            }
+          ]
+        },
+        {
+          "section": 4,
+          "start": 1410,
+          "end": 2070,
+          "encounters": 13,
+          "domino": 3,
+          "gates": 1,
+          "whirls": [
+            {
+              "s": 1817,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.3,
+                "closest": 1.45,
+                "peakSpeed": 5.48,
+                "peakTrap": 0.87
+              }
+            }
+          ]
+        }
+      ],
+      "straight": {
+        "result": "F5",
+        "seconds": 12.8,
+        "farthest": 38.17,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 29.19
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "stall": 2
+        }
+      },
+      "center": {
+        "result": "F1",
+        "seconds": 21.1,
+        "farthest": 82.49,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 73.33
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "hit": 1
+        }
+      },
+      "bot": {
+        "result": "win",
+        "seconds": 653.42,
+        "farthest": 2082.37,
+        "section": 4,
+        "stars": 1,
+        "firstIncident": null,
+        "peakTrap": 0,
+        "events": {
+          "gateBypass": 5,
+          "vortexEnter": 3,
+          "vortexLeave": 3,
+          "stationEnter": 3,
+          "stationRest": 1,
+          "stationLeave": 2
+        }
+      }
+    },
+    {
+      "seed": 20261223,
+      "level": 5,
+      "tightBends": 11,
+      "sections": [
+        {
+          "section": 0,
+          "start": 30,
+          "end": 757,
+          "encounters": 14,
+          "domino": 1,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 371,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.32,
+                "closest": 1.45,
+                "peakSpeed": 5.42,
+                "peakTrap": 0.88
+              }
+            }
+          ]
+        },
+        {
+          "section": 2,
+          "start": 787,
+          "end": 1514,
+          "encounters": 16,
+          "domino": 3,
+          "gates": 1,
+          "whirls": [
+            {
+              "s": 1117,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.45,
+                "closest": 1.49,
+                "peakSpeed": 5.55,
+                "peakTrap": 1.02
+              }
+            },
+            {
+              "s": 1298,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.32,
+                "closest": 1.45,
+                "peakSpeed": 5.41,
+                "peakTrap": 0.88
+              }
+            }
+          ]
+        },
+        {
+          "section": 4,
+          "start": 1544,
+          "end": 2270,
+          "encounters": 15,
+          "domino": 2,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 1873,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.48,
+                "peakSpeed": 5.46,
+                "peakTrap": 1
+              }
+            }
+          ]
+        }
+      ],
+      "straight": {
+        "result": "F5",
+        "seconds": 12.62,
+        "farthest": 37.99,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 28.71
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "stall": 2
+        }
+      },
+      "center": {
+        "result": "F5",
+        "seconds": 23.27,
+        "farthest": 79.64,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 72.97
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "stall": 1
+        }
+      },
+      "bot": {
+        "result": "win",
+        "seconds": 700.7,
+        "farthest": 2282.68,
+        "section": 4,
+        "stars": 1,
+        "firstIncident": null,
+        "peakTrap": 0,
+        "events": {
+          "gateBypass": 5,
+          "vortexEnter": 4,
+          "vortexLeave": 4,
+          "stationEnter": 3,
+          "stationRest": 1,
+          "stationLeave": 2
+        }
+      }
+    },
+    {
+      "seed": 20261223,
+      "level": 6,
+      "tightBends": 13,
+      "sections": [
+        {
+          "section": 0,
+          "start": 30,
+          "end": 824,
+          "encounters": 18,
+          "domino": 2,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 401,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.35,
+                "closest": 1.46,
+                "peakSpeed": 5.19,
+                "peakTrap": 0.93
+              }
+            }
+          ]
+        },
+        {
+          "section": 2,
+          "start": 854,
+          "end": 1647,
+          "encounters": 15,
+          "domino": 3,
+          "gates": 2,
+          "whirls": [
+            {
+              "s": 1145,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 4.38,
+                "closest": 1.48,
+                "peakSpeed": 5.93,
+                "peakTrap": 2.9
+              }
+            },
+            {
+              "s": 1450,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.3,
+                "closest": 1.49,
+                "peakSpeed": 5.38,
+                "peakTrap": 0.87
+              }
+            }
+          ]
+        },
+        {
+          "section": 4,
+          "start": 1677,
+          "end": 2470,
+          "encounters": 18,
+          "domino": 3,
+          "gates": 1,
+          "whirls": [
+            {
+              "s": 2174,
+              "tier": null,
+              "speed": 4.2,
+              "inflow": 1.12,
+              "limit": 8,
+              "grace": 0,
+              "coast": {
+                "result": "F7",
+                "seconds": 2.43,
+                "closest": 1.49,
+                "peakSpeed": 5.72,
+                "peakTrap": 0.98
+              }
+            }
+          ]
+        }
+      ],
+      "straight": {
+        "result": "F5",
+        "seconds": 12.65,
+        "farthest": 38.23,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 28.84
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "stall": 2
+        }
+      },
+      "center": {
+        "result": "F2",
+        "seconds": 60.45,
+        "farthest": 212.53,
+        "section": 0,
+        "stars": 0,
+        "firstIncident": {
+          "type": "sandWarn",
+          "s": 147.99
+        },
+        "peakTrap": 0,
+        "events": {
+          "sandWarn": 1,
+          "hit": 2,
+          "gateTouched": 1
+        }
+      },
+      "bot": {
+        "result": "win",
+        "seconds": 769.25,
+        "farthest": 2482.47,
+        "section": 4,
+        "stars": 1,
+        "firstIncident": null,
+        "peakTrap": 0,
+        "events": {
+          "gateBypass": 5,
+          "vortexEnter": 4,
+          "vortexLeave": 4,
+          "stationEnter": 3,
+          "stationRest": 1,
+          "stationLeave": 2
+        }
+      }
+    }
+  ]
+}

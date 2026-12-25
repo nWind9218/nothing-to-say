@@ -147,8 +147,9 @@ export function createCrew(files) {
   return {
     root, clips, anchors, meshes: drawn, track,
     pose(state, clock, cut = false, crash = null, stage = null) {
-      act(state, clock, cut, crash, stage);
+      const contact = act(state, clock, cut, crash, stage);
       for (const f of apply) f();
+      return contact;
     },
     /** Biên dịch sẵn mọi nét mặt và bàn tay, để lần đổi đầu tiên không bị khuyết. */
     async warm() {

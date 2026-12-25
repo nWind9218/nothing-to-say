@@ -14,14 +14,17 @@
  * Gói cảnh viết cho hệ trục tay trái, game vẽ tay phải. Dữ liệu màn vì thế được
  * soi gương trước khi đưa vào gói (`flip`): bờ trái của game là y âm của gói.
  */
+import { arrange, riverSamples } from './riverplan.mjs';
+import { VORTEX } from '../src/game/encounters.mjs';
+import { floatMotion, flexNet, waterContact } from './float-contact.mjs';
 const { abs, min, max, sin, cos, hypot, floor, ceil, PI } = Math;
 const B = globalThis.BABYLON, NTS = globalThis.NTS;
 const { hex, clamp, smooth, lerp, rng, noise2 } = NTS.util;
 const MAP = 'rach-dua-ben-tre';
 const FACE = 0x20000000;                                    // lớp vẽ riêng của khung mặt Khoa, trùng web/world.mjs
-const TILE = 48, STEP = 1.5, REACH = 62, PIECE = 40;
+const TILE = 48, REACH = 62, PIECE = 40;
 const AHEAD = 190, BEHIND = 50, STOCK = (navigator.deviceMemory ?? 8) >= 8 ? 2700 : 760, PASSED = 130;   // STOCK: dựng sẵn lúc rảnh, máy từ 8 GB thì trọn màn
-const SIM = new Set(['log', 'buffalo', 'ducks']);          // chạy theo giờ mô phỏng, khớp chỗ va chạm
+const SIM = new Set(['log', 'buffalo', 'ducks', 'hyacinth', 'net', 'raft', 'softGate', 'vortex']);
 
 const SWAP = { left: 'right', right: 'left', 'left-right': 'right-left', 'right-left': 'left-right' };
 /** Soi gương một vật của dữ liệu màn qua trục sông. */
@@ -46,8 +49,22 @@ export function createJourney(scene, camera, bypass) {
     width: s => 2 * game.half(s),
     at(s, y, h) { const p = water.path(s); return new B.Vector3(p.x - y * cos(p.a), h || 0, p.z + y * sin(p.a)); },
   };
-  const cfg = Object.assign(def.config(open()), { scene, camera, bare: true, mirrored: true, river: water });
+  const cfg = Object.assign(def.config(open()), { scene, camera, bare: true, mirrored: true, river: water, riverFlow: true });
   const k = new NTS.Kit(cfg), L = k.T.land;
+  let boat = null;
+  let motions = new WeakMap();
+  const ripple = (x, y, power) => surface.hit(x, y, power, game.current(x, y, k.boatS));
+  const impact = (x, y, speed) => { if (game && speed > 0) ripple(x, y, min(1.25, .28 + .28 * speed)); };
+  k.flexNet = o => { const move = flexNet(o, ripple); return () => move(boat); };
+  k.floatAside = (root, node, discs, x = 0, z = 0, body = node) => {
+    if (!boat) return;
+    if (!motions.has(node)) motions.set(node, floatMotion(root.metadata.type));
+    const shift = motions.get(node)(boat, root, discs, ripple);
+    node.position.x = x + shift.x;
+    node.position.z = z + shift.z;
+    body.position.y += shift.lift;
+    body.rotation.z += shift.roll;
+  };
   const paint = part => def.config(open(part)).build(k);
   k.boatNode = { position: new B.Vector3() }; k.boatS = 0; k.obs = []; k._statics = [];
   // Nắng của gói chiếu chéo theo dòng; quay theo hướng sông lúc xuất phát.
@@ -57,6 +74,7 @@ export function createJourney(scene, camera, bypass) {
   Object.assign(look, { contrast: post.contrast, exposure: post.exposure, toneMappingEnabled: false, colorCurves: curves, colorCurvesEnabled: true });
 
   const soil = k._landMat(), sea = k._waterMat();
+  const surface = waterContact(B, sea);
   if (k.mirror?.renderList) k.mirror.activeCamera = camera;
   k.waterMesh = { alphaIndex: 0 };
   const field = hex(L.field), plain = B.MeshBuilder.CreateGround('far', { width: 1600, height: 1600 }, scene);
@@ -113,44 +131,29 @@ export function createJourney(scene, camera, bypass) {
     }
     for (let b = 0; b < TILE; b++) for (let a = 0; a < TILE; a++) { const u = b * N + a; ind.push(u, u + 1, u + N, u + 1, u + N + 1, u + N); }
     t.land = mesh('land', { positions: at, indices: ind, normals: nor, colors: col, uvs: uv }, { name: 'ledge', data: led }, 2, soil);
-    const wp = [], wn = [], wr = [], wi = [], seen = new Map();
-    const id = (a, b) => { const u = b * W + a; if (!seen.has(u)) { seen.set(u, wp.length / 3); wp.push(t.x0 + a, 0, t.z0 + b); wn.push(0, 1, 0); wr.push(t.S[u], t.Y[u], t.D[u]); } return seen.get(u); };
+    const wp = [], wn = [], wr = [], wi = [], flow = [], seen = new Map();
+    const id = (a, b) => {
+      const u = b * W + a;
+      if (!seen.has(u)) {
+        const x = t.x0 + a, z = t.z0 + b, { s, n, a: angle } = game.project(x, -z, t.S[u]);
+        seen.set(u, wp.length / 3); wp.push(x, 0, z); wn.push(0, 1, 0); wr.push(s, -n, t.D[u]);
+        // Chỉ lấy mẫu lúc dựng ô. Vệt bọt dùng hệ (s, -n), kể cả khi đi qua cua hoặc bị hút vào xoáy.
+        const [vx, vy] = game.current(x, -z, s), c = cos(angle), d = sin(angle);
+        const stretch = max(.35, 1 - game.curvature(s) * n);
+        flow.push((vx * c + vy * d) / stretch, vx * d - vy * c, game.depth(s, n));
+      }
+      return seen.get(u);
+    };
     for (let b = 1; b < N; b += 2) for (let a = 1; a < N; a += 2) {
       const u = b * W + a; if (min(t.D[u], t.D[u + 2], t.D[u + 2 * W], t.D[u + 2 * W + 2]) > 3.2) continue;
       const p = id(a, b), q = id(a + 2, b), r = id(a, b + 2), s = id(a + 2, b + 2); wi.push(p, q, r, q, s, r);
     }
-    if (wi.length) { t.water = mesh('water', { positions: wp, indices: wi, normals: wn }, { name: 'river', data: wr }, 3, sea); t.water.alphaIndex = 0; }
+    if (wi.length) {
+      t.water = mesh('water', { positions: wp, indices: wi, normals: wn }, { name: 'river', data: wr }, 3, sea);
+      t.water.setVerticesData('riverFlow', flow, false, 3); t.water.alphaIndex = 0;
+    }
   }
 
-  // ---- Sơ đồ bến và cầu: nhịp lấy từ ba chặng dựng tay của gói ----
-  const ROOM = { nha: 7, lokeo: 9, be: 6, xo: 9, quan: 8, nuidua: 9 };
-  function arrange() {
-    const rnd = rng(level.id * 7919 + (level.seed | 0) + 17), chua = [], ben = [], cau = [], shut = [], low = [];
-    const bank = f => f.mirror === 'left-right' ? 1 : -1;
-    for (const z of game.zones) { chua.push(['', z.start + 15, 1, 18]); low.push([z.start - 5, z.end + 5]); }
-    for (const f of features) {
-      if (f.type === 'pipe') chua.push(['', f.s, f.side === 'left' ? 1 : -1, 9]);
-      if (f.type === 'gate') { shut.push([f.params.branchStart - 6, f.params.branchEnd + 6, bank(f)]); low.push([f.params.branchStart - 4, f.params.branchEnd + 4]); }
-      if (f.type === 'rapid') low.push([f.s - 8, f.end + 8]);
-    }
-    const dry = (s, side, out) => { const p = water.at(s, side * (water.width(s) / 2 + out)); let d = 99; for (const q of samples) if (abs(q[3] - s) < 60) d = min(d, hypot(p.x - q[0], p.z - q[1]) - q[2]); return d > out - 1.6; };
-    const fits = (kind, s, side) => {
-      const r = ROOM[kind]; if (s < 40 || s > level.length - 40) return false;
-      if ([...ben, ...chua].some(q => q[2] === side && abs(q[1] - s) < q[3] + r + 2)) return false;
-      if (shut.some(q => q[2] === side && s + r > q[0] && s - r < q[1])) return false;
-      return [-r, 0, r].every(d => dry(s + d, side, 3) && dry(s + d, side, 10));
-    };
-    let bag = [], side = rnd() < .5 ? 1 : -1;
-    for (let s = 44; s < level.length - 40;) {
-      if (!bag.length) bag = ['nha', 'lokeo', 'be', 'xo', 'nha', 'quan', 'nuidua'].map(x => [rnd(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-      const kind = bag[0], sd = fits(kind, s, side) ? side : fits(kind, s, -side) ? -side : 0;
-      if (!sd) { s += 4; continue; }
-      bag.shift(); ben.push([kind, s, sd, ROOM[kind]]); side = rnd() < .75 ? -sd : sd; s += 12 + 20 * rnd();
-    }
-    for (let s = 80 + 60 * rnd(); s < level.length - 40;) { if (low.some(q => s > q[0] && s < q[1])) { s += 6; continue; } cau.push(s); s += 90 + 130 * rnd(); }
-    const culao = features.filter(f => f.type === 'gate').map(f => ({ side: bank(f), from: f.params.branchStart + 4, to: f.params.branchEnd - 4 }));
-    return { ben, cau, chua, culao };
-  }
 
   // ---- Từng đoạn 40 m: mỗi việc nhỏ một lần chạy ----
   const LISTS = ['ticks', '_casters', 'obs', '_statics', '_batch', 'holes'], times = [];
@@ -214,7 +217,32 @@ export function createJourney(scene, camera, bypass) {
     }
     k._casters = k._casters.filter(m => !m.isDisposed());
   }
-  const LOOSE = new Set(['ducks', 'buffalo']);              // cử động theo mô phỏng, chạy thử không thấy hết
+  /** Cắm biển trên cù lao, nhìn từ xuồng. Dùng cổng gốc của game nên n dương chỉ sang trái. */
+  function branchSign(gate) {
+    const s = gate.s + 2, { n, slope } = bypass(gate, s), side = -Math.sign(n);
+    const bank = game.half(s), inner = abs(n) - (gate.params.branchWidth || 6) * hypot(1, slope) / 2;
+    const y = side * (bank + inner) / 2, width = min(3.16, inner - bank - .6);
+    if (width < 1) return;
+    const pt = water.at(s, y), root = k.node(s, y, k.ground(pt.x, pt.z));
+    root.name = 'Lối vòng';
+    const signs = k._bien ??= {}, tex = signs['vong' + side] ??= k.canvasTex(512, 192, (c, w, h) => {
+      c.fillStyle = '#095950'; c.fillRect(0, 0, w, h);
+      c.strokeStyle = c.fillStyle = '#fff2c6'; c.lineWidth = 7; c.strokeRect(8, 8, w - 16, h - 16);
+      c.font = '900 110px Arial, sans-serif'; c.textAlign = 'center';
+      c.fillText('VÒNG', w / 2 - side * 69, 139, 306);
+      c.translate(w / 2 + side * 163, h / 2); c.scale(side, 1);
+      c.strokeStyle = '#ffda5a'; c.lineWidth = 24; c.lineCap = c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(-49, 0); c.lineTo(47, 0); c.moveTo(-2, -48); c.lineTo(47, 0); c.lineTo(-2, 48); c.stroke();
+    });
+    k.cyl(root, '#d9ae61', [0, 1.45, 0], .12, .085, 3.8, { seg: 8 });
+    for (const h of [1.95, 2.26]) k.cyl(root, '#145f56', [0, h, 0], .115, .115, .12, { seg: 8 });
+    k.box(root, '#935c34', [0, 3.2, 0], [width, 1.24, .16], { round: .07 });
+    k.pic(root, tex, [0, 3.2, -.09], [width - .08, 1.16], { glow: .4 });
+    k.cast(root); weld([root], []);
+  }
+  const LOOSE = new Set(['ducks', 'buffalo', 'softGate', 'net']); // cử động theo mô phỏng, chạy thử không thấy hết
+  // Gán thời tiết theo giữa vùng để khi vào ngay cuối cơn mưa 88 m, đoạn dựng nó vẫn ở trong BEHIND.
+  const WEATHER = new Set(['rain', 'wind', 'waves']);
   function piece(i) {
     const from = i * PIECE, to = from + PIECE, p = { from, to, ticks: [], _casters: [], obs: [], _statics: [], _batch: {}, holes: [], roots: [], on: false, done: false, jobs: [] };
     const near = list => list.filter(q => q[1] > from - 40 && q[1] < to + 40), here = s => s >= from && s < to;
@@ -228,9 +256,14 @@ export function createJourney(scene, camera, bypass) {
     const wild = { from, to, cau: plan.cau, chua: near([...plan.ben, ...plan.chua]), culao: plan.culao }, strip = (box.x1 - box.x0) / 4;
     for (let i = 0; i < 4; i++) job('rừng', () => paint({ ...wild, part: 'rung', box: { ...box, x0: box.x0 + i * strip, x1: box.x0 + (i + 1) * strip } }));
     job('ven bờ', () => paint({ ...wild, part: 'ven', box }));
+    for (const [name, s, side] of plan.landmarks) if (here(s)) job('xóm', () => {
+      const q = k.bank(s, side, 6.5);
+      k.put(name, q.x, q.h - .04, q.z, q.yaw, 1);
+    });
     for (const q of plan.ben) if (here(q[1])) still('bến ' + q[0], { part: 'ben', from, to, ben: [q] });
     for (const s of plan.cau) if (here(s)) still('cầu', { part: 'ben', from, to, cau: [s] });
-    for (const f of features) if (here(f.s)) job(f.type, () => { const root = k.addObstacle(f.type, 0, f); if (!root) return; root.metadata.id = f.id; if (!LOOSE.has(f.type)) weld([root], [k.ticks.at(-1)]); });
+    for (const gate of game.gates) if (here(gate.s)) job('lối vòng', () => branchSign(gate));
+    for (const f of features) if (here(WEATHER.has(f.type) ? (f.s + f.end) / 2 : f.s)) job(f.type, () => { const root = k.addObstacle(f.type, 0, f); if (!root) return; root.metadata.id = f.id; if (!LOOSE.has(f.type)) weld([root], [k.ticks.at(-1)]); });
     for (const z of game.zones) if (here(z.start)) job('trạm', () => weld([k.addObstacle('rest', 0, { type: 'rest', s: z.start, end: z.end, side: 'left', params: { kind: z.kind } })], [k.ticks.at(-1)]));
     p.jobs.push(timed('đặt', () => { p.plants = plants(p._batch); p._batch = {}; }));
     p.jobs.push(() => { p.done = true; stale = true; });
@@ -310,6 +343,8 @@ export function createJourney(scene, camera, bypass) {
     for (const t of o.tiles.values()) { t.land?.dispose(); t.water?.dispose(); }
   }
   function build(next, river) {
+    motions = new WeakMap();
+    surface.reset();
     const id = name(next);
     if (id === key) { game = river; return; }
     if (spare?.key === id) { const old = pack(); use(spare); spare = null; game = river; clear(old); }
@@ -325,15 +360,25 @@ export function createJourney(scene, camera, bypass) {
   /** Trải trục sông của một màn: mẫu khoảng cách, ô đất, chỗ đặt bến và cầu. */
   function chart(next, river) {
     game = river; key = name(next); level = next; features = next.features.map(flip);
+    // Trục z của cảnh bằng -y của mô phỏng, nên cần đảo chiều quay đúng một lần.
+    for (const w of river.whirls) {
+      const f = features.find(item => item.id === w.id);
+      f.radius = VORTEX.pull;
+      Object.assign(f.params, { tier: w.tier, turn: -w.spin, maxSwirl: w.speed, suctionSpeed: w.inflow,
+        peakRadius: VORTEX.peak, trapRadius: VORTEX.trap, coreRadius: VORTEX.core });
+    }
+    for (const marker of river.targets) {
+      const f = features.find(item => item.id === marker.id);
+      f.params.rhythm = marker;
+    }
     if (!base.length) found();
     pieces = new Map(); tiles = new Map(); spans = new Map(); samples = [];
-    for (let s = -75; s <= next.length + 150; s += STEP) { const p = water.path(s); samples.push([p.x, p.z, water.width(s) / 2, s, p.a]); }
-    for (const g of next.features) if (g.type === 'gate' && g.params.branchStart) for (let s = g.params.branchStart; s <= g.params.branchEnd; s += .75) { const q = water.at(s, -bypass(g, s).n); samples.push([q.x, q.z, (g.params.branchWidth || 6) / 2, s, water.path(s).a, 1]); }
+    samples = riverSamples(next, river, bypass);
     // Mỗi ô đất cần có mặt khi xuồng ở quãng sông nào.
     for (const q of samples) for (let a = floor((q[0] - REACH) / TILE); a <= floor((q[0] + REACH) / TILE); a++) for (let b = floor((q[1] - REACH) / TILE); b <= floor((q[1] + REACH) / TILE); b++) {
       const w = spans.get(a + ',' + b); if (w) { w[2] = min(w[2], q[3]); w[3] = max(w[3], q[3]); } else spans.set(a + ',' + b, [a, b, q[3], q[3]]);
     }
-    plan = arrange();
+    plan = arrange(next, river, samples, def.legs, rng);
   }
 
   /** Việc còn thiếu gần xuồng nhất, hoặc null. */
@@ -376,7 +421,7 @@ export function createJourney(scene, camera, bypass) {
     for (const [id, w] of spans) if (w[3] < s - PASSED && tiles.has(id)) { const t = tiles.get(id); t.land?.dispose(); t.water?.dispose(); tiles.delete(id); }
   }
 
-  function update(view, dt, clock) {
+  function update(view, dt, clock, turn = 0) {
     const { s } = view;
     if (stale) gather();
     k.time = clock; k.boatS = s; k.boatNode.position.set(view.x, 0, -view.y); plain.position.x = view.x; plain.position.z = -view.y;
@@ -384,16 +429,20 @@ export function createJourney(scene, camera, bypass) {
       cull = 0; forget(s); if (stale) gather(); cull = 0; k._cull(); if (scene.shadowsEnabled) k.shadow.getShadowMap().renderList.push(...woods); k.mirror?.renderList?.push(...woods);
       for (const p of pieces.values()) { const on = p.done && p.from < s + 200 && p.to > s - 50; p.on = on; const close = on && p.from < s + 95; for (const r of p.roots) if (!r.metadata?.type && !r.isDisposed()) r.setEnabled(r.name === 'g' ? close : on); }   // 'g': người, thuyền, đồ phơi ở bến
       for (const [id, w] of spans) { const t = tiles.get(id); if (t?.land) { const on = w[2] < s + 215 && w[3] > s - BEHIND; t.land.setEnabled(on); t.water?.setEnabled(on); } }
-      beats = [...base]; for (const p of pieces.values()) if (p.on) beats.push(...p.ticks);
+      beats = [...base]; for (const p of pieces.values()) if (p.on || (p.done && p.obs.some(r => r.isEnabled()))) beats.push(...p.ticks);
       muster();
     }
-    if (!combed || hypot(view.x - combed.x, -view.y - combed.z) > 2.5 || abs(Math.atan2(sin(view.yaw - combed.face), cos(view.yaw - combed.face))) > .09) comb(view.x, -view.y, view.yaw, s);
+    const facing = view.yaw + turn;
+    if (!combed || hypot(view.x - combed.x, -view.y - combed.z) > 2.5 || abs(Math.atan2(sin(facing - combed.face), cos(facing - combed.face))) > .09) comb(view.x, -view.y, facing, s);
     const t = view.tick / 60;
+    surface.advance(t);
+    boat = view;
     for (const beat of beats) beat(SIM.has(beat.type) ? t : clock, dt);
+    boat = null;
     k._sun(water.path(s + 5).a);
     if (k.holes.length > 2) k.holes.sort((a, b) => abs(a.s - s - 12) - abs(b.s - s - 12));
   }
-  return { kit: k, build, prepare, grow, get spare() { return spare; }, update, times, water, get plan() { return plan; }, get pieces() { return pieces; }, get tiles() { return tiles; },
+  return { kit: k, build, prepare, grow, get spare() { return spare; }, update, times, water, impact, get plan() { return plan; }, get pieces() { return pieces; }, get tiles() { return tiles; },
     /** Cho nhân vật và xuồng đổ bóng, soi xuống nước. */
     cast(meshes) { guests.push(...meshes); stale = true; },
     root: id => k.obs.find(r => r.metadata?.id === id) };

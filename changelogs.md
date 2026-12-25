@@ -2,6 +2,60 @@
 
 ## Chưa phát hành
 
+### 2026-12-26 · Đóng gói bản thử Windows sau khi chỉnh chuyển động
+
+- Đóng gói lại bản Windows thường và bản co-op có kèm sổ tay, bản phát lại và tài liệu. Hai bản dùng chung mã chuyển động mới của P1 và P2. Có thể dựng lại bằng `npm run game:windows` và `npm run game:windows -- --coop`.
+- Kiểm tra 298 ca về luật chơi, chuyển động, phòng chơi và bản đồ. Giải nén riêng từng ZIP, chạy `Choi.cmd --no-open`, kiểm tra trang chính, bài giật máy và mã được phục vụ trên máy cục bộ, rồi dừng cả hai máy chủ.
+- Đính chính cách đếm trong tài liệu bản đồ. Trong 21 khóa cơ chế có 19 loại `feature.type` cùng với `rest` và `harmless`.
+
+### 2026-12-26 · Tư thế giật máy và cổ tay hai người chơi
+
+- P2 buông cần, quay hông, vai và đầu về phía máy, đặt chân và tựa tay trái lên gối. Khuỷu phải dẫn đường kéo, tay nắm xoay theo bàn tay. Giữ tư thế giữa các lần kéo, quay về mũi khi máy chạy lại.
+- P1 đổi vị trí nắm qua hai mạn, giữ hướng bàn tay theo cẳng tay và tiếp tục từ điểm nắm cuối khi chèo gãy. Dùng đầu ngón tay sau khi chỉnh tư thế làm điểm chạm nước.
+- Bổ sung [kiểm thử chuyển động](scripts/characters/test-game-motion.mjs) cho hai cổ tay, độ dài cánh tay, điểm tựa chân, khoảng hở với cần ga và chuỗi giật bốn nấc. Thay mô tả P2 giữ cần trong lúc kéo và giới hạn phạm vi dùng [ảnh cũ](docs/README.md) trong [GDD](docs/coop-gdd.md) và [bản chơi](docs/game.md#chuyển-động-nhân-vật).
+
+### 2026-12-26 · Đổi mạn chèo, giật máy theo lực và mặt nước
+
+- Chốt mạn theo góc mỗi nhịp, luân phiên khi ghìm thẳng. Tay theo cán lúc quạt, thu chèo và đưa qua mũi. Khi gãy, lưỡi rời cán, bắn nước lúc rơi và P1 cúi người quạt bằng bàn tay. Giữ lực tay bằng một phần tư lực ngang của mái chèo.
+- Thiết kế bảy đường cong trong Blender MCP, lấy mẫu 120 Hz cho bộ chuyển động trong game. Thêm mã dựng cảnh kiểm tra 396 khung ở 60 hình/giây và phép đo bàn tay, dây, lưỡi chèo với cả hai mạn.
+- Tách nắm, kéo, hụt, thu và chờ yên tay khi P2 giật máy. Mốc 80% dùng quãng kéo theo hướng và thời gian. Máy chủ xét đỉnh, hồi 0,30 giây và xác nhận bốn nấc. Đồng bộ mạn, lực và âm thanh qua giao thức 3. Thêm bài Giật máy ở 15 m màn 3, kiểm tra đầu vào con trỏ trong Chrome và tình huống nhả đúng ngưỡng trên hai ghế.
+- Phao, bè, lục bình và lưới dạt, nhún, võng rồi hồi theo thời gian. Đặt gợn và nước bắn tại điểm va thật, đầu lưỡi chèo hoặc đầu ngón tay. Kiểm tra 288 lượt ở ba tốc độ khung hình. Đổi hình xoáy sang phễu nước xoay có bọt, chỉ đánh dấu lõi theo luật từng cấp. Đối chiếu 18 xoáy trong Chrome.
+- Đồng bộ [sổ tay](web/field-guide.html), [GDD](docs/coop-gdd.md), hướng dẫn và vòng `game:evaluate`. Ngừng dùng các chỉ dẫn quạt nón, nhịp giật chỉ dựa trên quãng rê và hình minh họa va chạm, xoáy cũ trong [danh mục nguồn](docs/README.md).
+
+### 2026-12-26 · Gỡ đuôi trên cát và phối hợp ngay sau bến
+
+- Khi đuôi còn trên cát nhưng mũi đã nổi, P2 nhả ga và nhấc hẳn chân vịt. P1 giữ trái quạt về nước sâu. Dùng dốc cát ở đuôi để tính lực gỡ theo nhịp, giữ luật F5 nặng. Thêm chỉ dẫn theo ghế, hành vi Bạn Máy và bài gỡ riêng ở mốc 70 m trong Khám phá. Thử 144 tư thế, gỡ được 133 ca đủ điều kiện, gồm 85 ca ngoài tầm chống.
+- Tách lực đẩy dọc thân khỏi lực lái theo vận tốc so với nước và độ nhúng. Đồng bộ bộ dự báo Bạn Máy, sửa cách vào cửa, nhịp ghìm và khoảng hãm ở cua đầu. Căn lại đường ngắm của các bài va chạm theo lực mới. Kiểm tra riêng tác động của ga lên lực ngang và mômen.
+- Thêm phao khởi động 42 và 54 m ở Bến tập và màn 1, báo từ 24 m. Bến tập chỉ báo, màn 1 trượt một hàng mất 18% đà một lần. Giữ hai cặp tính sao cũ. Đồng bộ bộ sinh, ảnh chụp dữ liệu, bộ kiểm tra bản đồ, hướng dẫn, HUD và bài lái thử hai ghế.
+- Gỡ vòng ngắm trùng trên mặt nước, giữ đúng tâm dấu chuột khi bấm và chỉ hiện ở khung nhận chuột khi thử hai ghế. Bổ sung kiểm tra hai kết nối thật bằng Chrome hoặc Edge. Cho phao, bè chuối, lục bình dạt theo mạn và làm võng lưới tại chỗ tiếp xúc. Kiểm tra hình học 3D và đối chiếu trạng thái xuồng khi có và không có vật.
+- Thêm [sổ tay HTML](web/field-guide.html) có ảnh trong game, đối chứng theo seed, nguồn nghiên cứu, bài thử và phiếu lưu tại máy. Kết nối trang cập nhật, bản ngoại tuyến và gói Windows co-op. Bổ sung `game:evaluate`, `game:test:pointer`, phép đo đoạn đầu và cập nhật số đo sau sửa. Các kết quả tự động chưa thay cho quan sát cặp người chơi thật.
+- Đăng ký sổ tay và [cập nhật danh mục](docs/README.md). Ngừng dùng riêng công thức lái theo ga, gợi ý nhấp ga để gỡ đuôi và nhịp vào bài phối hợp cũ. Đồng bộ GDD, bản chơi, hướng dẫn và thông số sông.
+
+### 2026-12-26 · Trả lái khi vào chuyến
+
+- Sửa lỗi đổi kích thước khung hình có thể tạo lệnh bẻ lái trước khi P1 rê chuột. Phòng chơi và đoạn lái thử giữ lệnh thẳng tới thao tác đầu tiên, kể cả khi chơi tiếp. Đồng bộ bộ thử chuột, thêm kiểm thử hồi quy và cập nhật [quyền điều khiển](docs/coop-gdd.md#quyền-điều-khiển).
+
+### 2026-12-25 · Bản thử phân vai, phao nhịp và xoáy theo chặng
+
+- Kiểm chứng quyền lái, độ khó và chướng ngại vật trên bản làm việc trước khi sửa. Giữ đối chứng và số đo mới trong [docs/bench](docs/bench). Thêm hai công cụ đo quyền điều khiển và đường sông, cùng tình huống thử xoáy tái lập được.
+- Tách quyền điều khiển trong mô phỏng, phòng, Bạn Máy, bộ lái thử và máy khách. P1 điều hướng bằng con trỏ, quạt ngang theo đà, ghìm xoay và chống đẩy tại điểm tựa. P2 điều tốc bằng ga và chân vịt, nhấc khi nhả ga để hãm. Không dùng góc P2 để lái. Xóa góc cũ khi mất ghế. Sửa đệm cú bấm đẩy nhanh, phanh quá sớm ở Bến tập, vướng cát nhẹ ở đuôi và nhận biết hướng bù dòng của Bạn Máy.
+- Thêm [luật xoáy và phao](src/game/encounters.mjs). Bảng 16 chặng cho 18 xoáy có bốn cấp, tám pha, xung đẩy một lần, đồng hồ kẹt và cửa sổ cứu lõi. Đồng bộ bộ sinh, bộ kiểm tra, `levels.js` và snapshot. Giữ hình học, vị trí, thứ tự sinh seed và giờ hẹn.
+- Đổi bốn hàng phao ở màn 1 thành hai cặp thử làn và tốc độ, phản hồi bằng xoay mũi, giảm đà và điểm giận. Lưu kết quả tại trạm. Muốn ba sao màn 1 cần qua trọn ít nhất một cặp. Cập nhật trình điều khiển bot, kế hoạch qua cửa chính, nghỉ ở cả hai trạm và thử đường vòng.
+- Đưa giao thức lên v2 để hai ghế thấy cùng pha, đồng hồ, góc lái, trạng thái hãm, cờ vướng đuôi và kết quả phao. Cập nhật cảnh 3D, bọt, dấu làn, HUD, âm báo, hướng dẫn, thoại, thẻ thua và bảng sao. Giữ cảnh báo ghềnh và cửa qua hết vùng tác động.
+- Thêm [bản cập nhật HTML](web/update.html) với ảnh cảnh thật, bản phát lại theo dữ liệu mô phỏng, so sánh cự ly và hai chiến thuật, bảng 6 màn và phiếu chơi thử lưu trên máy. Trong Khám phá 12 km, cho lái thử cả hai ghế tại từng xoáy và từng cặp phao mà không tác động tới chiến dịch. Máy chủ hỗ trợ JPEG. Thêm `npm run game:review`, `npm run game:test:drills` và tùy chọn `npm run game:windows -- --coop` tạo gói ngoại tuyến riêng.
+- Đăng ký [GDD và máy trạng thái](docs/coop-gdd.md), [nghiên cứu](docs/coop-research.md), HTML và kết quả đo trong [danh mục](docs/README.md). Ngừng dùng brief cân bằng trước, quy tắc trợ lái và lực tiến tự do ngày 24/12, ngưỡng kẹt 8 giây và lõi chung, vai trò phao chỉ dẫn và tiêu chí sao màn 1 cũ vì hai ghế từng có thể làm thay nhau và thiếu phân cấp. Giữ các phần khác của v0.5 và Map, phân định bộ thử hoạt ảnh với game. Đồng bộ tình trạng dự án, tài liệu kỹ thuật, hướng dẫn chơi, thông số sông và hồi sinh.
+- Bổ sung kiểm thử quyền từng vai, phao, xoáy, mất kết nối, trạng thái phòng, chỉ báo và 40 lượt lái thử theo ghế. Kiểm tra bằng Node và Chrome. Các tỷ lệ mô phỏng chưa đo độ khó cảm nhận của người chơi thật.
+
+### Các thay đổi đang phát triển khác
+
+- Dựng [Rạch dừa 12 km](art/map/Rach-dua-12km.blend) gồm 6 scene theo seed 20261223, 10 trạm nghỉ, trục chính, nhánh vòng, bờ, cây, bến, cầu, camera và các mẫu vật cản, thời tiết. Thêm bộ dựng trong `scripts/map/`, lệnh `map:chart` và `map:check-art`. Đánh dấu BLEND và GLB là tệp nhị phân. Xem [cách dựng lại](docs/game.md#dựng-và-xem-tuyến).
+- Dùng chung `web/riverplan.mjs` giữa bản chơi và Blender. Giữ các vị trí bến, cầu tương thích với hình học màn 3 trong mẫu 620–1.362 m. Đặt 6 mô hình mới từ `web/riverside.glb` tại 59 vị trí theo seed mẫu. Mỗi seed kiểm tra lại khoảng trống ven bờ. Thêm màn **Khám phá 12 km**, tua theo mét, chọn trạm, xem VFX bằng mô phỏng riêng và mở trực tiếp qua `?map=3&s=1259`.
+- Cập nhật màn chào, góc máy và sơ đồ sông trong sảnh. Thêm cờ hoàn thành chặng khi phòng lưu checkpoint mới, thanh đếm hai giây ở trạm, pháo giấy xoay và rơi hai bên xuồng, thẻ kết quả và tùy chọn giảm chuyển động. Sửa tạm dừng bằng Esc khi trình duyệt đang khóa chuột. Nối âm thanh ghềnh, luồng xuôi, ống xả, vịt và sấm báo trước mưa.
+- Trong game, lấy vận tốc và độ sâu ở đỉnh lưới nước từ phép chiếu của mô phỏng. Hiện bọt theo dòng, màu nước cạn và biển chỉ nhánh vòng trên cù lao. Giữ hiệu ứng gió, mưa và sóng trong suốt vùng tác dụng. Duyệt cây theo góc nhìn camera.
+- Sửa cộng trùng dòng ở ghềnh, gió tăng và giảm theo thời gian quy định, thời điểm trâu trồi và lỗi quay về trạm cũ làm lùi checkpoint. Điều chỉnh phân công mái chèo và tay lái của bot khi lái cả hai ghế, dành thêm lượt căn trục cho cửa chính. Thêm kiểm thử chiến dịch và tình huống vật lý.
+- Phòng phân biệt lượt chơi lại cùng seed, gửi trạng thái cửa khi nối lại, xử lý nguồn seed trùng, đổi ghế, gián đoạn mạng và bỏ phiếu về bến. Giữ sự kiện và khung kết thúc khi hàng gửi bị đầy. Bổ sung kiểm thử phòng, biểu tượng cho trang hai ghế và hướng dẫn chơi.
+- Thêm `npm run game:windows` tạo ZIP chơi ngoại tuyến với Node, giấy phép, hướng dẫn và `Choi.cmd`. Tùy chọn `--lan` cho phép chơi trên hai máy trong cùng mạng.
+
 - Chia Vo-xuong.zip thành bốn phần trong Git thường. npm ci tự ghép và kiểm tra SHA-256 trên máy cộng tác viên.
 
 - Tập hợp nguồn Blender, GLB, phim và GIF trong [thư mục nhân vật](art/characters/README.md). Git lưu trực tiếp đủ 69 tệp của gói Vo-xuong trong review/ để cộng tác viên dùng ngay. Thêm [hướng dẫn mở game, chơi cùng bạn và tính sao](docs/huong-dan-choi.md).
