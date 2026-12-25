@@ -13,6 +13,7 @@ export async function openBrowser([w, h] = [1280, 720]) {
   const evaluate = async e => { const r = await send('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || 'lỗi trang'); return r.result?.value; };
   await send('Page.enable'); await send('Runtime.enable'); await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
   return {
+    send,
     evaluate, async open(rel) { errors.length = 0; const [f, q] = rel.split('?'); await send('Page.navigate', { url: pathToFileURL(path.join(PKG, f)).href + (q ? '?' + q : '') }); await sleep(300); for (let i = 0; i < 160; i++) { if (await evaluate('window.NTS_READY===true')) return { ok: !errors.length, errors: [...errors] }; if (await evaluate('!!window.NTS_ERROR')) break; await sleep(200); } return { ok: false, errors: [...errors, await evaluate('window.NTS_ERROR') || 'quá thời gian'] }; },
     async raw(quality = 90) { return Buffer.from((await send('Page.captureScreenshot', { format: 'jpeg', quality, optimizeForSpeed: true })).data, 'base64'); },
     async shot(file, quality = 88) { const r = await send('Page.captureScreenshot', { format: 'jpeg', quality }); fs.writeFileSync(file, Buffer.from(r.data, 'base64')); },

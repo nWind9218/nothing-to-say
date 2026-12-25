@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../../src/map/levels.js';
 import { createRun } from '../../src/game/run.mjs';
+import { createRiver } from '../../src/game/river.mjs';
 import { training } from '../../src/game/training.mjs';
 
 const SEED = 20261223;
@@ -20,6 +21,24 @@ function tick(run, P1 = {}, P2 = {}) {
 function near(actual, expected, label, tolerance = 1e-7) {
   assert.ok(Number.isFinite(actual) && Math.abs(actual - expected) <= tolerance,
     `${label} nhận ${actual}, cần ${expected} ± ${tolerance}`);
+}
+
+// Đo tất cả ghềnh khi có cả dốc của các dòng bên cạnh, kể cả khi đổi seed.
+for (const seed of [SEED, 100001]) {
+  test(`Dòng nước · hai mét lõi mỗi ghềnh giữ đúng −5,04 m/s trên 6 màn · seed ${seed}`, () => {
+    for (const level of globalThis.MAP_DATA.buildCampaign(seed).levels) {
+      const river = createRiver(level);
+      for (const f of river.rapids) {
+        for (const s of [f.s + 8, f.s + 9, f.s + 10]) {
+          for (const n of [-2, 0, 2]) {
+            const p = river.place(s, n);
+            const [vx, vy] = river.current(p.x, p.y, s);
+            near(vx * Math.cos(p.a) + vy * Math.sin(p.a), -5.04, `${f.id} · s=${s}, n=${n}`);
+          }
+        }
+      }
+    }
+  });
 }
 
 function scenario(label, body, level = 1, seed = SEED, start = null) {
@@ -60,7 +79,7 @@ for (const level of levels) {
 }
 
 // Giữ ga cân bằng trên đoạn thẳng, tránh đổi ga vì bên lái đã làm lệch tốc độ.
-function authority(speed, side, row, steer, full) {
+function authority(speed, side, aim, row, motorAngle, full) {
   const run = createRun({ level: { ...training(), features: [] } });
   const u = speed - .7, target = Math.sqrt(45 * u ** 2 / (2500 * (1 - u / 12)));
   for (let i = 0; run.state.s < 62 && i < 9000; i++) {
@@ -69,19 +88,28 @@ function authority(speed, side, row, steer, full) {
   const start = run.state;
   assert.ok(Math.abs(start.speed - speed) < .15);
   for (let i = 0; i < 120; i++) {
-    tick(run, { left: row, angle: side * 60 },
-      { right: full || run.state.trio.P2.throttle < target, angle: steer ? side * 40 : 0 });
+    const b = tick(run, { left: row, angle: side * aim },
+      { right: full || run.state.trio.P2.throttle < target, angle: side * motorAngle });
+    near(b.trio.P2.angle, 0, 'Cần máy không điều hướng');
+    near(b.helm, side * Math.min(40, aim, (i + 1) * 90 * DT), 'Góc lái P1');
   }
   return { degrees: side * (run.state.yaw - start.yaw) * 180 / Math.PI, drift: side * (run.state.n - start.n) };
 }
 for (const side of [-1, 1]) for (const speed of [2.5, 3.5, 4.05, 4.5]) {
-  test(`N1, N2, N9 · 2 giây ở ${speed} m/s · ${side > 0 ? 'trái' : 'phải'}`, () => {
-    const row = authority(speed, side, true, false, false);
-    const motor = authority(speed, side, false, true, true);
-    const both = authority(speed, side, true, true, false);
-    assert.ok(row.degrees >= 20 && row.drift >= .7, JSON.stringify(row));
-    assert.ok(row.degrees / motor.degrees >= .7 && row.degrees / motor.degrees <= 1.1);
-    assert.ok(both.degrees >= 1.25 * row.degrees);
+  test(`Quyền đổi hướng · 2 giây ở ${speed} m/s · ${side > 0 ? 'trái' : 'phải'}`, () => {
+    const aim = authority(speed, side, 40, false, 0, false);
+    const sweep = authority(speed, side, 60, true, 0, false);
+    const motor = authority(speed, side, 0, false, 40, true);
+    assert.ok(aim.degrees > 0);
+    // Khi P1 ngắm, đuôi xuồng dạt ngược do lực trên chân vịt. So hai
+    // lượt cùng góc lái để đo phần tăng thêm do riêng mái chèo.
+    assert.ok(sweep.degrees - aim.degrees >= 20 && sweep.drift - aim.drift >= .7,
+      JSON.stringify({ aim, sweep }));
+    assert.ok(sweep.degrees >= 1.25 * aim.degrees, JSON.stringify({ aim, sweep }));
+    near(motor.degrees, 0, 'P2 hết ga không bẻ mũi');
+    near(motor.drift, 0, 'P2 hết ga không dạt ngang');
+    assert.deepEqual(authority(speed, side, 60, true, -40, false), sweep,
+      'P2 rê ngược chiều không được chống lại cú quạt của P1');
   });
 }
 
@@ -100,24 +128,26 @@ function expectMotion(before, after, { fx = 0, fy = 0, moment = 0 } = {}) {
 }
 
 for (const direction of [-1, 1]) {
-  scenario(`Máy · dìm, tăng ga, lái ${direction > 0 ? 'trái' : 'phải'} và nhấc chân vịt`, run => {
+  scenario(`P2 dìm, tăng ga, P1 lái ${direction > 0 ? 'trái' : 'phải'} rồi P2 nhấc chân vịt`, run => {
     for (let k = 1; k <= 140; k++) {
       const previous = { ...run.state };
-      const next = tick(run, {}, { left: k === 1 || k === 121, right: true, angle: direction * 40 });
+      const next = tick(run, { angle: direction * 40 }, { left: k === 1 || k === 121, right: true, angle: -direction * 40 });
       const p = next.trio.P2;
       const g = Math.min(1, k / 120);
       const depth = Math.max(0, Math.min(1, k / 15, (135 - k) / 15));
       const angle = direction * Math.min(40, 90 * k * DT);
       near(p.depth, depth, 'Độ dìm');
       near(p.throttle, g, 'Ga');
-      near(p.angle, angle, 'Góc cần');
+      near(p.angle, 0, 'Góc cần máy');
+      near(next.helm, angle, 'Góc lái P1');
       const [u] = local(previous.vx, previous.vy, previous.yaw);
       const delta = angle * Math.PI / 360;
       const thrust = 2500 * g ** 2 * depth * Math.max(0, 1 - u / 12);
+      const load = depth * Math.min(1100, 130 * Math.max(0, u) ** 2);
       expectMotion(previous, next, {
-        fx: thrust * Math.cos(delta),
-        fy: -thrust * Math.sin(delta),
-        moment: 2.4 * thrust * Math.sin(delta),
+        fx: thrust - load * Math.sin(delta) ** 2,
+        fy: -load * Math.sin(delta),
+        moment: 2.4 * load * Math.sin(delta),
       });
       const heating = 14 * g ** 2 * (depth < .5 ? 2 : 1);
       const cooling = g < .2 ? 12 : depth < .5 ? 3 : 5;
@@ -126,19 +156,36 @@ for (const direction of [-1, 1]) {
   });
 }
 
-// Đo độc lập cả hai thành phần lực, cả vùng tuyến tính và giới hạn của nhịp.
-for (const [angle, fx, fy] of [
-  [0, 230, 0], [10, 230 * 8 / 9, 560 * 2 / 9], [20, 230 * 7 / 9, 560 * 4 / 9],
-  [45, 115, 560], [-45, 115, -560], [60, 230 / 3, 560],
-  [90, 0, 560], [120, 0, 560], [155, -330, 0],
+// Đo cả hai thành phần lực khi có trớn. Dưới 1 m/s lực quạt tỉ lệ
+// với tốc độ dọc. Giữ góc sau cú bấm để tách nhịp quạt 0,4 s khỏi lái liên tục.
+for (const [angle, fy] of [
+  [0, 0], [10, 560 * 2 / 9], [20, 560 * 4 / 9],
+  [45, 560], [-45, -560], [60, 560], [90, 560], [120, 560], [155, 0],
 ]) {
-  scenario(`Chèo ${angle}° · một nhịp kéo 0,4 giây và nghỉ`, run => {
-    for (let k = 1; k <= 37; k++) {
-      const before = { ...run.state };
-      const after = tick(run, { left: k === 1, angle });
-      expectMotion(before, after, k <= 24 ? { fx, fy, moment: 1.75 * fy } : {});
-    }
-  });
+  for (const launch of [60, 120]) {
+    scenario(`Quạt ${angle}° · 0,4 giây rồi nghỉ · đã tăng ga ${launch} bước`, run => {
+      for (let i = 0; i < launch; i++) tick(run, {}, { left: i === 0, right: true });
+      assert.equal(run.state.speed < 1, launch === 60);
+      for (let k = 1; k <= 37; k++) {
+        const before = run.state;
+        const after = tick(run, { left: k === 1, angle });
+        const helm = Math.abs(angle) > 120 ? 0 : Math.sign(angle) * Math.min(Math.abs(angle), 40, 90 * k * DT);
+        near(after.helm, helm, 'Góc lái');
+        const [u] = local(before.vx, before.vy, before.yaw);
+        const g = launch / 120 - k / 300;
+        const thrust = 2500 * g ** 2 * Math.max(0, 1 - u / 12);
+        const load = Math.min(1100, 130 * Math.max(0, u) ** 2);
+        const delta = helm * Math.PI / 360;
+        const lateral = load * Math.sin(delta);
+        const sweep = k <= 24 ? fy * Math.max(0, Math.min(1, u)) : 0;
+        expectMotion(before, after, {
+          fx: thrust - load * Math.sin(delta) ** 2,
+          fy: sweep - lateral,
+          moment: 1.75 * sweep + 2.4 * lateral,
+        });
+      }
+    });
+  }
 }
 
 scenario('Máy khô · nhả hết ga trong 5 giây, không tạo lực khi chưa dìm', run => {
@@ -151,6 +198,39 @@ scenario('Máy khô · nhả hết ga trong 5 giây, không tạo lực khi chư
     expectMotion(before, after);
   }
 });
+
+scenario('P2 · nhấc khi nhả ga mới có lực hãm, không kéo xuồng chạy ngược', run => {
+  for (let i = 0; i < 120; i++) tick(run, {}, { left: i === 0, right: true });
+  let capped = false, linear = false;
+  for (let k = 1; k <= 360; k++) {
+    const before = run.state;
+    const after = tick(run, {}, { left: k === 1 });
+    const [u] = local(before.vx, before.vy, before.yaw);
+    const depth = Math.max(0, 1 - k / 15);
+    const throttle = Math.max(0, 1 - k / 300);
+    const thrust = 2500 * throttle ** 2 * depth * Math.max(0, 1 - u / 12);
+    const brake = (1 - depth) * Math.min(900, 500 * u);
+    capped ||= brake === 900;
+    linear ||= depth === 0 && brake < 900 && brake > 0;
+    assert.equal(after.brake, true);
+    assert.ok(after.s >= before.s);
+    expectMotion(before, after, { fx: thrust - brake });
+  }
+  assert.ok(capped && linear, 'Cần thử cả giới hạn 900 N và vùng tuyến tính');
+  assert.ok(run.state.speed < .05);
+  assert.equal(tick(run, {}, { left: true }).brake, false, 'Dìm lại phải hết phanh');
+});
+
+for (const input of [{ angle: 90, right: true }, { angle: 121 }, { angle: -121 }]) {
+  scenario(`P1 · đưa lái về giữa khi ${input.right ? 'chống' : 'ngắm ' + input.angle + '°'}`, run => {
+    for (let i = 0; i < 60; i++) tick(run, { angle: 50 }, { left: i === 0, right: true });
+    near(run.state.helm, 40, 'Kẹp 40°');
+    for (let i = 1; i <= 60; i++) {
+      const b = tick(run, input, { right: true, angle: 40 });
+      near(b.helm, Math.max(0, 40 - i * 90 * DT), 'Về giữa ở 90° mỗi giây');
+    }
+  });
+}
 
 const events = run => run.events.map(e => e.type);
 
@@ -215,7 +295,7 @@ scenario('Giật dây · bốn cú riêng biệt mới nổ lại, giữ nguyên
 // Dùng sự kiện thay cho mốc bước cố định để cú cứu luôn đến sau lúc máy bị kẹt.
 function jam(run) {
   for (let k = 1; k <= 600; k++) {
-    const state = tick(run, {}, { left: k === 1, right: true, angle: -12 });
+    const state = tick(run, { angle: -12 }, { left: k === 1, right: true });
     if (events(run).includes('sputter')) {
       assert.deepEqual(state.trio.P2.causes, ['C2']);
       assert.ok(state.trio.P2.depth > 0 && state.trio.P2.throttle > .3);
@@ -351,11 +431,10 @@ function steer(run, map, offset, throttle, { look = 13, center = .18, damping = 
   const angle = gain * Math.atan2(Math.sin(diff), Math.cos(diff));
   const restart = starter && ['dead', 'pulling'].includes(trio.P2.state);
   if (restart && (t + 1) % 19 === 0) starter.pulls++;
-  return tick(run, {}, {
+  return tick(run, { angle: Math.min(40, Math.max(-40, angle)) }, {
     left: t === 0,
     right: Boolean(restart) || trio.P2.throttle < throttle,
     pulls: starter?.pulls ?? 0,
-    angle: Math.min(40, Math.max(-40, angle)),
   });
 }
 
@@ -366,7 +445,7 @@ for (const cracks of [0, 2]) {
     for (let k = 1; k <= 2100; k++) {
       const before = run.state.anger;
       // Cùng đường vào hàng đá ở cả hai ca. Chỉ số vết nứt cũ khác nhau.
-      const b = steer(run, map, 1, .75, { starter });
+      const b = steer(run, map, 1, .76, { starter });
       if (!b.result) continue;
       const hit = run.events.find(e => e.type === 'hit');
       const fail = run.events.find(e => e.type === 'fail');
@@ -409,8 +488,8 @@ for (const clock of [160, 1250]) {
       const previous = run.state.anger;
       // Gần cuối luồng xuôi, lái bù sang phải để dòng ngang không đẩy
       // xuồng lên cát trước khi chạm đàn vịt ở s = 1808 m.
-      const offset = run.state.s < 1750 ? 0 : -2;
-      const b = steer(run, map, offset, .72, { look: 30, center: .09, damping: .5, gain: 100 });
+      const offset = run.state.s < 1740 ? 0 : -5;
+      const b = steer(run, map, offset, .72, { look: 30, center: .06, damping: 1, gain: 100 });
       const alarm = run.events.find(e => e.type === 'duckScare');
       if (alarm) {
         scare = k;
@@ -431,7 +510,7 @@ for (const clock of [160, 1250]) {
   }, 6, 100006, saved(6, 4, { clock, anger: 70, ducksKilled: 2, rested: [4] }));
 }
 
-for (const [offset, gas, reason] of [[-.9, .8, 'F1'], [2, .75, 'F2']]) {
+for (const [offset, gas, reason] of [[-.9, .8, 'F1'], [2, .84, 'F2']]) {
   scenario(`${reason} · va trâu, xét vỡ trước rơi khách`, (run, map) => {
     for (let k = 1; k <= 1250; k++) {
       const b = steer(run, map, offset, gas);
@@ -469,7 +548,7 @@ scenario('Trâu · mỗi chu kỳ chỉ báo bọt và trồi lên một lần',
 }, 4);
 
 // Cùng đường va bên sườn đá ở màn 4 cho cả C3 và F8 khi quá giờ.
-const rockOffset = 2.1;
+const rockOffset = .25;
 scenario('C3 · va đá từ 2 m/s, nhả ga và nhấc chân vịt vẫn tắt sau 1 giây', (run, map) => {
   let hit;
   for (let k = 0; k < 1450; k++) {
@@ -510,7 +589,7 @@ scenario('Ống xả · dính bẩn cộng 25 Giận một lần, đủ 5 giây 
 
 for (const [level, section, offset, result, also] of [
   [4, 4, rockOffset, 'F8', []],
-  [3, 2, 0, 'F2', ['F1', 'F8']],
+  [3, 2, .8, 'F2', ['F1', 'F8']],
 ]) {
   scenario(`Quá giờ rồi va đá · ${[result, ...also].join(' trước ')}`, (run, map) => {
     for (let k = 1; k <= 1450; k++) {
@@ -531,8 +610,11 @@ for (const [level, section, offset, result, also] of [
 
 // Điểm đặt nhân tạo ở bến đến chỉ dùng để cô lập phép chấm sao.
 // Không phải một checkpoint do trò chơi tự lưu.
-for (const [level, anger, ducksKilled, fails, stars] of [
-  [1, 40, 0, 0, 3],
+for (const [level, anger, ducksKilled, fails, stars, won = 15] of [
+  [1, 40, 0, 0, 3, 3],
+  [1, 40, 0, 0, 3, 12],
+  [1, 40, 0, 0, 2, 6],
+  [1, 40, 0, 0, 2, 0],
   [1, 40.01, 0, 0, 2],
   [1, 10, 1, 0, 2],
   [1, 10, 0, 1, 2],
@@ -540,14 +622,17 @@ for (const [level, anger, ducksKilled, fails, stars] of [
   [3, 10, 0, 0, 1],
 ]) {
   const finish = levels[level - 1].sections.findIndex(s => s.kind === 'finish');
-  scenario(`Bến đến · Giận ${anger}, ${ducksKilled} vịt, ${fails} lần thua, chưa qua cửa → ${stars} sao`, run => {
+  const rhythm = level === 1 ? { passed: 15, won } : undefined;
+  const rows = rhythm ? 'hàng phao ' + won.toString(2).padStart(4, '0') : 'chưa qua cửa';
+  scenario(`Bến đến · Giận ${anger}, ${ducksKilled} vịt, ${fails} lần thua, ${rows} → ${stars} sao`, run => {
     for (let k = 1; k < 120; k++) assert.equal(tick(run).result, null);
     const b = tick(run);
     assert.equal(b.result, 'win');
     assert.ok(events(run).includes('win'));
+    if (rhythm) assert.equal(run.events.find(e => e.type === 'win').synced, [3, 12, 15].includes(won));
     assert.equal(b.stars, stars);
     near(b.anger, anger, 'Đứng yên ở bến đến');
-  }, level, SEED, saved(level, finish, { clock: 123, anger, ducksKilled, fails }));
+  }, level, SEED, saved(level, finish, { clock: 123, anger, ducksKilled, fails, rhythm }));
 }
 
 // 'clean', 'half' và 'touched' lấy từ lượt thật xuyên cửa trong test-spec-fixtures.mjs.

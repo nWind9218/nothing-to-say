@@ -10,6 +10,8 @@ export const training = () => ({
   ],
   bends: [{ start: 215, end: 242, radius: 30, direction: 'left' }],
   features: [
+    { id: 'T-WARM-A', type: 'softGate', s: 42, y: 1.5, width: 6, params: { harmless: true, role: 'warmup' } },
+    { id: 'T-WARM-B', type: 'softGate', s: 54, y: -1.5, width: 6, params: { harmless: true, role: 'warmup' } },
     { id: 'T-HYACINTH', type: 'hyacinth', s: 45, end: 60, params: {} },
     { id: 'T-ROCK-1', type: 'rock', s: 88, y: 2.6, radius: 1, params: {} },
     { id: 'T-DUCKS', type: 'ducks', s: 124, end: 130, y: -3.6, params: { count: 4, flockWidth: 3 } },

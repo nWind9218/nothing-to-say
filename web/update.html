@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#083e38">
+<title>Nothing to Say · Hai người một xuồng</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="update.css">
+<script defer src="review/data.js"></script>
+<script defer src="update.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+  <symbol viewBox="0 0 24 24" id="go"><path d="M4 12h16m-7-7 7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol viewBox="0 0 48 48" id="paddle"><path d="m33 5 10 10m-5-5L21 27m-8 1 7-3 4 4-3 7-10 7-6-6z" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol viewBox="0 0 48 48" id="engine"><circle cx="24" cy="24" r="4" fill="currentColor"/><path d="M21 17c-7-19 17-17 10-6l-5 6m5 8c19 3 5 23-1 11l-2-6m-9-1c-12 16-22-5-9-5l6 1" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#dau" aria-label="Nothing to Say, về đầu trang">
+      <svg viewBox="0 0 58 46" aria-hidden="true"><path fill="currentColor" d="M1 23h56q-5 15-28 15T1 23"/><path d="M14 19 28 4l15 15Z" fill="#eca025"/><path d="M10 40q5 5 10 1t10 0q5 4 10 0t9 0" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+      <span>Nothing to Say<small>HAI NGƯỜI MỘT XUỒNG</small></span>
+    </a>
+    <nav aria-label="Bản cập nhật"><a href="#xoay">Xoáy nước</a><a href="#vai">Hai vai</a><a href="#chieu">Sáu màn</a><a href="#do">Kiểm chứng</a></nav>
+    <a class="btn ink" data-play href="/" target="_blank" rel="noopener">Vào game <svg><use href="#go"/></svg></a>
+  </div>
+</header>
+<main id="dau">
+  <div class="wrap intro">
+    <div class="lead">
+      <div class="eyebrow"><i></i> Bản thử co-op <span>26.12.2026</span></div>
+      <h1>Mũi chọn lối.<br><em>Đuôi giữ nhịp.</em></h1>
+      <p>Chỉ 12 mét giữa hai hàng phao. Vừa qua hàng đầu, người cầm chèo phải đổi làn và người cầm máy phải tăng ga. Cả hai cùng đúng nhịp mới lấy được ba sao.</p>
+      <div class="actions"><a class="btn yellow" href="field-guide.html">Sổ tay gỡ đuôi và chơi thử <svg><use href="#go"/></svg></a><a class="line" href="#xoay">Thử bốn cấp xoáy</a></div>
+    </div>
+    <figure class="cover">
+      <img src="review/cover.jpg" width="1780" height="1030" alt="Xuồng chở ba người lách qua xoáy Tử thần dưới rặng dừa, cảnh thực trong game">
+      <figcaption><b>06</b> Thượng nguồn xoáy sâu <span>392 m</span></figcaption>
+      <svg class="crest" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" stroke="currentColor" fill="#ffce50" stroke-width="3"/><circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-dasharray="2 3" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M33 32q7 6 13 0t13 0q7 6 13 0t13 0M33 86q7 6 13 0t13 0q7 6 13 0t13 0"/><text x="60" y="65" text-anchor="middle" fill="currentColor" font-size="31" font-weight="900">12 km</text><text x="60" y="78" text-anchor="middle" fill="currentColor" font-size="10" font-weight="800" letter-spacing="1">RẠCH DỪA</text></svg>
+    </figure>
+  </div>
+  <div class="wrap offline" hidden>Mở bằng tệp vẫn xem được toàn bộ bản phát lại và phiếu thử. Nút vào game dùng máy chủ cục bộ ở cổng 4200. Khi chơi từ ZIP, chạy <b>Choi.cmd</b> rồi mở bản cập nhật ngay từ màn hình chính để dùng đúng cổng.</div>
+
+  <section class="lab" id="xoay">
+    <div class="wrap">
+      <div class="chapter"><span>01</span> Phòng thử xoáy</div>
+      <div class="heading"><h2>Một dòng nước, bốn cách xử lý</h2><p>Đổi cấp xoáy, chọn cách lái rồi kéo thanh thời gian. Mỗi đường đi được ghi trực tiếp từ mô phỏng 60 bước mỗi giây.</p></div>
+      <div class="tiers" role="group" aria-label="Chọn cấp xoáy">
+        <button data-tier="1"><b>I</b>Chill</button><button data-tier="2"><b>II</b>Vừa</button>
+        <button data-tier="3"><b>III</b>Lớn</button><button data-tier="4"><b>IV</b>Tử thần</button>
+      </div>
+      <div class="experiment">
+        <div class="example">
+          <figure><img id="scene" width="1280" height="800" alt=""><figcaption id="site"></figcaption></figure>
+          <h3 id="idea"></h3><p id="tactic"></p>
+          <p class="caption" id="comment" aria-live="polite"></p>
+          <a class="line" id="tour" target="_blank" rel="noopener">Lái thử xoáy này trong game <svg><use href="#go"/></svg></a>
+        </div>
+        <div class="replay">
+          <div class="controls">
+            <div role="group" aria-label="Cách lái"><button data-policy="0">Phối hợp</button><button data-policy="1">Thả trôi</button></div>
+            <div role="group" aria-label="Cự ly bắt đầu"><button data-distance="0">16 m</button><button data-distance="1">11 m</button></div>
+          </div>
+          <div class="mapbox">
+            <svg id="water" viewBox="-23 -14 41 28" role="img" aria-label="Đường đi nhìn từ trên xuống, xuồng chạy từ trái qua phải">
+              <defs><pattern id="ripple" patternUnits="userSpaceOnUse" width="6" height="4"><path d="M1 1h1m.5 0h1M4 3h1" stroke="#92fae6" opacity=".26" stroke-width=".1" stroke-linecap="round"/></pattern></defs>
+              <path id="canal" fill="#12746c"/><path id="texture" fill="url(#ripple)"/>
+              <path id="banks" fill="none" stroke="#65c3a1" stroke-width=".23"/>
+              <circle id="outer" fill="currentColor" fill-opacity=".11" stroke="currentColor" stroke-width=".09" stroke-dasharray=".6 .38"/>
+              <circle id="trap" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width=".12"/>
+              <circle id="core" fill="#ff725c" fill-opacity=".85" stroke="#ffb19c" stroke-width=".1"/>
+              <path fill="none" d="M-1.1 0H1.1M0-1.1v2.2" stroke="#fff" stroke-width=".13"/>
+              <path id="ghost" fill="none" stroke="white" stroke-width=".145" opacity=".65" stroke-dasharray=".3 .34"/>
+              <path id="track" fill="none" stroke="#ffe27b" stroke-width=".25" stroke-linecap="round" stroke-linejoin="round"/>
+              <g id="skiff"><path d="M-2.75-.55h3Q2-.55 2.75 0 2 .55 .25 .55h-3Z" fill="#ffcb40" stroke="#092e2d" stroke-width=".16"/><path d="M-1.5-.45v.9M0-.45v.9" fill="none" stroke="#824920" stroke-width=".18"/><path d="M1-.26 2.3 0 1 .26z" fill="#14332d"/></g>
+            </svg>
+            <div class="phase" id="phase"></div><div class="outcome" id="outcome"></div>
+          </div>
+          <div class="seek">
+            <button id="play">Phát</button><input type="range" id="time" min="0" step="1" value="0" aria-label="Thời điểm phát lại"><output for="time" id="timer"></output>
+          </div>
+          <div class="telemetry">
+            <span>Vận tốc<b id="speed"></b></span><span>Cách tâm<b id="radius"></b></span><span id="meter"></span>
+          </div>
+          <div class="commands"><span id="p1data"></span><span id="p2data"></span></div>
+          <div id="states" role="group" aria-label="Tua đến lúc đổi trạng thái"></div>
+        </div>
+      </div>
+      <p class="annotation">Xuồng xuất phát ở tim sông với vận tốc 3,5 m/s, mũi hướng vào tâm. Nét đứt là đường đi khi đổi cách lái. Bấm vào tên trạng thái để tua đến đúng thời điểm. Bản ghi dừng khi xuồng tiến quá mốc xoáy 10 m, thua hoặc đủ 15 giây. Mở cảnh 3D, chọn Cầm chèo hoặc Cầm máy để tự lái từ 35 m trước xoáy. Lượt thử riêng không tính sao.</p>
+      <details class="fsm">
+        <summary>Máy trạng thái · Xem điều kiện chuyển và kết quả</summary>
+        <ol>
+          <li><b>Bình thường → Cảnh báo</b>Trước tâm tối đa 45 m, mỗi ghế nhận một lời nhắc riêng. Đồng hồ chưa chạy.</li>
+          <li><b>Lướt → Tăng tốc · I</b>Trong 10 m chỉ có dòng xoay. Trong 8 m, xuồng đủ đà, có lực máy và đi đúng hướng được đẩy thêm 0,9 giây, một lần mỗi xoáy trong lượt.</li>
+          <li><b>Bị hút → Kẹt · II–IV</b>Vào bán kính 10 m là vùng hút. Dưới 5 m cộng thời gian kẹt. Hết thời gian của chặng sẽ thua F3.</li>
+          <li><b>Vào lõi · III–IV</b>Dưới 1,5 m, cấp III đếm 1–0,6 giây liên tục. Ra khỏi lõi sẽ xóa đếm này. Cấp IV thua F7 ngay khi lọt vào lõi.</li>
+          <li><b>Thoát → Đi tiếp</b>Ở cách tâm ít nhất 5 m suốt một giây mới xóa thời gian kẹt. Vào lại sớm sẽ cộng tiếp. Qua xoáy và rời vùng tác động, bảng nhắc sẽ tắt.</li>
+          <li><b>Thua → Thử lại</b>Nếu hai đồng hồ hết cùng lúc, F7 ưu tiên hơn F3. Tại trạm đã lưu, đổi seed, giữ kết quả phao đã lưu, xóa các đồng hồ xoáy.</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <section id="vai" class="wrap block">
+    <div class="chapter"><span>02</span> Hợp tác trên xuồng</div>
+    <div class="heading"><h2>Mỗi ghế có một quyết định riêng</h2><p>Lực nước và quán tính vẫn tác động lên cả xuồng. Mỗi người có thể nhìn thấy kết quả của lệnh vừa đưa ra.</p></div>
+    <div class="jobs">
+      <article><svg><use href="#paddle"/></svg><div><small>P1 · NGỒI MŨI</small><h3>Điều hướng</h3><p>Rê chuột để lái. Khi có trớn, bấm trái lệch bên để quạt mũi, bấm thẳng để ghìm xoay. Giữ phải để chống, thêm một cú bấm trái khi sát điểm tựa để đẩy ra.</p><b>Không ga, chèo tại chỗ trên nước lặng.</b></div></article>
+      <article><svg><use href="#engine"/></svg><div><small>P2 · NGỒI ĐUÔI</small><h3>Điều tốc</h3><p>Bấm trái hạ chân vịt, giữ phải lấy đà. Nhả phải rồi nhấc chân vịt để hãm. Hạ lại để mũi lấy lái. Khi máy chết, giữ phải và giật chuột bốn nhịp.</p><b>Rê chuột ở đuôi không làm đổi góc lái.</b></div></article>
+    </div>
+    <div class="buoys">
+      <figure><img src="review/buoys.jpg" width="1280" height="800" loading="lazy" alt="Hai hàng phao hình vịt và dải sáng lệch nhau trên sông ở màn 1"><figcaption>Màn 1 · Trước trạm 735 m</figcaption></figure>
+      <div>
+        <h3>Một cặp khởi động, hai cặp tính sao</h3>
+        <p>P1 đổi làn theo dải sáng. P2 đổi tốc giữa hai hàng A và B. Tập trước tại 42 và 54 m, trượt chỉ mất đà ở màn 1. Ba sao cần trọn ít nhất một cặp trong bảng.</p>
+        <table><caption>Hướng mẫu · seed 20261223</caption><thead><tr><th>Phao</th><th>Vị trí</th><th>P1</th><th>P2 · m/s</th></tr></thead><tbody id="rows"></tbody></table>
+        <p>Đúng cả hai yêu cầu, Khoa bớt giận 6 điểm. Trượt một hàng, Khoa tăng 12 điểm. Sai làn làm mũi xoay, sai tốc độ làm mất 18% đà. Vẫn có thể sửa ngay và về đích.</p>
+        <a class="line" data-play="?map=1&amp;s=32" target="_blank" rel="noopener">Lái thử cặp phao đầu <svg><use href="#go"/></svg></a>
+        <a class="line" data-play="?map=1&amp;s=70" target="_blank" rel="noopener">Tập gỡ đuôi khỏi cát <svg><use href="#go"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="chieu" class="route">
+    <div class="wrap block">
+      <div class="chapter"><span>03</span> Đường cong độ khó</div>
+      <div class="heading"><h2>Qua trạm, áp lực tăng</h2><p>Mười trạm chia sáu màn thành 16 chặng. Cấp xoáy có thể giữ nguyên qua một trạm, nhưng tốc độ xoay tăng và thời gian cứu thu hẹp.</p></div>
+      <div id="levels" role="group" aria-label="Chọn màn"></div>
+      <div class="chart">
+        <div class="routeTitle"><h3 id="name"></h3><span id="length"></span></div>
+        <div class="axis" id="axis"></div>
+        <div class="legend"><span><i></i> Bến</span><span><i></i> Trạm nghỉ</span><span><i></i> Xoáy · Bấm để lái thử</span></div>
+        <div id="legs"></div>
+      </div>
+      <p class="caption">Cấp được tính theo vị trí sau mỗi trạm, kể cả khi bỏ qua thời gian nghỉ. Bảng ghi tốc độ xoay cực đại và tốc độ hút theo m/s. Hai xoáy trong cùng chặng dùng chung thông số.</p>
+    </div>
+  </section>
+
+  <section class="wrap block" id="do">
+    <div class="chapter"><span>04</span> Kết quả kiểm chứng</div>
+    <div class="heading"><h2>Phần nào từng quá dễ?</h2><p>Trước đây, P2 có thể đưa xuồng qua trạm đầu một mình ở cả hai seed đã thử. Trên toàn tuyến, kiểu lái đơn giản vẫn thua. Điểm yếu rõ nhất là một người có thể làm thay người kia.</p></div>
+    <div class="results">
+      <div><h3>Đo riêng từng vai</h3><table><thead><tr><th>Phép thử</th><th>Trước</th><th>Sau</th></tr></thead><tbody id="scores"></tbody></table>
+        <p class="caption">21 ca mỗi phiên bản. Hai lệnh xoay dùng cùng góc 40° trong 2 giây, đọc góc mũi ở giây 10. Phép thử qua trạm dùng seed 100001 và 777123, ngắm trước 8 m, giữ khoảng 2,4 m/s.</p>
+      </div>
+      <div><h3>Thả tay hướng vào tâm</h3>
+        <div id="coast"></div>
+        <p class="caption">Mỗi bản có 18 xoáy × 3 seed. Đặt xuồng trước tâm 11 m, thả tay ở 3,5 m/s trong tối đa 15 giây. Hết giờ quan sát được ghi riêng. Phép đo có chủ ý đưa xuồng vào nguy hiểm.</p>
+      </div>
+    </div>
+    <div class="finding" id="finding"></div>
+    <details>
+      <summary>Cách đo, giới hạn và căn cứ thiết kế quốc tế</summary>
+      <p>Ba seed 100001, 777123 và 20261223. Mỗi chuyến bắt đầu tại bến, tối đa 1.500 giây, không hồi sinh. Bám tim là nhắm trước 9 m ở 3,5 m/s. Một lượt bám tim dừng ở ghềnh màn 2 đến hết thời gian. Thử lại cho thấy đổi hướng một giây giúp thoát.</p>
+      <p>Bot phối hợp đọc bản đồ và đi đường vòng. Khi chơi một mình ở ghế P2, Bạn Máy P1 cũng ưu tiên đường vòng, khiến đội mất điều kiện hai đến ba sao từ màn 2 nếu đi vòng. Bot thắng cho biết tuyến có đường qua. Cần chơi thử với người thật để đánh giá độ khó cảm nhận.</p>
+      <ul>
+        <li>Kiểm tra riêng từng ghế dựa trên khái niệm <a href="https://www.asc.ohio-state.edu/peck.33/gametheory/cooperative.pdf#page=3" target="_blank" rel="noopener">thành viên thiết yếu</a> và nghiên cứu về <a href="https://uwaterloo.ca/touchlab/references/asymmetry-and-beyond-improving-social-connectedness" target="_blank" rel="noopener">sự phụ thuộc giữa hai vai tại CHI 2019</a>.</li>
+        <li><a href="https://www.cs.northwestern.edu/~hunicke/pubs/MDA.pdf" target="_blank" rel="noopener">MDA</a> và <a href="https://www.valuesatplay.org/wp-content/uploads/2007/09/sweetser.pdf#page=20" target="_blank" rel="noopener">GameFlow</a> gợi ý đo riêng khả năng điều khiển, thử thách và cảm nhận khi phối hợp.</li>
+        <li>Phân tách tác động một lần với lực liên tục theo <a href="https://www.w3.org/TR/scxml/" target="_blank" rel="noopener">SCXML</a>. Kết hợp hình, chữ và âm báo theo <a href="https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103" target="_blank" rel="noopener">Xbox Accessibility Guideline 103</a>.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="accept">
+    <div class="wrap block">
+      <div class="chapter"><span>05</span> Vòng chơi thử tiếp theo</div>
+      <div class="heading"><h2>Đổi ghế rồi thử lại</h2><p>Phiếu dành cho một cặp. Đề xuất quan sát năm cặp mới, mỗi cặp tối đa ba lượt tới trạm đầu rồi đổi vai. Ghi nhận phản ứng trước khi giải thích luật.</p></div>
+      <div class="formGrid">
+        <form id="check">
+          <div class="fields"><label>Mã cặp<input name="pair" maxlength="40" placeholder="Ví dụ Cặp 01"></label><label>Tới trạm 735 m<select name="trip"><option>Chưa thử</option><option>Lượt 1</option><option>Lượt 2</option><option>Lượt 3</option><option>Chưa qua sau 3 lượt</option></select></label></div>
+          <fieldset><legend>Đánh dấu điều đã quan sát</legend>
+            <label><input type="checkbox" name="roles">Hai người nhận ra việc riêng của mình.</label>
+            <label><input type="checkbox" name="row">Qua trọn một cặp phao nhờ đổi làn và ga.</label>
+            <label><input type="checkbox" name="whirl">Phân biệt được lúc nên lướt và lúc nên tránh.</label>
+            <label><input type="checkbox" name="switch">Đã đổi ghế và thử lại.</label>
+          </fieldset>
+          <label>Quyết định của mỗi người và điểm kẹt đầu tiên<textarea name="notes" rows="3" maxlength="2400" placeholder="P1 đã làm gì? P2 đã làm gì? Cặp muốn thử lại ở đâu?"></textarea></label>
+          <div class="actions"><button class="btn ink" type="submit">Tải phiếu .txt <svg><use href="#go"/></svg></button><span id="saved" role="status">Chỉ lưu trên máy này.</span></div>
+        </form>
+        <div class="next"><h3>Quyết định sau năm cặp</h3>
+          <ol>
+            <li><b>Nếu cả năm qua ngay</b>Kiểm tra xem cả hai có phải đổi nhịp. Nếu không, thu hẹp cửa sổ tốc độ cặp phao thứ hai.</li>
+            <li><b>Nếu dưới ba cặp qua sau ba lượt</b>Đội thiết kế xem lại chỗ kẹt đầu tiên, khoảng báo trước và lối thoát.</li>
+            <li><b>Nếu hai người cùng vai thấy mình thừa</b>Đội gameplay kiểm lại quyền điều khiển và phản hồi của ghế đó. QA chạy lại cùng seed sau mỗi thay đổi.</li>
+          </ol>
+          <p>Đây là ngưỡng đề xuất. Chưa có dữ liệu của người chơi thật.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap bar"><b>Nothing to Say</b><a href="#dau">Về đầu trang ↑</a></div></footer>
+</body>
+</html>

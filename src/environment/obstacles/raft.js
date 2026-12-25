@@ -27,7 +27,11 @@
   // dựng bè nằm ở o.y, lắc nhẹ và lững lờ ±0,45 m dọc dòng
   function rig(k, o, build, live) {
     var g = k.group(o.root, [-o.y, 0, 0]), ph = (o.f.s || 0) * 0.7; pack(k, g, function (r) { build(r); }); var rp = k.decal(g, ripple(k), [0, 0.06, 0], [2.7, 6.6], { glow: 0.85 }), tk = live && live(g), out = o.y > 0 ? 1 : -1; // out: phía ra luồng
-    return function (t, dt) { g.position.z = 0.45 * Math.sin(t * 0.22 + ph); g.position.y = 0.025 * Math.sin(t * 1.3 + ph); g.rotation.z = 0.022 * Math.sin(t * 1.05 + ph); g.rotation.x = 0.012 * Math.sin(t * 0.8); g.rotation.y = out * 0.015 * Math.sin(t * 0.3); rp.visibility = 0.6 + 0.2 * Math.sin(t * 1.3); if (tk) tk(t, dt); };
+    return function (t, dt) {
+      var z = 0.45 * Math.sin(t * 0.22 + ph);
+      g.position.z = z; g.position.y = 0.025 * Math.sin(t * 1.3 + ph); g.rotation.z = 0.022 * Math.sin(t * 1.05 + ph); g.rotation.x = 0.012 * Math.sin(t * 0.8); g.rotation.y = out * 0.015 * Math.sin(t * 0.3); rp.visibility = 0.6 + 0.2 * Math.sin(t * 1.3); if (tk) tk(t, dt);
+      if (k.floatAside) k.floatAside(o.root, g, [[-o.y, z - 2.1, 1], [-o.y, z, 1], [-o.y, z + 2.1, 1]], -o.y, z);
+    };
   }
 
   NTS.registerObstacle('raft', { boatBack: 5, boatY: 3.8, variants: [{ name: 'Bè thân chuối', note: 'Năm thân chuối ghép đòn tre, chồi non còn mọc, chở buồng chuối và tàu lá; xanh nõn, mặt cắt trắng kem, nhìn là biết mềm.', build: function (k, o) {

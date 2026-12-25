@@ -47,6 +47,34 @@ fixture('Bến tập · từ giữa luồng đẩy được khỏi cát bên ph�
   assert.ok(after.vy > before);
 }, training());
 
+// Dùng vùng nước lặng để tách riêng lực gió và thời điểm trâu trồi.
+for (const direction of ['left', 'right']) {
+  const wind = { id: 'spec-wind', type: 'wind', s: 12, end: 17, params: { direction, forceN: 90, rampSeconds: 3 } };
+  fixture(`Gió sang ${direction === 'left' ? 'trái' : 'phải'} · lực ngang tăng và giảm đều trong 3 giây`, run => {
+    const sign = direction === 'left' ? 1 : -1;
+    for (let k = 1; k <= 180; k++) {
+      const b = step(run);
+      assert.equal(b.wind, sign * k / 2);
+      assert.ok(sign * b.vy > 0);
+    }
+    for (let k = 0; k < 400 && run.state.s <= wind.end; k++) step(run, {}, { left: k === 0, right: true });
+    assert.ok(run.state.s > wind.end);
+    for (let k = 1; k <= 180; k++) {
+      const b = step(run);
+      assert.ok(Math.abs(b.wind - sign * (90 - k / 2)) < 1e-7);
+    }
+  }, { ...training(), features: [wind] });
+}
+
+fixture('Trâu · bỏ lượt trồi ngay từ bước va chạm đầu tiên khi xuồng đang đè lên', run => {
+  for (let k = 1; k <= 180; k++) {
+    const b = step(run);
+    assert.ok(Math.abs(b.n) < 1e-7 && Math.abs(b.s - 15) < 1e-7);
+    assert.ok(!run.events.some(e => e.type === 'hit' || e.stage === 'up'));
+  }
+  assert.equal(run.river.near(15, 3).length, 0);
+}, { ...training(), features: [{ id: 'spec-buffalo', type: 'buffalo', s: 15, y: 0, phase: 5.49 }] });
+
 // Cô lập một điểm va trên sông thẳng trước khi tạo ván. Giữ nguyên các
 // trạm, giờ hẹn và thông số vật cản. Không dùng bố trí này để chấm bản đồ.
 function collisionCourse(base, s, y = 0, whirlS = null) {
@@ -69,6 +97,9 @@ function terminal(run, code, also = []) {
   assert.equal(run.events.some(e => e.type === 'win'), false);
 }
 
+// Đo riêng bậc IV với cùng bố trí R16 của sông thử cũ. Tử thần ở đầu M6
+// dùng lực 4,2 / 1,12 và lọt lõi ngay lập tức. M1/361 hiện cho phép đi xuyên.
+const deadlyCourse = { ...structuredClone(createRun({ level: 1, seed }).level), id: 6 };
 fixture('F7 · đi từ vành kẹt vào lõi bán kính 1,5 m', run => {
   const w = run.river.whirls[0];
   place(run, w.s, 0);
@@ -85,12 +116,11 @@ fixture('F7 · đi từ vành kẹt vào lõi bán kính 1,5 m', run => {
     }
   }
   assert.fail('Xuồng chưa lọt vào lõi');
-});
+}, deadlyCourse);
 
 // Mũi chạm đá khi tâm xuồng cách tâm xoáy 1,48 m. Cả cú sốc và việc
 // lọt lõi phải phát sinh cùng bước, sau nhiều bước trôi bình thường.
 for (const [speed, also] of [[2.8, ['F1']], [4, ['F2', 'F1']]]) {
-  const base = createRun({ level: 1, seed, start: null });
   fixture(`Ưu tiên F7 trước ${also.join(' và ')} khi va đá trong xoáy`, run => {
     const w = run.river.whirls[0];
     place(run, 98.2, 0, { vx: speed });
@@ -112,28 +142,24 @@ for (const [speed, also] of [[2.8, ['F1']], [4, ['F2', 'F1']]]) {
       return;
     }
     assert.fail('Chưa va vào đá trong lõi xoáy');
-  }, collisionCourse(base, 102.22, 0, 100));
+  }, collisionCourse({ level: deadlyCourse }, 102.22, 0, 100));
 }
 
-// Quỹ đạo giữ kẹt 480 bước dùng cường độ xoáy chuẩn. Xoáy tập ở 361 m
-// đã nhẹ hơn và thả xuồng ra ngoài vành 5 m ở bước 45 với cùng đầu vào.
-const trapCourse = structuredClone(createRun({ level: 1, seed }).level);
-Object.assign(trapCourse.features.find(f => f.type === 'vortex').params, { suctionSpeed: 1.12, maxSwirl: 4.2 });
-fixture('F3 · kẹt đủ 8 giây giữa lõi 1,5 m và vành 5 m', run => {
+fixture('F3 · kẹt đủ 5,5 giây giữa lõi 1,5 m và vành 5 m', run => {
   const w = run.river.whirls[0];
   const yaw = w.a + .1;
   const c = Math.cos(yaw), s = Math.sin(yaw);
   const start = run.river.project(w.x + 4.8 * s, w.y - 4.8 * c, w.s);
   place(run, start.s, start.n, { yaw, vx: -3.2 * c, vy: -3.2 * s });
-  for (let k = 1; k <= 480; k++) {
+  for (let k = 1; k <= 330; k++) {
     const b = step(run);
     const radius = Math.hypot(b.x - w.x, b.y - w.y);
     assert.ok(radius >= 1.5 && radius < 5, `Bán kính ${radius} m`);
     assert.ok(Math.abs(b.vortex.trap - k * dt) < 1e-7);
-    if (k < 480) assert.equal(b.result, null);
+    if (k < 330) assert.equal(b.result, null);
   }
   terminal(run, 'F3');
-}, trapCourse);
+}, deadlyCourse);
 
 // Đo 21 điểm theo lưới Tab 3 từ hình học công khai, độc lập với bộ đếm sand.
 function shallowPoints(run) {
@@ -235,10 +261,9 @@ for (const turn of [false, true]) {
     });
     let first = false, second = false;
     for (let k = 1; k <= 350; k++) {
-      const b = step(run, {}, {
+      const b = step(run, { angle: turn && k > 218 ? sign * 40 : 0 }, {
         left: k === 1,
         right: run.state.trio.P2.throttle < .7,
-        angle: turn && k > 218 ? sign * 40 : 0,
       });
       if (k === 1) assert.ok(b.shock < 1 && b.trio.NPC.state !== 'grip');
       assert.equal(b.result, null);
@@ -291,7 +316,10 @@ for (const furthest of [0, 4]) {
       assert.equal(b.result, null);
       assert.equal(b.checkpoint.section, Math.max(2, furthest));
       assert.equal(run.events.some(e => e.type === 'stationRest'), false);
-      if (run.events.some(e => e.type === 'stationEnter')) {
+      const station = run.events.find(e => e.type === 'stationEnter');
+      if (station) {
+        assert.equal(station.section, 2);
+        assert.equal(station.saved, furthest === 0);
         assert.equal(enter, false);
         enter = true;
         if (furthest > 2) assert.equal(b.checkpoint.clock, start.clock);
@@ -305,4 +333,20 @@ for (const furthest of [0, 4]) {
     }
     assert.ok(enter && leave);
   }, collisionCourse(fresh, exit + 2.7, 1.34), start);
+}
+
+for (const rested of [[], [2]]) {
+  const start = { section: 4, anger: 55, clock: 250, cracks: 1, rested };
+  fixture(`Quay về trạm cũ · ${rested.length ? 'vá lại' : 'nghỉ lần đầu'} vẫn hồi sinh ở trạm xa nhất`, run => {
+    place(run, run.level.sections[2].start + 15, 0);
+    for (let k = 1; k <= 120; k++) step(run);
+    const rest = run.events.find(e => e.type === 'stationRest');
+    if (rested.length) assert.equal(rest, undefined);
+    else assert.equal(rest.section, 2);
+    assert.equal(run.state.cracks, 0);
+    assert.equal(run.state.checkpoint.section, 4);
+    assert.equal(run.state.checkpoint.clock, start.clock);
+    const next = createRun({ level: 4, seed: seed + 1, start: run.state.checkpoint });
+    assert.equal(next.state.s, run.level.sections[4].start + 15);
+  }, 4, start);
 }

@@ -1,25 +1,27 @@
 # Hướng Dẫn Tích Hợp Cơ Chế Random Seed Khi Chết & Respawn Tại Checkpoint
 
-Tài liệu này hướng dẫn đội phát triển giao diện và gameplay cách dùng **`MAP_DATA.buildCampaign(seed)`** trong [`src/map/levels.js`](../../src/map/levels.js) để triển khai tính năng: **mỗi lần người chơi chết và hồi sinh tại checkpoint (trạm nghỉ hoặc bến đi), bản đồ tự động đổi sang một Seed ngẫu nhiên mới không trùng lặp**, khiến tổ hợp chướng ngại vật, chuỗi Combo Domino, đầu ra xoáy nước, dòng cua đẩy bờ và thời tiết phía trước hoàn toàn khác biệt.
+Khi hồi sinh trong chiến dịch, [phòng chơi](../../src/server/room.mjs) chọn seed chưa dùng trong phòng. [`MAP_DATA.buildCampaign(seed)`](../../src/map/levels.js) sinh lại các chặng. Một số vật cản, chuỗi Combo Domino và thời tiết có thể lặp lại. Vị trí trạm, cấp xoáy và kết quả phao đã lưu vẫn giữ nguyên.
 
 > Quay lại [Mục lục Map v0.9](README.md) · Xem [Đặc tả cơ chế & thông số](mechanics-and-parameters.md)
 
 ---
 
-## 1. Tại sao cấu trúc v0.9 tương thích hoàn hảo với Checkpoint Respawn Randomization?
+## 1. Thành phần cố định và thành phần thay đổi
 
 Hàm `MAP_DATA.buildCampaign(seed)` sử dụng PRNG xác định `mulberry32` trên **xương sống hình học bất biến** (`SPINES` trong [`v09-spines-domino.json`](../../src/map/data/v09-spines-domino.json)):
 
-| Thành phần | Cố định theo màn (không đổi khi đổi Seed) | Biến thiên hoàn toàn ngẫu nhiên khi đổi Seed |
+| Thành phần | Cố định theo màn | Có thể thay đổi theo seed |
 | :--- | :---: | :--- |
 | Chiều dài `length`, đường cong sông `bends` | **Cố định** | — |
 | Tọa độ `start`, các `rest` (checkpoint), `finish` (`sections`) | **Cố định** | — |
-| Vị trí `s` của các `gate` và `vortex` | **Cố định** | Hướng mở cửa (`left-right`/`right-left`) & **kiểu đầu ra domino sau xoáy** (cua đẩy bờ / đá / gỗ / ống xả ↔ bãi cạn / vịt) **đổi theo Seed** |
-| Các chuỗi Combo Domino & chướng ngại vật động (`features`, `encounters`) | — | **Xáo trộn 100%** trên từng chặng dài `593–805 m` |
-| Dòng cua đẩy bờ ngẫu nhiên (`role: 'bendPush'`) | — | **Đổi ngẫu nhiên** khúc cua nào bị đẩy & cường độ `1,15–1,45 m/s` |
+| Cửa đá `gate` | Vị trí `s` | Hướng mở cửa (`left-right` hoặc `right-left`) |
+| [Xoáy theo chặng](mechanics-and-parameters.md#xoáy-theo-chặng) | Tâm, cấp, tốc độ xoay, tốc độ hút và giới hạn F3/F7 | Chướng ngại sau xoáy như dòng đẩy bờ, đá, gỗ, ống xả, bãi cạn hoặc vịt |
+| [Phao đổi nhịp màn 1](mechanics-and-parameters.md#phao-đổi-nhịp-màn-1) | Mốc 194, 206, 528, 540 m, sai số cho phép và dải tốc độ | Hướng lệch của hai làn trong từng cặp |
+| Các chuỗi Combo Domino và chướng ngại vật động (`features`, `encounters`) | — | Tổ hợp và thứ tự theo từng chặng dài `593–805 m` |
+| Dòng cua đẩy bờ (`role: 'bendPush'`) | [Hệ số riêng đầu màn 1](mechanics-and-parameters.md#chặng-làm-quen-và-đoạn-chuyển-màn-1) | Khúc cua có dòng đẩy và cường độ, thông thường `1,61–2,03 m/s` |
 | Lớp thời tiết (`rain`, `wind`, `waves`) & vật vô hại | — | **Đổi vị trí, chặng phủ và hướng gió** |
 
-**Hệ quả quan trọng:** Khi người chơi chết ở `s = 1.120 m` và hồi sinh tại **Trạm nghỉ 1 (`s = 735–765 m`)**, game **không cần đổi hình dáng dòng sông hay dời tọa độ trạm nghỉ**. Chỉ cần sinh `newSeed`, gọi `MAP_DATA.buildCampaign(newSeed)`, lấy lại `level` tương ứng và nạp lại các chướng ngại vật / dòng chảy / thời tiết (toàn màn hoặc từ `checkpoint.end` trở đi) rồi đặt xuồng tại `checkpoint.start + 15`.
+**Ví dụ màn 1.** Đội thua ở `1.120 m` sau khi qua trạm `735–765 m`. Lượt mới bắt đầu tại `750 m`, giữ các hàng phao đã chấm và kết quả qua trọn cặp. Xoáy ở `1.202 m` vẫn là cấp Vừa, nhưng tổ hợp phía sau có thể đổi. Nếu thua trước trạm đầu, đội xuất phát lại ở `15 m` và được thử lại cả bốn hàng.
 
 ---
 
@@ -47,7 +49,7 @@ const level = campaign.levels.find((l) => l.id === levelId);
 - `level.features`: Danh sách toàn bộ vật thể, dòng chảy, eo hẹp, thời tiết đã sắp xếp tăng dần theo `s`.
 - `level.encounters`: Danh sách cụm thử thách (có cờ `domino: true/false`, `theme`, `featureIds`, `purpose`).
 
-> **Đảm bảo an toàn đã được kiểm chứng trên `500/500` seed (`3.000` màn):** Mọi `seed` nguyên dương trong khoảng `1 .. 99_999_998` đều sinh ra bản đồ hợp lệ 100% (vùng đệm `40 m` trước trạm nghỉ sạch mối nguy, không chồng dòng cua lên ống xả/đàn vịt, đủ 14 nhóm cơ chế lõi, lối thoát `≥ 6 m` / `≥ 9 m`, không va chạm thân xuồng 2D xoay).
+> Mốc `500/500` seed thuộc đợt kiểm định v0.9. Bộ kiểm tra hiện hành lấy mẫu 50 seed cho cấu hình và 5 seed cho hình học. Xem [các lệnh kiểm định](README.md) để chạy lại khi đổi luật.
 
 ---
 
@@ -58,13 +60,19 @@ const level = campaign.levels.find((l) => l.id === levelId);
 1. **Lưu lịch sử `usedSeeds` trong phiên chơi (hoặc theo từng màn):** Đảm bảo mỗi lần chết ở cùng một checkpoint sẽ không bao giờ ra lại Seed vừa chơi.
 2. **Dùng vùng Seed sạch `[100_000 .. 99_999_998]`:** Tránh `0` (vì `buildCampaign(0)` tự fallback về `DEFAULT_SEED = 20261223`).
 3. **Chọn một trong hai chiến lược áp dụng khi respawn:**
-   - **Cách A — Đổi toàn bộ `level` khi respawn (Đơn giản nhất, khuyến nghị):**
-     - Sinh `nextSeed`, gọi `MAP_DATA.buildCampaign(nextSeed)`, lấy `nextLevel`, hủy các entity chướng ngại vật cũ, spawn lại `nextLevel.features`, đặt xuồng về giữa trạm nghỉ gần nhất (`s = checkpoint.start + 15`, `y = 0`, vận tốc `0`, sửa thuyền & hạ Giận theo luật trạm).
+   - **Cách A — Đổi toàn bộ `level` khi hồi sinh.** Bản chơi hiện hành dùng cách này.
+     - Sinh `nextSeed`, gọi `MAP_DATA.buildCampaign(nextSeed)`, lấy `nextLevel` và dựng lại vật cản. [`createRun`](../../src/game/run.mjs) nhận `start` từ checkpoint xa nhất, đặt xuồng ở giữa trạm hoặc bến đi (`s = section.start + 15`, `n = 0`, vận tốc `0`). Số vết nứt lấy từ mốc đã lưu. Giận lúc hồi sinh tối đa `70`.
      - Vì `bends` và `sections` bất biến, dòng sông và trạm nghỉ giữ nguyên vị trí 100%.
    - **Cách B — Chỉ xáo trộn phần chặng phía trước (`s >= checkpoint.end`):**
      - Lấy `nextLevel = MAP_DATA.buildCampaign(nextSeed).levels[levelId - 1]`.
      - Giữ lại các `features` cũ có `(f.end ?? f.s) <= checkpoint.start`, và thay toàn bộ các `features` có `f.s >= checkpoint.end` từ `nextLevel.features`.
      - **Lưu ý:** Cần giữ đồng bộ các `narrow` (eo hẹp / đoạn mở) của chặng mới từ `checkpoint.end` trở đi để bề rộng mặt nước khớp 100% với chướng ngại vật mới.
+
+### Dữ liệu phao ở checkpoint
+
+[`run.mjs`](../../src/game/run.mjs) lưu `checkpoint.rhythm` khi cập nhật mốc. Hai số `passed` và `won` đều dùng 4 bit, từ thấp đến cao ứng với các hàng 1A, 1B, 2A, 2B. `passed` đánh dấu hàng đã chấm, `won` đánh dấu hàng đạt cả làn và tốc độ. [`rhythmState`](../../src/game/encounters.mjs) dựng lại số hàng đạt `hits` và cờ trọn cặp `pair` khi hồi sinh. Lưu theo thứ tự mốc dọc sông nên đổi hướng làn không làm mất kết quả.
+
+Truyền toàn bộ mốc đã lưu vào `createRun({ level, seed, start })`. Nếu mốc chưa có dữ liệu phao, hai mặt nạ khởi tạo bằng `0`. Trạng thái xoáy, hai đồng hồ và đà thưởng được tạo mới cho từng lượt.
 
 ---
 
@@ -82,18 +90,13 @@ class CheckpointSeedManager {
 
   /** Tạo một Seed ngẫu nhiên mới chưa từng dùng trong phiên chơi */
   nextUniqueSeed() {
-    let candidate;
-    let guard = 0;
-    do {
-      if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
-        const buf = new Uint32Array(1);
-        crypto.getRandomValues(buf);
-        candidate = 100000 + (buf[0] % 99000000);
-      } else {
-        candidate = 100000 + Math.floor(Math.random() * 99000000);
-      }
-      guard++;
-    } while (this.usedSeeds.has(candidate) && guard < 50);
+    const first = 100_000, last = 99_999_998;
+    const draw = first + Math.floor(Math.random() * (last - first + 1));
+    let candidate = draw;
+    while (this.usedSeeds.has(candidate)) {
+      candidate = candidate === last ? first : candidate + 1;
+      if (candidate === draw) throw new Error('Đã dùng hết dải seed');
+    }
 
     this.usedSeeds.add(candidate);
     this.currentSeed = candidate;
@@ -150,34 +153,20 @@ class CheckpointSeedManager {
 }
 ```
 
-### Luồng gọi thực tế trong Game Loop
+### Ví dụ khôi phục lượt chơi
+
+Đoạn mẫu dưới mô phỏng một lần thua thông thường trong chiến dịch, dùng `createRun` từ [`src/game/run.mjs`](../../src/game/run.mjs). Trong phòng thật, [`room.mjs`](../../src/server/room.mjs) đảm nhiệm việc chọn seed, tính số lần thua và chuyển lượt cho cả hai ghế.
 
 ```js
-const seedMgr = new CheckpointSeedManager(window.MAP_DATA);
+// Khởi tạo một lần khi bắt đầu chuyến.
+const seedMgr = new CheckpointSeedManager(globalThis.MAP_DATA, run.seed);
 
-// Lưu checkpoint mới nhất khi người chơi đi qua trạm nghỉ (sec.kind === 'rest')
-let activeCheckpoint = currentLevel.sections[0]; // Mặc định: Bến đi (0–30 m)
-function onReachSection(sec) {
-  if (sec.kind === 'rest' && sec.start > activeCheckpoint.start) {
-    activeCheckpoint = sec;
-  }
-}
-
-// Khi người chơi chết (mắc cạn F5, xoáy F3/F7, đâm đá F2, tông 3 vịt F4, khách Giận 100...)
-function onPlayerDeath(reason) {
-  const respawn = seedMgr.respawnAtCheckpoint(currentLevel.id, activeCheckpoint);
-  currentLevel = respawn.level;
-
-  // 1. Hủy & dựng lại các chướng ngại vật / dòng chảy / thời tiết / bề rộng sông theo currentLevel
-  rebuildWorldObstacles(currentLevel);
-
-  // 2. Đưa xuồng về đúng checkpoint, reset tốc độ & áp dụng luật hồi sinh của game
-  resetBoatTo(respawn.spawnS, respawn.spawnY);
-
-  // 3. (Tùy chọn) Thông báo cho người chơi biết bản đồ vừa đổi
-  showHUDNotice(
-    `Hồi sinh tại ${activeCheckpoint.name} · Lượt #${respawn.attempt} (Seed #${respawn.seed})`
-  );
+function retryCampaign(previousRun) {
+  const checkpoint = previousRun.state.checkpoint;
+  const section = previousRun.level.sections[checkpoint.section];
+  const { level, seed } = seedMgr.respawnAtCheckpoint(previousRun.level.id, section);
+  const start = { ...checkpoint, fails: checkpoint.fails + 1 };
+  return createRun({ level, seed, start });
 }
 ```
 
@@ -185,8 +174,7 @@ function onPlayerDeath(reason) {
 
 ## 5. Lưu ý kỹ thuật khi triển khai
 
-1. **Hiệu năng:** `MAP_DATA.buildCampaign(seed)` chạy thuần JavaScript đồng bộ, chỉ mất **`~1–3 ms`** để sinh cả 6 màn — có thể gọi trực tiếp ngay trong frame chuyển cảnh respawn mà không gây giật khung hình.
-2. **Đồng bộ Co-op / Multiplayer:** Chỉ cần **Host** gọi `nextUniqueSeed()` và gửi duy nhất **1 số nguyên `seed` (4 byte)** sang Client; cả hai máy gọi `MAP_DATA.buildCampaign(seed)` sẽ nhận bản đồ giống nhau từng milimet nhờ PRNG `mulberry32` xác định 100%.
-3. **Cập nhật bề rộng sông khi đổi Seed:** Khi respawn bằng Seed mới, các eo hẹp `10 m` (`narrow` với `role: 'pinchChute'`) và đoạn mở `16,5 m` (`role: 'openPocket'`) sẽ dịch sang vị trí mới theo các cụm `rapid` / `reverse` / `boost` mới — cần cập nhật lại mesh bờ sông hoặc hàm truy vấn `_widthAt(s)` theo `currentLevel.features` mới.
-4. **Không cần lọc Seed ở runtime:** Toàn bộ bất biến an toàn đã được bảo chứng trên `500/500` seed.
-5. **Debug & Replay:** Khi QA hoặc người chơi báo lỗi ở một lượt chơi cụ thể, chỉ cần lưu lại `seed` (ví dụ `#4829103`) là có thể tái tạo chính xác 100% bản đồ đó bằng `MAP_DATA.buildCampaign(4829103)`.
+1. **Chuẩn bị trước.** `MAP_DATA.buildCampaign(seed)` chạy đồng bộ. Phòng gửi trước dữ liệu `next` ở sảnh, khi thua và khi có kết quả để máy khách kịp dựng cảnh.
+2. **Đồng bộ hai ghế.** Phòng cấp `level`, `seed` và `start`. Hai máy dùng cùng phiên bản bộ sinh. [Giao thức](../../src/net/protocol.mjs) đồng bộ cả `rhythm.passed`, `rhythm.won`, chỉ số xoáy, trạng thái và đồng hồ. Seed chỉ xác định cấu hình bản đồ.
+3. **Cập nhật bề rộng sông.** Vị trí eo `pinchChute` và đoạn mở `openPocket` có thể đổi theo các cụm vật cản. Cập nhật lưới bờ sông hoặc hàm truy vấn `_widthAt(s)` theo `currentLevel.features` mới.
+4. **Tái hiện lỗi.** Ghi phiên bản, màn và seed để tái tạo bản đồ theo cách A. Với cách B còn cần dữ liệu đoạn trước trạm. Để tái hiện diễn biến khi chơi, lưu thêm `start` và lệnh từng bước của cả hai ghế.

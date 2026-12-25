@@ -5,8 +5,9 @@
  * Lực máy và lực chèo dùng lại từ src/characters/physics.mjs. Phần còn lại
  * viết riêng vì sông có dòng đổi theo chỗ, cát, vật trôi và kè dài.
  */
-import { drive, stroke, heating, DT } from '../characters/physics.mjs';
-import { clamp } from './river.mjs';
+import { stroke, heating, DT } from '../characters/physics.mjs';
+import { propulsion } from './propulsion.mjs';
+import { clamp, VORTEX } from './river.mjs';
 
 export { DT };
 const { abs, min, max, sin, cos, hypot, ceil } = Math;
@@ -62,7 +63,7 @@ export function createHull(river, start = {}) {
   const ring = Array.from({ length: 15 }, () => [0, 0]);
   let i15 = 0, sinceHit = Infinity, groupMax = 0, groupCrack = false;
   const st = { x: 0, y: 0, yaw: 0, vx: 0, vy: 0, omega: 0, u: 0, v: 0, s: 0, n: 0, cracks: 0, heat: start.heat ?? 0,
-    shock: 0, delta: [0, 0], hit: null, sand: 0, propStuck: false, thrust: 0, spin: 0, lateral: 0, ...start };
+    shock: 0, delta: [0, 0], hit: null, sand: 0, propStuck: false, tail: false, thrust: 0, spin: 0, lateral: 0, helm: 0, brake: false, ...start };
   { const p = river.place(st.s, st.n); st.x = p.x; st.y = p.y; st.yaw = p.a + (start.yawOffset ?? 0); }
 
   const flowAt = (x, y) => river.current(x, y, st.s);
@@ -70,6 +71,12 @@ export function createHull(river, start = {}) {
   function uphill(x, y) {                   // hướng ra nước sâu
     const e = .1, gx = depthAt(x + e, y) - depthAt(x - e, y), gy = depthAt(x, y + e) - depthAt(x, y - e), g = hypot(gx, gy);
     return g < 1e-9 ? [0, 0] : [gx / g, gy / g];
+  }
+
+  function releaseAngle() {
+    const [tx, ty] = world(-2.6, 0, st.yaw);
+    const [x, y] = local(...uphill(st.x + tx, st.y + ty), st.yaw);
+    return clamp(Math.atan2(y, x) * 180 / Math.PI, -115, 115);
   }
 
   /** Điểm tựa cho cú đẩy: tia 2,2 m từ mũi theo góc `angle` (độ). */
@@ -99,7 +106,7 @@ export function createHull(river, start = {}) {
    * trio: trạng thái P1, P2, NPC sau crew.step. env: {t, wind: [fx, fy], normal}.
    * Trả lại st, hit là cú va mới của bước này hoặc null.
    */
-  function step(trio, { t = 0, wind = [0, 0], normal = null } = {}) {
+  function step(trio, { t = 0, wind = [0, 0], normal = null, steer = 0, brake = false, gas = false, boost = false } = {}) {
     const { P1: p, P2: e, NPC: g } = trio, h = .05;
     const c = flowAt(st.x, st.y);
     const xp = flowAt(st.x + h, st.y), xm = flowAt(st.x - h, st.y), yp = flowAt(st.x, st.y + h), ym = flowAt(st.x, st.y - h);
@@ -107,19 +114,27 @@ export function createHull(river, start = {}) {
     // Thân dài 5,5 m nằm vắt qua nhiều quãng nước: dòng dọc lấy trung bình năm mặt cắt, như src/physics.
     // Lực theo độ dốc dòng chỉ tính trong xoáy. Ở ghềnh, tốc độ lõi đã gồm phần nước dốc.
     const mean = [-2.2, -1.1, 1.1, 2.2].map(l => { const [a, b] = world(l, 0, st.yaw); return flowAt(st.x + a, st.y + b); }).concat([c]);
-    const along = mean.reduce((sum, q) => sum + local(q[0], q[1], st.yaw)[0], 0) / 5, whirl = river.whirls.some(w => hypot(w.x - st.x, w.y - st.y) < 10);
+    const along = mean.reduce((sum, q) => sum + local(q[0], q[1], st.yaw)[0], 0) / 5, whirl = river.whirls.some(w => hypot(w.x - st.x, w.y - st.y) < VORTEX.pull);
     const v = local(st.vx - c[0], st.vy - c[1], st.yaw)[1], u = local(st.vx, st.vy, st.yaw)[0] - along, [pu, pv] = local(...pull, st.yaw), [wu, wv] = local(...wind, st.yaw);
-    const m = drive(e, u), hanging = g.state === 'grip';
-    let o = stroke(p);
+    // P2 chỉ đẩy dọc thân. P1 lái nhờ trớn so với nước.
+    st.helm += clamp(clamp(steer, -40, 40) - st.helm, -90 * DT, 90 * DT);
+    const m = propulsion(e, u, st.helm), hanging = g.state === 'grip';
+    // Mái chèo đổi hướng nhờ trớn. Không thể tự tạo đà bằng quạt ngang hoặc lùi.
+    const sweep = stroke(p), bite = clamp(u, 0, 1);
+    const steady = p.strokeWindow?.some(q => ['P1.row', 'P1.reverse', 'P1.paddle'].includes(q.clip) && (abs(q.angle) <= 3 || abs(q.angle) > 120));
+    let o = { x: 0, y: sweep.y * bite, moment: steady ? -1400 * st.omega : sweep.moment * bite };
     if (normal && p.clip === 'P1.push') {
       const share = p.strokeWindow ? p.strokeWindow.reduce((sum, q) => sum + (q.clip === 'P1.push' ? q.weight : 0), 0) : 1;
       const [fx, fy] = local(normal[0] * 900 * share, normal[1] * 900 * share, st.yaw);
       o = { x: fx, y: fy, moment: BOW * fy };
     } else if (p.clip === 'P1.push') o = { x: 0, y: 0, moment: 0 };
-    const dragX = 45 * u * abs(u) * (hanging ? 1.15 : 1), dragY = 350 * v * abs(v) + 150 * v;
+    st.brake = brake && e.depth < 1;
+    const brakeForce = st.brake ? (1 - e.depth) * clamp(500 * u, 0, 900) : 0;
+    const dragX = 45 * u * abs(u) * (hanging ? 1.15 : 1) + brakeForce, dragY = 350 * v * abs(v) + 150 * v;
     const turnDrag = st.omega * (900 * abs(st.omega) + 300 + 400 * abs(u));
     const gripMoment = hanging && g.anchor?.pose !== 4 ? 150 * Math.sign(g.anchor?.y ?? 0) : 0;
     let fx = m.fx + o.x - dragX + (whirl ? MX * pu : 0) + wu, fy = m.fy + o.y - dragY + MY * pv + wv;
+    if (boost && m.thrust > 0) fx += VORTEX.boostForce;
     let moment = m.moment + o.moment - turnDrag + gripMoment;
 
     // Bờ: vượt mép nước thì đất dốc đẩy ngược lại, càng sâu càng mạnh.
@@ -137,11 +152,39 @@ export function createHull(river, start = {}) {
       fx += lx; fy += ly;
     }
     // Cát: ma sát dính và trượt theo số điểm đáy đang nằm trên cát (B-237).
-    let grounded = 0;
-    for (const [a, b] of FLOOR) { const [rx, ry] = world(a, b, st.yaw); if (depthAt(st.x + rx, st.y + ry) < SAND.limit) grounded++; }
+    let grounded = 0, aft = false, bow = false;
+    for (const [a, b] of FLOOR) {
+      const [rx, ry] = world(a, b, st.yaw);
+      if (depthAt(st.x + rx, st.y + ry) >= SAND.limit) continue;
+      grounded++;
+      if (a < 0) aft = true;
+      if (a > BOW) bow = true;
+    }
     st.sand = grounded;
+    // Mũi đã nổi, chèo có thể không còn vươn tới cát. Nhấc chân vịt để nhả
+    // điểm móc, quạt về nước sâu để trượt xuống dốc cát dưới đuôi.
+    // Chỉ thay nhịp quạt đang có, không cộng lực vào chế độ chèo tự do.
+    const [tx, ty] = world(-2.6, 0, st.yaw);
+    let release = 0;
+    st.tail = !bow && grounded < 13 && st.speed < 1.2 &&
+      (aft || (st.propStuck && depthAt(st.x + tx, st.y + ty) < SAND.limit));
+    if (st.tail && e.depth < EPS && !gas && p.strokeWindow?.length) {
+      const [nx, ny] = uphill(st.x + tx, st.y + ty);
+      release = p.strokeWindow.reduce((sum, q) => {
+        if (q.clip !== 'P1.row' && q.clip !== 'P1.paddle') return sum;
+        const a = st.yaw + q.angle * Math.PI / 180;
+        return sum + (cos(a) * nx + sin(a) * ny > .25 ? q.weight : 0);
+      }, 0);
+      if (release) {
+        const [dx, dy] = local(nx * 900 * release, ny * 900 * release, st.yaw);
+        fx += dx - o.x; fy += dy - o.y;
+        moment -= o.moment;
+        o.y = dy;
+      }
+    }
     let [ax, ay] = world(fx / MX, fy / MY, st.yaw), vx, vy, omega;
-    const grip = SAND.mu * SAND.mass * SAND.g * grounded / 21, speed = hypot(st.vx, st.vy);
+    // Mỗi nhịp lắc chỉ giảm tải đáy trong thời gian quạt.
+    const grip = SAND.mu * SAND.mass * SAND.g * grounded / 21 * (1 - .6 * release), speed = hypot(st.vx, st.vy);
     if (grip) {
       if (speed < .05 && hypot(fx, fy) <= grip) { vx = vy = 0; omega = st.omega + DT * (moment - 900 * grounded / 21 * Math.sign(st.omega) * min(1, abs(st.omega) * 20)) / IZ; }
       else {
@@ -205,7 +248,20 @@ export function createHull(river, start = {}) {
   }
   /** Sau khi hồi sinh: đồng hồ va và đệm Độ sốc về trạng thái đứng yên. */
   function settle() { for (const q of ring) { q[0] = st.vx; q[1] = st.vy; } sinceHit = Infinity; }
+  // Phao mềm tạt mũi về làn, làm mất đà khi sai tốc. Không phát va cứng,
+  // không tính nứt. Giữ nguyên các chênh lệch vận tốc trong đệm sốc của Khoa.
+  function buoy(turn, slow) {
+    st.omega += turn;
+    if (!slow) return;
+    const dx = .18 * st.vx, dy = .18 * st.vy;
+    st.vx -= dx; st.vy -= dy;
+    for (const q of ring) { q[0] -= dx; q[1] -= dy; }
+    [st.u, st.v] = local(st.vx - st.current[0], st.vy - st.current[1], st.yaw);
+    st.speed = hypot(st.vx, st.vy);
+    st.water = hypot(st.u, st.v);
+    st.gripSpeed = min(st.speed, st.water);
+  }
   Object.assign(st, { river: river.at(st.s).a, speed: 0, water: 0, gripSpeed: 0, current: [0, 0] });
   settle();
-  return { state: st, step, support, settle };
+  return { state: st, step, support, settle, buoy, releaseAngle };
 }

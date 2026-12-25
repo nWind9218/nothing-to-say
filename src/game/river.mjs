@@ -7,13 +7,14 @@
  * `y` trong dữ liệu màn.
  */
 import '../map/levels.js';
+import { VORTEX, whirlProfile, rhythmRows, openingRows } from './encounters.mjs';
 
 const { abs, min, max, sin, cos, hypot, sign, sqrt, floor, PI } = Math;
 export const clamp = (x, lo, hi) => min(hi, max(lo, x));
 export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const plateau = (s, a, b, ramp) => clamp(min((s - a) / ramp + 1, (b - s) / ramp + 1), 0, 1);
 
-export const VORTEX = { pull: 10, trap: 5, core: 1.5, peak: 3, speed: 4.2, inflow: 1.12 };
+export { VORTEX };
 export const PIPE = { radius: 6, edge: 1, dirty: 4, flow: 2.1 };
 export const LOG = { length: 5.5, width: 1.4, period: 12 };
 export const BUFFALO = { radius: 1.4, up: 4, period: 7, bubbles: 5.5 };
@@ -122,14 +123,16 @@ export function createRiver(level) {
   // ---- Dòng chảy ----
   const calm = s => zones.reduce((v, z) => min(v, (s >= z.start || z.kind === 'start') && (s <= z.end || z.kind === 'finish') ? 0 : 1 - smooth(20, 0, s < z.start ? z.start - s : s - z.end)), 1);
   const base = s => clamp((level.baseFlow ?? .7) * level.width / (2 * half(s)), .45, 1.4) * calm(s);
-  const flows = level.features.filter(f => ['rapid', 'boost', 'current', 'gate'].includes(f.type));
+  // Lõi ghềnh thay thế tổng dòng dọc, kể cả dốc vào của dòng ngược kế tiếp.
+  const rapids = of('rapid');
+  const flows = level.features.filter(f => ['boost', 'current', 'gate'].includes(f.type)).concat(rapids);
   const pipes = of('pipe').map(f => {
     const side = f.side === 'left' ? 1 : -1, n = side * (half(f.s) - (f.params.shoreSetback ?? .4));
     return { f, side, s: f.s, n, ...place(f.s, n), id: f.id };
   });
   // Lối ngoài của xoáy luôn trôi xuôi, để người lái có đường thoát.
   const whirls = vortexes.map(f => ({ f, id: f.id, s: f.s, n: f.y, spin: f.y > 0 ? 1 : -1,
-    speed: f.params?.maxSwirl ?? VORTEX.speed, inflow: f.params?.suctionSpeed ?? VORTEX.inflow,
+    ...whirlProfile(level, f.s),
     ...place(f.s, f.y) }));
 
   /** Dòng nước trên trục sông: dọc và ngang. */
@@ -207,7 +210,8 @@ export function createRiver(level) {
       ({ s: f.s + (i + .5) / q.count * (f.end - f.s), n: f.y + (i - (q.count - 1) / 2) * step, phase: i * 1.7 })) };
   });
 
-  return { level, at, place, project, half, curvature, depth, stream, current, near, gates, pipes, whirls, flocks, logs, buffaloes,
-    solids, logAt, buffaloPhase, buffaloUp, held, winds: of('wind'), rains: of('rain'), rapids: of('rapid'), boosts: of('boost'), shoals, zones,
+  const markers = rhythmRows(level), opening = openingRows(level);
+  return { level, at, place, project, half, curvature, depth, stream, current, near, gates, pipes, whirls, flocks, logs, buffaloes, markers, opening, targets: [...opening, ...markers],
+    solids, logAt, buffaloPhase, buffaloUp, held, winds: of('wind'), rains: of('rain'), rapids, boosts: of('boost'), shoals, zones,
     zoneAt: s => zones.find(z => s >= z.start && s <= z.end) ?? null };
 }

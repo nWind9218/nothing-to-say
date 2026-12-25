@@ -7,6 +7,12 @@ import { start } from '../../src/server/index.mjs';
 import { NEUTRAL, openInput, openState, packInput, VERSION } from '../../src/net/protocol.mjs';
 
 const DT = 1 / 60;
+function place(run, s, n = 0) {
+  const spot = run.river.place(s, n);
+  Object.assign(run.hull.state, { ...spot, s, n, yaw: spot.a, vx: 0, vy: 0, omega: 0 });
+  run.hull.settle();
+}
+
 function table(options) {
   const inbox = { P1: [], P2: [] };
   const room = createRoom({ random: (() => { let i = 1; return () => (i = i * 48271 % 2147483647) / 2147483647; })(), send: (role, msg) => inbox[role].push(JSON.parse(JSON.stringify(msg))), ...options });
@@ -22,6 +28,35 @@ function table(options) {
   const both = () => { room.join('P1'); room.join('P2'); room.receive('P1', { t: 'level', id: 0 }); room.receive('P1', { t: 'ready' }); room.receive('P2', { t: 'ready' }); };
   return { room, inbox, hands, go, last, both };
 }
+
+test('Màn 3 · hai ghế thấy đúng lực, cú hụt và nhả ngay khi đạt nấc', () => {
+  const t = table(), {room, hands, inbox} = t;
+  room.join('P1'); room.join('P2');
+  room.receive('P1', {t:'level',id:3});
+  room.receive('P1', {t:'ready'}); room.receive('P2', {t:'ready'});
+  room.advance(TIMES.count);
+  const engine = role => openState(inbox[role].findLast(m => m[0] === 's'),room.run.river).trio.P2;
+  Object.assign(hands.P2, {right:true,pullPower:.53});
+  t.go(.2);
+  assert.equal(engine('P1').pullPower,.53);
+  Object.assign(hands.P2, {pulls:1,pullPeak:.79});
+  t.go(.1);
+  for (const role of ['P1','P2']) {
+    assert.equal(engine(role).pulls,0);
+    assert.equal(engine(role).clip,'P2.weakPull');
+  }
+  t.go(.35);
+  Object.assign(hands.P2, {right:false,pulls:2,pullPeak:.8,pullPower:.8});
+  t.go(.1);
+  for (const role of ['P1','P2']) {
+    assert.equal(engine(role).pulls,1);
+    assert.equal(engine(role).clip,'P2.pull');
+    assert.equal(engine(role).pullPower,.8);
+  }
+  t.go(.4);
+  assert.equal(engine('P1').pulls,1);
+  assert.equal(engine('P1').pullPower,0);
+});
 
 test('Hai người sẵn sàng thì đếm 3 giây rồi chạy', () => {
   const t = table(); t.room.join('P1');
@@ -88,6 +123,69 @@ test('Mất mạng: chờ, vào lại thì chạy tiếp; quá 30 giây thì gi�
   t.room.join('P2'); assert.equal(t.room.phase, 'count', 'Đủ hai người thì chơi tiếp từ trạm');
 });
 
+test('Bến tập · giữ mã lượt khi dừng, đổi mã khi chơi lại và khi chuyển màn', () => {
+  const t = table(), { room } = t;
+  t.both();
+  const first = t.last('P1').run;
+  room.advance(TIMES.count);
+  room.receive('P2', { t: 'pause' });
+  room.receive('P2', { t: 'resume' });
+  assert.equal(t.last('P1').run.id, first.id);
+  for (const level of [0, 1]) {
+    const prev = t.last('P1').run;
+    place(room.run, 315);
+    room.advance(TIMES.count);
+    t.go(2.1);
+    assert.equal(room.phase, 'result');
+    for (const role of ['P1', 'P2']) {
+      room.receive(role, { t: 'level', id: level });
+      room.receive(role, { t: 'ready', role, level });
+    }
+    const next = t.last('P1').run;
+    assert.equal(room.phase, 'count');
+    assert.notEqual(next.id, prev.id);
+    assert.equal(next.level, level);
+    assert.deepEqual(next, t.last('P2').run);
+    assert.equal(next.start, null);
+  }
+});
+
+test('Mất mạng lúc phát lại · giữ mốc, tính thua một lần và dùng đúng seed đã báo', () => {
+  // Cả hai lượt đều rút trúng hạt cuối, lượt sau phải tìm hạt mới trong khoảng hợp lệ.
+  const t = table({ random: () => .999999999 }), { room } = t;
+  room.join('P1'); room.join('P2');
+  room.receive('P1', { t: 'level', id: 3 });
+  room.receive('P1', { t: 'ready' }); room.receive('P2', { t: 'ready' });
+  const { run } = room;
+  const rest = run.level.sections.find(z => z.kind === 'rest');
+  const whirl = run.river.whirls.find(w => w.s > rest.end);
+  place(run, rest.start + 15);
+  room.advance(TIMES.count);
+  t.go(2.1);
+  const saved = structuredClone(run.state.checkpoint);
+  place(run, whirl.s, whirl.n);
+  t.go(.1);
+  assert.equal(room.phase, 'run', 'Còn thời gian thoát lõi bậc III');
+  t.go(whirl.grace);
+  assert.equal(room.phase, 'fail');
+  const { next } = t.last('P1');
+  assert.equal(run.seed, 99_999_998);
+  assert.equal(next.seed, 100_000);
+  assert.deepEqual(next.start, { ...saved, fails: 1 });
+  room.leave('P2');
+  room.advance(TIMES.freeze + TIMES.replay + TIMES.card);
+  assert.equal(room.phase, 'held');
+  assert.deepEqual(run.state.checkpoint, saved);
+  room.join('P2');
+  assert.equal(room.phase, 'count');
+  assert.equal(room.run.state.s, rest.start + 15);
+  assert.equal(room.run.state.fails, 1);
+  for (const role of ['P1', 'P2']) {
+    assert.equal(t.last(role).run.seed, next.seed);
+    assert.deepEqual(t.last(role).run.start, next.start);
+  }
+});
+
 test('Thua: phát lại rồi tự hồi sinh với seed mới; cả hai bỏ qua thì nhanh hơn', () => {
   const t = table(); t.both(); t.go(3.1);
   t.room.receive('P1', { t: 'pause' }); t.room.receive('P1', { t: 'vote', kind: 'lobby' }); t.room.receive('P2', { t: 'vote', kind: 'lobby' });
@@ -96,7 +194,7 @@ test('Thua: phát lại rồi tự hồi sinh với seed mới; cả hai bỏ qu
   const { run } = t.room, { seed } = t.last('P1').run;
   const sink = () => { const h = t.room.run.hull.state; h.cracks = 2; Object.assign(h, t.room.run.river.place(87, 0), { s: 87, n: 0, yaw: h.river, vx: 5, vy: 0 }); };
   void run; sink();
-  for (let i = 0; i < 60 * 40 && t.room.phase === 'run'; i++) { Object.assign(t.hands.P2, { right: true, presses: 1, angle: 40 }); t.go(DT); }
+  for (let i = 0; i < 60 * 40 && t.room.phase === 'run'; i++) { t.hands.P1.angle = 40; Object.assign(t.hands.P2, { right: true, presses: 1 }); t.go(DT); }
   assert.equal(t.room.phase, 'fail');
   assert.match(t.last('P1').fail.code, /^F\d$/);
   t.room.receive('P1', { t: 'vote', kind: 'skip' }); t.go(.5); assert.equal(t.room.phase, 'fail');
@@ -132,6 +230,36 @@ function player(at, hello) {
   const until = (check, ms = 4000) => { const old = log.find(check); if (old) return Promise.resolve(old); return new Promise((done, fail) => { const w = { test: check, done }; waits.push(w); setTimeout(() => fail(new Error('Hết giờ chờ, tin cuối ' + JSON.stringify(log.at(-1))?.slice(0, 200))), ms).unref(); }); };
   return { ws, log, until, send: m => ws.send(JSON.stringify(m)) };
 }
+
+test('WebSocket · cả hai ghế nhận đúng mốc lúc đi qua cờ, nghỉ đủ hai giây và cập bến', async t => {
+  const server = await start({ port: 0, quiet: true });
+  t.after(() => server.close());
+  const a = player(server.at, { create: true });
+  const { code } = await a.until(m => m.t === 'welcome');
+  const b = player(server.at, { code });
+  await b.until(m => m.t === 'welcome');
+  for (const peer of [a, b]) peer.send({ t: 'ready' });
+  const { epoch } = await a.until(m => m.phase === 'count');
+  const { room } = server.rooms.get(code);
+  place(room.run, 185);
+  room.advance(TIMES.count);
+  for (let seq = 1; seq <= 240; seq++) {
+    if (seq === 121) place(room.run, 315);
+    for (const role of ['P1', 'P2']) room.receive(role, packInput(epoch, seq, NEUTRAL));
+    room.advance(DT);
+  }
+  for (const peer of [a, b]) {
+    await peer.until(m => m.phase === 'result');
+    const events = peer.log.filter(m => m.t === 'events' && m.epoch === epoch).flatMap(m => m.list);
+    const stops = events.filter(e => e.type === 'stationEnter' || e.type === 'stationRest');
+    assert.deepEqual(stops, [
+      { type: 'stationEnter', tick: 1, kind: 'rest', section: 2, saved: true },
+      { type: 'stationRest', tick: 120, section: 2 },
+      { type: 'stationEnter', tick: 121, kind: 'finish', section: 4, saved: false },
+    ]);
+    assert.equal(events.filter(e => e.type === 'win').length, 1);
+  }
+});
 
 test('Máy chủ: tạo phòng, vào bằng link, người thứ ba bị từ chối, vào lại đúng ghế', async () => {
   const server = await start({ port: 0, quiet: true });
@@ -203,6 +331,24 @@ test('Ghế vắng không tích lệnh, một lần bấm Chơi tiếp là về'
   t.room.leave('P2'); t.room.join('P2'); t.room.receive('P2', { t: 'resume' });
   assert.equal(t.room.phase, 'count'); assert.equal(t.room.seats.P2.away, false);
   t.go(TIMES.count + 2); assert.equal(t.room.phase, 'run'); assert.ok(t.room.seats.P2.queue.length < 3);
+});
+
+test('Ghế vắng đã nối lại sau khi giữ ở trạm nhận lệnh ngay từ lượt mới', () => {
+  const t = table(), { room } = t;
+  t.both();
+  room.advance(TIMES.count);
+  room.receive('P2', { t: 'pause' });
+  room.advance(TIMES.pause);
+  assert.equal(room.seats.P2.away, true);
+  room.leave('P2');
+  room.advance(TIMES.net);
+  assert.equal(room.phase, 'held');
+  room.join('P2');
+  assert.equal(t.last('P1').seats.P2.away, false);
+  t.go(TIMES.count + .1);
+  t.hands.P2.presses++;
+  t.go(.5);
+  assert.equal(room.run.state.trio.P2.depth, 1);
 });
 
 test('Lựa chọn sau huỷ lựa chọn trước, kể cả Chơi tiếp và rời phòng', () => {

@@ -58,11 +58,22 @@
   </div>
   <div id="alert" role="alert"></div>
   <div id="coach"></div>
+  <div id="cue" hidden><b></b><div><strong></strong><span></span></div><small></small></div>
+  <div id="checkpoint" hidden>
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 55L23 7" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path fill="#ffbd28" d="M25 10Q36 6 43 12T61 14L50 23L55 35Q45 38 36 32T20 31Z"/><path fill="none" stroke="#133b3a" stroke-width="3.6" d="M30 19l5 5 10-8"/></svg>
+    <div><strong></strong><span></span></div>
+  </div>
+  <div id="mooring" hidden><span></span><div><i></i></div></div>
   <div id="oar" class="seatbox">
     <svg viewBox="0 0 64 64"><circle class="cool" cx="32" cy="32" r="28" pathLength="100"/><g class="oar"><path d="M30 6h4v34h-4z"/><path d="M25 38h14l-2 18a5 5 0 0 1-10 0z"/></g><path class="crackline" d="M14 14 50 50"/></svg>
     <span id="oarname"></span>
   </div>
   <div id="motor" class="seatbox">
+    <div id="cord">
+      <div><b>Lực kéo</b><span id="cordPower"></span></div>
+      <div id="cordTrack" role="meter" aria-label="Lực kéo dây máy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><u></u></div>
+      <div class="cordScale"><span>0</span><b id="cordTarget"></b></div>
+    </div>
     <div id="pulls"><i></i><i></i><i></i><i></i></div>
     <div class="gauge heat"><label>Nhiệt</label><div><i></i><u style="left:65%"></u><u style="left:75%"></u></div></div>
     <div class="gauge gas"><label>Ga</label><div><i></i><u id="cap" style="left:50%"></u></div></div>
@@ -83,8 +94,10 @@
 <!-- Màn chào -->
 <main id="home" class="screen">
   <div class="brand">
-    <h1><span>Nothing</span><span>to&nbsp;Say</span></h1>
-    <p>Hai người, một chiếc xuồng, một ông khách rất dễ giận.</p>
+    <h1><span>Nothing</span><span>to&nbsp;Say</span>
+      <svg aria-hidden="true" viewBox="0 0 420 48"><path fill="#55edda" d="M3 33Q119 -10 222 12Q328 34 415 3Q342 45 214 26Q108 9 3 33M81 35Q157 22 250 42Q163 33 81 35Z"/></svg>
+    </h1>
+    <p>Hai người, một chiếc xuồng,<br>một ông khách rất dễ giận.</p>
   </div>
   <div class="menu">
     <div id="invited" hidden>
@@ -92,29 +105,46 @@
       <button class="big" id="enter">Vào phòng</button>
     </div>
     <div id="starters">
-      <button class="big" id="create">Tạo phòng cho hai người</button>
-      <div class="solo"><span>Tập một mình với Bạn Máy</span>
-        <button data-solo="P1">Cầm chèo</button><button data-solo="P2">Cầm máy</button></div>
-      <form id="codeform"><input id="code" placeholder="Dán link mời vào đây" autocomplete="off" spellcheck="false" aria-label="Link mời"><button>Vào</button></form>
+      <button class="big" id="create"><svg viewBox="0 0 32 26"><circle cx="11" cy="7" r="6"/><circle cx="24" cy="8" r="4.5"/><path d="M0 24v-2a11 8 0 0 1 22 0v2zm24 0q1-6-4-9 11-1 11 9z"/></svg>Tạo phòng hai người<span>›</span></button>
+      <form id="codeform"><input id="code" placeholder="Dán link mời" autocomplete="off" spellcheck="false" aria-label="Link mời"><button>Vào phòng</button></form>
+      <div class="solo"><span>Chơi cùng Bạn Máy</span>
+        <button data-solo="P1"><svg viewBox="0 0 32 32"><path d="M24 2l6 6-2 2-2-2-12 13-1 5-7 5-5-5 5-7 5-1L24 6l-2-2z"/></svg>Cầm chèo</button>
+        <button data-solo="P2"><svg viewBox="0 0 32 32"><path d="M8 10a8 8 0 0 1 16 0v5H8zM4 12h18v3H4zm8 5h8v9h-8zm-9 6q0-5 8 2-8 8-8 2zm26 4q0 6-8-2 8-8 8-2z"/></svg>Cầm máy</button>
+      </div>
     </div>
     <p id="note" role="status"></p>
     <p id="gate" hidden></p>
   </div>
+  <a href="/web/update.html" id="review" target="_blank" rel="noopener">Bản cập nhật co-op ↗</a>
+  <button id="explore" class="ghost" disabled><svg viewBox="0 0 32 32"><path d="M2 7l9-4 10 4 9-4v22l-9 4-10-4-9 4zM11 3v22M21 7v22"/></svg>Khám phá 12 km</button>
   <div class="corner"><button class="ghost" data-open="options">Cài đặt</button><button class="ghost" data-open="howto">Cách chơi</button></div>
   <div id="loading"><i></i></div>
+</main>
+
+<main id="tour" class="screen">
+  <header><h2></h2><button id="closeTour" class="ghost">Về bến</button></header>
+  <div id="tryHere" hidden>
+    <div><strong></strong><small>Cùng Bạn Máy · Không tính sao</small></div>
+    <button data-try="P1">Cầm chèo</button><button data-try="P2">Cầm máy</button>
+  </div>
+  <footer>
+    <nav aria-label="Xem màn"></nav>
+    <div><button id="travel"></button><input type="range" min="0" step="1" id="distance" aria-label="Vị trí trên sông"><output for="distance"></output></div>
+    <section aria-label="Điểm xem nhanh"></section>
+  </footer>
 </main>
 
 <!-- Sảnh -->
 <main id="lobby" class="screen">
   <header><h2>Bến xuồng</h2><button class="ghost" id="leave">Rời phòng</button></header>
   <section id="invite"><input id="link" readonly aria-label="Link mời"><button id="copy">Sao chép link mời</button></section>
-  <p id="localonly" hidden>Link này chỉ mở được trên máy này. Muốn chơi hai máy, chạy <b>npm run play:lan</b> rồi mở địa chỉ LAN in ra.</p>
+  <p id="localonly" hidden>Link này chỉ mở trên máy này. Muốn chơi hai máy, chạy <b>Choi.cmd --lan</b> hoặc <b>npm run play:lan</b> rồi mở địa chỉ LAN in ra.</p>
   <section class="seats">
     <article data-seat="P1"><h3>Điều hướng</h3><p>Ngồi mũi, cầm chèo</p>
-      <ul><li><b>Bấm trái</b> chèo tiến, chèo chếch để quay, trỏ ra sau để hãm</li><li><b>Giữ phải</b> chống chèo đỡ va</li><li><b>Giữ phải, bấm trái</b> đẩy khỏi đá, cát</li></ul><strong class="who"></strong></article>
+      <ul><li><b>Rê để lái</b>, bấm trái quạt ngang khi có trớn</li><li><b>Giữ phải</b> chống chèo đỡ va</li><li><b>Giữ phải, bấm trái</b> đẩy khỏi đá, cát</li></ul><strong class="who"></strong></article>
     <button id="swap" class="ghost">Đổi chỗ</button>
     <article data-seat="P2"><h3>Điều tốc</h3><p>Ngồi đuôi, cầm máy</p>
-      <ul><li><b>Bấm trái</b> hạ hoặc nhấc chân vịt</li><li><b>Giữ phải</b> lên ga, đưa chuột để lái</li><li><b>Máy chết:</b> giữ phải, giật chuột 4 lần</li></ul><strong class="who"></strong></article>
+      <ul><li><b>Bấm trái</b> hạ hoặc nhấc chân vịt</li><li><b>Giữ phải</b> lên ga, nhả rồi nhấc để hãm</li><li><b>Máy tắt</b> giữ phải, kéo tới vạch xanh 4 nhịp</li></ul><strong class="who"></strong></article>
   </section>
   <section id="levels" aria-label="Chọn màn"></section>
   <section class="go"><div id="brief"></div><button class="big" id="ready">Sẵn sàng</button></section>
@@ -126,6 +156,12 @@
   <div class="row"><button data-vote="skip">Bỏ qua</button><button class="ghost" data-vote="level">Chơi lại cả màn</button></div>
 </div>
 
+<div id="tryPanel" class="card" hidden role="dialog" aria-labelledby="tryTitle">
+  <small id="tryLabel"></small>
+  <h2 id="tryTitle"></h2><p id="tryNote"></p>
+  <button id="tryResume" class="big">Chơi tiếp</button>
+  <div class="row"><button id="tryAgain">Thử lại</button><button id="tryOther" class="ghost"></button><button id="tryBack" class="ghost">Xem tuyến</button></div>
+</div>
 <!-- Tạm dừng -->
 <div id="pause" class="card" hidden>
   <h2>Buông neo</h2><p id="pausewhy"></p>
@@ -160,9 +196,12 @@
   <h2>Cách chơi</h2>
   <p>Chở Khoa về bến. Khoa ngồi giữa xuồng, không giúp được gì, chỉ biết bám và cằn nhằn. Hai người phải nói với nhau thì mới đi thẳng được.</p>
   <div class="cols">
-    <div><h3>Điều hướng</h3><p>Trỏ thẳng tới và bấm trái để đẩy xuồng đi. Chèo chếch để vừa tiến vừa quay, chèo ngang để dạt sang bên, trỏ ra sau để hãm. Giữ phải chống trước khi va. Sát cát hoặc đá, trỏ vào điểm tựa, giữ phải rồi bấm trái để đẩy ra.</p></div>
-    <div><h3>Điều tốc</h3><p>Bấm trái để hạ hoặc nhấc chân vịt. Giữ phải lên ga, thả ra để giảm ga. Tập chạy 2–2,5 m/s. Khi chân vịt nhúng, rê cùng phía với bạn chèo để vào cua, kể cả lúc xuồng đang trôi tới. Máy tắt thì giữ phải và giật chuột 4 lần.</p></div>
+    <div><h3>Điều hướng</h3><p>Rê con trỏ sang trái hoặc phải để lái khi chân vịt nhúng. Chờ bạn lên ga lấy trớn. Bấm trái khi trỏ chếch để quạt ngang, bấm khi trỏ thẳng để giảm đà xoay. Giữ phải chống trước khi va. Sát cát hoặc đá, trỏ vào điểm tựa, giữ phải rồi bấm trái để đẩy ra.</p></div>
+    <div><h3>Điều tốc</h3><p>Bấm trái để hạ hoặc nhấc chân vịt. Giữ phải lên ga, thả ra để giảm ga. Tập chạy 2–2,5 m/s. Nhả ga và nhấc chân vịt để hãm nhanh. Bạn ở mũi quyết định hướng. Máy tắt thì giữ phải, kéo chuột dứt khoát theo một hướng tới vạch 80%. Dừng cho dây thu về rồi kéo tiếp. Đủ bốn nấc thì máy nổ.</p></div>
   </div>
+  <p>Nếu chỉ đuôi mắc cát, P2 nhả ga rồi bấm trái nhấc chân vịt. P1 trỏ về nước sâu, giữ trái để quạt tới khi đuôi nổi. Lúc đó P2 hạ chân vịt và lên ga nhẹ.</p>
+  <p>P1 nhắm dải sáng giữa phao, P2 giữ đúng khoảng tốc độ. Hàng A chậm, hàng B nhanh. Thử ở 42 và 54 m. Ba sao màn 1 cần trọn một cặp tính điểm ở 194 hoặc 528 m.</p>
+  <p>Xoáy I đẩy xuồng khi đi xuôi và còn lực máy. Từ cấp II, giữ ngoài vòng kẹt 5 m suốt một giây để xóa đếm. Cấp III chỉ có tối đa một giây để ra khỏi lõi. Cấp IV lọt lõi là thua.</p>
   <p>Qua cờ xanh là lưu tiến độ. Trong trạm, giữ tốc độ không quá 1 m/s suốt 2 giây để vá xuồng, 3 giây nếu Khoa đang bám. Tới bến cuối cũng giảm tốc và chờ Khoa ngồi yên.</p>
   <p>Chuột giữa hoặc phím Q gọi bạn nhìn chỗ con trỏ, giữ lâu để xin đi chậm. Esc tạm dừng, Space thay cho chuột phải.</p>
   <form method="dialog"><button class="big">Hiểu rồi</button></form>

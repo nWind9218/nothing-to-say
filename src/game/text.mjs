@@ -3,7 +3,7 @@ export const LEVEL_TEXT = [
   {
     id: 1, name: 'Hạ lưu cửa sông',
     goal: 'Đưa Khoa đi 1,5 km rồi giữ tốc độ tối đa 1 m/s trong 2 giây ở bến đến.',
-    tip: 'Tập chạy 2–2,5 m/s. Đi lối ngoài xoáy, vào trạm cờ xanh để lưu tiến độ.',
+    tip: 'Ba sao cần trọn một cặp phao. Qua A chậm, đổi làn rồi tăng ga qua B.',
   },
   {
     id: 2, name: 'Khúc quanh cù lao',
@@ -13,7 +13,7 @@ export const LEVEL_TEXT = [
   {
     id: 3, name: 'Vàm nước xiết',
     goal: 'Đưa Khoa đi 1,9 km. Từ đây, nhớ để mắt đến giờ hẹn.',
-    tip: 'Máy đang tắt. Giữ chuột phải và giật mạnh bốn nhịp.',
+    tip: 'Máy đang tắt. Giữ chuột phải, kéo tới vạch xanh bốn nhịp. Dừng cho dây thu về sau mỗi nhịp.',
   },
   {
     id: 4, name: 'Rạch bãi bồi',
@@ -44,19 +44,19 @@ export const FAIL_TITLES = {
 
 // Tab 1 §8. Keep wording and the order of the two seats identical on both clients.
 const advice = {
-  F1: ['Chèo lùi và nhả ga khi khách bám. Ghé trạm để khách leo lên.',
+  F1: ['Giữ thẳng và nhả ga khi khách bám. Ghé trạm để khách leo lên.',
     'Giữ tốc độ không quá 1 m/s trong 3 giây tại trạm.'],
   F2: ['Chống chèo về phía vật cản và nhả ga trước khi va.',
     'Giơ chèo sớm chừng nửa giây trước cú va.'],
   F3: ['Chèo chếch ra ngoài và tăng ga theo hướng rời tâm xoáy.',
-    'Ra khỏi bán kính 5 m trước khi đủ 8 giây.'],
-  F4: ['Chèo lùi, nhả ga rồi lách sang phía trống của đàn vịt.',
+    'Ở ngoài vòng 5 m đủ một giây để xóa thời gian kẹt.'],
+  F4: ['Nhả ga, nhấc chân vịt rồi lách sang phía trống của đàn vịt.',
     'Sau luồng xuôi, hãm sớm khi thấy đàn vịt ở phía trước.'],
   F5: ['Dùng chèo đẩy ra nước sâu và nhấc chân vịt khỏi cát.',
     'Giữ chuột phải rồi bấm trái để đẩy khi chèo chạm cát.'],
   F7: ['Chèo về phía bờ ngoài và giữ ga để tránh lõi xoáy.',
     'Nhắm lối rộng 6 m ngoài vòng kẹt.'],
-  F8: ['Chèo lùi, giảm ga và ghé trạm cho khách nghỉ.',
+  F8: ['Nhả ga, nhấc chân vịt và ghé trạm cho khách nghỉ.',
     'Giữ tốc độ không quá 1 m/s trong 2 giây ở trạm chưa nghỉ.'],
 };
 
@@ -67,6 +67,7 @@ const angerSources = {
   dirty: 'Nước xả',
   speed: 'Chạy nhanh',
   overdue: 'Trễ hẹn',
+  rhythm: 'Trượt nhịp phao',
 };
 
 function number(value) {
@@ -106,7 +107,7 @@ function incident(r) {
       return 'Thuyền vỡ' + cracks + hit + '.';
     }
     case 'F3':
-      return 'Thuyền kẹt trong xoáy suốt 8 giây' + radius + '.';
+      return 'Thuyền kẹt trong xoáy suốt ' + number(r.vortex?.limit ?? 8) + ' giây' + radius + '.';
     case 'F4':
       if (!Number.isFinite(r.ducks)) return 'Thuyền va vào đàn vịt' + at + '.';
       return 'Thuyền đã đâm trúng ' + r.ducks + ' con vịt.' +
@@ -119,7 +120,7 @@ function incident(r) {
       return 'Thuyền mắc cạn' + (details.length ? ', ' + details.join(', ') : at) + '.';
     }
     case 'F7':
-      return 'Thuyền bị hất tung khi lọt vào lõi xoáy' + radius + '.';
+      return (r.vortex?.grace ? 'Ở trong lõi xoáy quá ' + number(r.vortex.grace) + ' giây' : 'Thuyền bị hất tung khi lọt vào lõi xoáy') + radius + '.';
     case 'F8':
       return 'Khách bỏ chuyến' + (Number.isFinite(r.anger) ? ' khi mức Giận chạm ' + number(r.anger) : at) +
         '.' + angerReason(r.sources);
@@ -168,6 +169,8 @@ export function winText(result) {
   const trip = result.trip ?? (Number.isFinite(clock) && Number.isFinite(fails) ? clock + 10 * fails : null);
   const timed = level == null ? (Number.isFinite(deadline) || punctual === false) : level >= 3;
   const lines = ['Khách đã lên bờ an toàn' + (Number.isFinite(clock) ? ' sau ' + duration(clock) + '.' : '.')];
+  if (level === 1 && result.rhythm) lines.push('Phao nhịp đạt ' + result.rhythm.hits + '/4 hàng. ' +
+    (result.synced ? 'Đã qua trọn cặp.' : 'Để lấy ba sao, qua cả A và B trong cùng một cặp.'));
   if (timed && Number.isFinite(trip)) {
     const limit = Number.isFinite(deadline) ? ' trên ' + duration(deadline) : '';
     lines.push('Thời gian tính sao là ' + duration(trip) + limit +
@@ -199,14 +202,14 @@ export const HINTS = [
   { when: 'T07', role: 'both', text: 'Sao chép link mời' },
   { when: 'T08', role: 'P1', text: 'Điều hướng: ngồi mũi, cầm chèo' },
   { when: 'T09', role: 'P2', text: 'Điều tốc: ngồi đuôi, cầm máy' },
-  { when: 'T10', role: 'P2', text: 'Giữ chuột phải và giật mạnh 6 lần, như khi cần nổ máy. Cú đầu bỏ qua' },
+  { when: 'T10', role: 'P2', text: 'Giữ chuột phải, kéo một hướng tới vạch xanh. Đợi thu dây rồi kéo tiếp cho đủ bốn nấc' },
   { when: 'T11', role: 'P2', text: 'Đã đo xong. Cú yếu nhất của bạn đạt {x}% ngưỡng' },
   { when: 'T12', role: 'both', text: 'Nhấp chuột để khóa con trỏ và tiếp tục' },
   { when: 'T13', role: 'both', text: 'Đang chờ {vai} quay lại' },
   { when: 'T14', role: 'both', text: 'Mất kết nối. Đang chờ, còn {s} giây' },
   { when: 'T15', role: 'both', text: 'MÁY SẮP CHẾT!' },
-  { when: 'T16', role: 'P2', text: 'Máy chết! Giữ chuột phải và giật mạnh ({n}/4)' },
-  { when: 'T17', role: 'P1', text: 'Chèo gãy! Nhận chèo mới ở trạm nghỉ' },
+  { when: 'T16', role: 'P2', text: 'Giữ chuột phải, giật mạnh tới vạch xanh ({n}/4)' },
+  { when: 'T17', role: 'P1', text: 'Chèo gãy! Giữ trái để quạt bằng tay, tới trạm lấy chèo mới' },
   { when: 'T18', role: 'both', text: 'Trạm nghỉ: dừng lại 2 giây' },
   { when: 'T19', role: 'both', text: 'Khách đang bám! Chậm lại, đưa vào trạm' },
   { when: 'T20', role: 'both', text: 'Khách đang leo ({n}/3). Giữ thuyền chậm' },
@@ -225,7 +228,7 @@ export const HINTS = [
   { when: 'T33', role: 'both', text: 'Chuyển sang cửa sổ này?' },
   { when: 'T34', role: 'P2', text: 'THẢ GA' },
   { when: 'T35', role: 'P2', text: 'Máy yếu: đừng để nóng' },
-  { when: 'T36', role: 'P2', text: 'Trần ga sau nổ lại: tối đa 50% / Trong xoáy: trần tạm bỏ' },
+  { when: 'T36', role: 'P2', text: 'Sau khi nổ lại, ga tối đa 50%. Từ xoáy cấp II, tạm bỏ trần trong vùng hút.' },
   { when: 'T37', role: 'both', text: 'Đường vòng: mất sao 2' },
   { when: 'T38', role: 'both', text: 'Kẹt rồi? Tạm dừng và chọn Chơi lại từ trạm' },
   { when: 'T39', role: 'both', text: 'Còn {n} lượt. Dừng quá {s} s sẽ trừ 1 lượt' },

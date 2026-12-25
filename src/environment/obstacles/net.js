@@ -28,6 +28,7 @@
         var L = o.len || 22, n = Math.max(3, Math.round(L / 2.75)), st = L / n, top = function (s) { var u = s / st - Math.floor(s / st + 1e-6); return 1.42 - 1.7 * u * (1 - u); }; both(k, o, 0.62, top, 0.3, 0.06, 'rgba(255,246,220,.95)', 0.3);
         var P0 = function (sd, ds, off, h) { return o.at(ds, sd * (3 + off), h); };
         bake(k, o.root, function (g) { [1, -1].forEach(function (sd) { for (var i = 0; i <= n; i++) { var s = i * st; k.tube(g, i % 2 ? '#c2b154' : BAM, [P0(sd, s, 0.42, -0.6), P0(sd, s, 0.6, 1.0), P0(sd, s, 0.86, 1.95)], function (t) { return 0.06 - 0.025 * t; }, { seg: 7 }); k.torus(g, RED, P0(sd, s, 0.65, 1.42), 0.065, 0.03, { seg: 9 }); if (i % 2 === 0) k.ball(g, '#ffb347', P0(sd, s, 0.86, 1.97), 0.09, { seg: 7 }); } k.tube(g, ROPE, path(P0.bind(null, sd), 0, L, 0.34, 0.62, top), 0.028, { smooth: false, seg: 5 }); }); });
-        return all(lines(k, o, 3.7, 0.03, function (g, sd, a, b, i, m, P) { k.tube(g, ROPE, path(P, a, b, 0.6, 0.27, 0.07), 0.03, { smooth: false, seg: 5 }); var c = Math.round((b - a) / 0.62); for (var j = 0; j < c; j++) k.ball(g, WHITE, P(a + (j + 0.5) * (b - a) / c, 0.24, 0.09), j % 3 ? 0.17 : 0.225, { seg: 9 }); }));
+        var bob = lines(k, o, 3.7, 0.03, function (g, sd, a, b, i, m, P) { k.tube(g, ROPE, path(P, a, b, 0.6, 0.27, 0.07), 0.03, { smooth: false, seg: 5 }); var c = Math.round((b - a) / 0.62); for (var j = 0; j < c; j++) k.ball(g, WHITE, P(a + (j + 0.5) * (b - a) / c, 0.24, 0.09), j % 3 ? 0.17 : 0.225, { seg: 9 }); });
+        return k.flexNet ? all(bob, k.flexNet(o)) : bob;
       } }] });
 })(window);

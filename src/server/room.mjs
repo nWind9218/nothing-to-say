@@ -20,35 +20,44 @@ export function createRoom({ send, random = Math.random, bot = null, onEnd = () 
   const seat = role => ({ role, here: role === bot, bot: role === bot, ready: role === bot, away: false, silent: 0, pauses: PAUSES, free: PAUSES, blurs: PAUSES,
     queue: [], last: { ...NEUTRAL }, seq: -1, seen: null, press: 0, down: false, empty: 0, worst: 0, deep: 0, call: -Infinity });
   const seats = { P1: seat('P1'), P2: seat('P2') }, used = new Set();
+  let runId = 0; // Bến tập luôn dùng seed 0. Chỉ đổi lượt khi tạo mô phỏng mới.
   let phase = 'lobby', epoch = 0, level = 0, run = null, origin = null, voice = null, pilot = null, spare = 0, left = 0, clock = 0, idle = 0;
   let pause = null, fail = null, result = null, swap = null, votes = {}, calls = [], events = [], seedNow = 0, seedNext = 0, tally = null;
 
   const humans = () => ROLES.filter(role => !seats[role].bot);
   const tell = msg => { for (const role of humans()) if (seats[role].here) send(role, msg); };
   const full = () => ROLES.every(role => seats[role].here);
-  function newSeed() { let s; do s = 100000 + Math.floor(random() * 99899999); while (used.has(s)); used.add(s); return s; }
+  function newSeed() {
+    const first = 100_000, last = 99_999_998;
+    let seed = first + Math.floor(random() * (last - first + 1));
+    // Nếu nguồn ngẫu nhiên lặp giá trị, vẫn tìm được hạt chưa dùng mà không chặn phòng.
+    while (used.has(seed)) seed = seed === last ? first : seed + 1;
+    used.add(seed);
+    return seed;
+  }
 
   /** Màn, seed và chỗ xuất phát của lượt kế, để máy người chơi dựng sẵn cảnh. */
   function ahead() {
     if (!['lobby', 'fail', 'result'].includes(phase)) return null;
-    seedNext ||= newSeed();
+    if (level !== 0) seedNext ||= newSeed();
     return { level, seed: level === 0 ? 0 : seedNext, start: fail?.start ?? null };
   }
   function info() {
     return { t: 'room', phase, epoch, level, left: Math.max(0, left), swap, votes, solo: !!bot,
       seats: Object.fromEntries(ROLES.map(role => { const q = seats[role]; return [role, { here: q.here, ready: q.ready, bot: q.bot, away: q.away, pauses: q.pauses }]; })),
-      run: run ? { level: run.level.id, seed: seedNow, start: origin } : null, next: ahead(),
+      run: run ? { id: runId, level: run.level.id, seed: seedNow, start: origin, gates: { ...run.state.gates } } : null, next: ahead(),
       pause: pause && { by: [...pause.by], back: [...pause.back], reason: pause.reason, left: Math.max(0, pause.limit - pause.time) }, fail: fail?.record ?? null, result };
   }
   const news = () => tell(info());
   const extra = () => ({ aim: ROLES.map(role => Math.round(
-    seats[role].bot ? run.state.trio[role].angle : seats[role].last.angle)), calls });
+    seats[role].bot ? (role === 'P1' ? run.state.helm : 0) : seats[role].last.angle)), calls });
 
   // ---- Vào một lượt ----
   function begin(start) {
     seedNow = level === 0 ? 0 : seedNext || newSeed(); seedNext = 0;
     origin = start;
     run = createRun({ level: levelFor(level, seedNow, findLevel), seed: seedNow, start });
+    runId++;
     voice ??= createVoice(seedNow);
     pilot = bot ? createBot(run, { gate: 'bypass' }) : null;
     calls = []; events = []; fail = null; result = null;
@@ -68,14 +77,14 @@ export function createRoom({ send, random = Math.random, bot = null, onEnd = () 
     tell(packState(epoch, run.state, run.river, extra()));
   }
   function neutral(q) {
-    const { angle, pulls, weakPulls, calls: called } = q.last;
-    Object.assign(q, { queue: [], press: 0, down: false, empty: 0, worst: 0, deep: 0, silent: 0, seen: null, last: { ...NEUTRAL, angle, pulls, weakPulls, calls: called } });
+    const { pulls, weakPulls, calls: called } = q.last;
+    Object.assign(q, { queue: [], press: 0, down: false, empty: 0, worst: 0, deep: 0, silent: 0, seen: null, last: { ...NEUTRAL, pulls, weakPulls, calls: called } });
   }
 
   // ---- Đệm thao tác ----
   function take(q) {
     if (q.bot) return null;
-    if (q.away) q.last = { ...q.last, left: false, right: false };
+    if (q.away) q.last = { ...q.last, left: false, right: false, angle: 0 };
     else {
       if (q.queue.length > 6) q.queue.splice(0, q.queue.length - 6);
       // Đệm sâu mãi là trễ thêm: đầy hơn 3 gói suốt nửa giây thì nuốt bớt một.
@@ -89,14 +98,15 @@ export function createRoom({ send, random = Math.random, bot = null, onEnd = () 
         if (q.seen !== null && got.presses > q.seen) q.press = Math.min(2, q.press + got.presses - q.seen);
         q.seen = got.presses;
         if (got.calls > q.last.calls && clock - q.call >= 1) callOut(q, got);
-        q.last = got;
+        q.last = q.role === 'P2' ? { ...got, angle: 0 } : got;
       }
     }
     // Giữ nút thì mức cao; một cú bấm mới khi đang cao cần một nhịp thấp trước.
     let down = q.last.left;
     if (q.press) { if (q.down) down = false; else { down = true; q.press--; } }
     q.down = down;
-    return { left: down, right: q.last.right, angle: q.last.angle, pulls: q.last.pulls, weakPulls: q.last.weakPulls };
+    return { left: down, right: q.last.right, angle: q.last.angle, pulls: q.last.pulls, weakPulls: q.last.weakPulls,
+      pullPower: q.last.pullPower, pullPeak: q.last.pullPeak };
   }
   function callOut(q, got) {
     q.call = clock; tally.calls++;
@@ -135,7 +145,7 @@ export function createRoom({ send, random = Math.random, bot = null, onEnd = () 
   }
   function finish(s) {
     const e = run.events.find(q => q.type === 'win');
-    result = { level: run.level.id, stars: s.stars, clean: e.clean, punctual: e.punctual, anger: Math.round(s.anger), clock: s.clock, trip: s.clock + 10 * s.fails,
+    result = { level: run.level.id, stars: s.stars, clean: e.clean, synced: e.synced, rhythm: s.rhythm, punctual: e.punctual, anger: Math.round(s.anger), clock: s.clock, trip: s.clock + 10 * s.fails,
       deadline: s.deadline, fails: s.fails, ducksKilled: s.ducksKilled, tally };
     phase = 'result'; votes = {};
     for (const role of humans()) seats[role].ready = false;
@@ -180,8 +190,8 @@ export function createRoom({ send, random = Math.random, bot = null, onEnd = () 
   // ---- Người chơi ----
   function join(role) {
     const q = seats[role];
-    idle = 0; neutral(q); q.here = true; q.seq = -1;
-    if (phase === 'held' && full()) { begin({ ...run.state.checkpoint }); return; }
+    idle = 0; neutral(q); q.here = true; q.away = false; q.seq = -1;
+    if (phase === 'held' && full()) { begin(fail?.start ?? { ...run.state.checkpoint }); return; }
     news();
     if (run) send(role, packState(epoch, run.state, run.river, extra()));
   }
@@ -234,7 +244,7 @@ export function createRoom({ send, random = Math.random, bot = null, onEnd = () 
       if (q.away) return;                                  // vắng thì thả tay, không tích lệnh chờ sẵn
       q.silent = 0; q.seq = got.seq;
       if (phase === 'run') q.queue.push(got);
-      else if (phase === 'count') { q.last = got; q.seen = got.presses; q.down = got.left; }
+      else if (phase === 'count') { q.last = q.role === 'P2' ? { ...got, angle: 0 } : got; q.seen = got.presses; q.down = got.left; }
       return;
     }
     if (msg?.on !== undefined && typeof msg.on !== 'boolean') return;
@@ -294,7 +304,6 @@ export function createRoom({ send, random = Math.random, bot = null, onEnd = () 
     } else if (phase === 'fail') {
       if ((left -= dt) > 0) return;
       if (full()) return begin(fail.start);
-      run.state.checkpoint.fails = fail.start.fails;
       phase = 'held'; news();
     }
   }

@@ -17,18 +17,19 @@ function roomRandom(...seeds) {
 }
 
 // La bàn của người thật ở tốc độ chạy thường, ngoài ca phòng tập 2,4 m/s.
-for (const side of [-1, 1]) test('N5 · Bạn Máy theo chèo khi tốc độ trên 3 m/s · ' + side, () => {
+for (const side of [-1, 1]) test('P1 nắm lái khi chạy trên 3 m/s · ' + side, () => {
   const run = createRun({ level: training() }), pilot = createBot(run, { pace: 3.7 });
-  for (let i = 0; i < 580; i++) run.step(pilot.act());
+  // Giữa A và B của cặp khởi động, khi xuồng đã tăng ga.
+  for (let i = 0; i < 980; i++) run.step(pilot.act());
   assert.ok(run.state.speed > 3 && run.state.s < 65);
   const P1 = { left: true, right: false, angle: side * 60 };
   for (let i = 0; i < 90; i++) {
     run.step({ P1, P2: pilot.act({ P1 }).P2 });
-    assert.ok(side * run.state.trio.P2.angle >= -10);
+    assert.equal(run.state.trio.P2.angle, 0);
     assert.equal(run.state.sand.points, 0);
     assert.equal(run.state.result, null);
   }
-  assert.ok(side * run.state.trio.P2.angle > 0);
+  assert.equal(side * run.state.helm, 40);
 });
 
 // Phòng chỉ lấy đúng một vai từ Bạn Máy. Vai còn lại phải đi đường gói
@@ -56,7 +57,7 @@ for (const bot of ROLES) {
     assert.equal(room.info().result.fails, 0);
   });
 
-  for (const sign of [-1, 1]) test('Bến tập · Bạn Máy ở ' + bot + ' phụ lái ' + (sign > 0 ? 'trái' : 'phải'), () => {
+  function turn(sign) {
     const human = bot === 'P1' ? 'P2' : 'P1';
     const room = createRoom({ bot, random: roomRandom(), send() {} });
     room.join(human);
@@ -72,22 +73,29 @@ for (const bot of ROLES) {
       room.receive(human, packInput(room.epoch, ++seq, { ...NEUTRAL, ...input, presses }));
       room.advance(TICK);
     }
-    for (let i = 0; i < 580; i++) step(pilot.act()[human]);
+    // Tìm lúc có trớn và lái đang thẳng, kể cả khi bot đang chuẩn bị đổi làn.
+    for (let i = 0; i < 1400; i++) {
+      step(pilot.act()[human]);
+      const q = room.run.state;
+      if (q.speed > 2 && Math.abs(q.helm) < 1 && Math.abs(q.omega) < .08) break;
+    }
     const start = room.run.state;
     assert.ok(start.speed > 2 && start.s < 65);
-    let assisted = false;
     for (let i = 0; i < 90; i++) {
       step(human === 'P1' ? { left: true, angle: sign * 60 } : { right: true, angle: sign * 40 });
       const state = room.run.state;
       assert.equal(state.result, null);
-      const partner = state.trio[bot];
-      if (bot === 'P2' || partner.clip === 'P1.row') {
-        assert.ok(sign * partner.angle >= (bot === 'P2' ? -10 : 0), 'Bạn Máy bẻ ngược khi sông còn trống');
-        if (sign * partner.angle > 5) assisted = true;
-      }
+      assert.equal(state.trio.P2.angle, 0);
+      if (bot === 'P2') assert.ok(sign * state.helm > 0);
+      else assert.equal(room.seats.P2.last.angle, 0);
     }
-    assert.ok(assisted);
-    assert.ok(sign * (room.run.state.yaw - start.yaw) > 0);
+    return room.run.state.yaw - start.yaw;
+  }
+  for (const sign of [-1, 1]) test('Bến tập · Bạn Máy ở ' + bot + ' phân vai khi trỏ ' + (sign > 0 ? 'trái' : 'phải'), () => {
+    const yaw = turn(sign);
+    if (bot === 'P2') assert.ok(sign * yaw > .1);
+    // P1 có thể tự rẽ để đón làn A. So với cùng chuyến khi con trỏ P2 ở giữa.
+    else assert.equal(yaw, turn(0), 'Góc P2 không được lôi P1 rẽ theo');
   });
 }
 
@@ -109,6 +117,12 @@ test('Hai ghế · thua, hồi sinh, dừng, nối lại và thắng màn 1 · c
       const bytes = JSON.stringify(message);
       const s = openState(JSON.parse(bytes), room.run.river);
       assert.equal(s.tick, room.run.state.tick);
+      assert.equal(s.vortex.phase, room.run.state.vortex.phase);
+      assert.equal(s.vortex.tier, room.run.state.vortex.tier);
+      assert.equal(s.vortex.id, room.run.state.vortex.id);
+      assert.ok(Math.abs(s.helm - room.run.state.helm) < .051);
+      assert.equal(s.brake, room.run.state.brake);
+      assert.deepEqual(s.rhythm, room.run.state.rhythm);
       assert.equal(s.trio.NPC.clip, room.run.state.trio.NPC.clip);
       const key = s.epoch + '/' + s.tick;
       const first = frames.get(key);
@@ -146,7 +160,7 @@ test('Hai ghế · thua, hồi sinh, dừng, nối lại và thắng màn 1 · c
   awaitRun();
   assert.equal(room.info().run.seed, 4291057);
   for (let i = 0; i < 800 && room.phase === 'run'; i++) {
-    step({ P1: {}, P2: { left: i === 0, right: true, angle: -12 } });
+    step({ P1: { angle: -12 }, P2: { left: i === 0, right: true } });
   }
   assert.equal(room.phase, 'fail');
   assert.equal(room.info().fail.code, 'F5');

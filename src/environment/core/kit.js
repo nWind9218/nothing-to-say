@@ -319,10 +319,10 @@
   var NOISE = 'float nH(vec2 p){ p=floor(p+.5); vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); } float nN(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(nH(i),nH(i+vec2(1,0)),f.x),mix(nH(i+vec2(0,1)),nH(i+vec2(1,1)),f.x),f.y); } ';
   /* ---------- Nước ---------- */
   class WaterPlugin extends B.MaterialPluginBase {
-    constructor(mat, kit) { super(mat, 'NtsWater', 200, { NTSWATER: false }); this.kit = kit; this._enable(true); }
+    constructor(mat, kit) { super(mat, 'NtsWater', 200, { NTSWATER: false, NTSRIVERFLOW: false }); this.kit = kit; this._enable(true); }
     getClassName() { return 'NtsWaterPlugin'; }
-    prepareDefines(d) { d.NTSWATER = true; }
-    getAttributes(a) { a.push('river'); }
+    prepareDefines(d) { d.NTSWATER = true; d.NTSRIVERFLOW = !!this.kit.cfg.riverFlow; }
+    getAttributes(a) { a.push('river'); if (this.kit.cfg.riverFlow) a.push('riverFlow'); }
     getSamplers(s) { s.push('uMirror'); }
     getUniforms() {
       var v3 = ['uDeep', 'uShallow', 'uFoam', 'uGlintC'].map(function (n) { return { name: n, size: 3, type: 'vec3' }; });
@@ -337,26 +337,52 @@
       u.updateColor3('uDeep', hex(W.deep)); u.updateColor3('uShallow', hex(W.shallow)); u.updateColor3('uFoam', hex(W.foam)); u.updateColor3('uGlintC', hex(W.glintColor));
       if (k.mirror) u.setTexture('uMirror', k.mirror);
     }
+    // NTSRIVERFLOW: cát lộ màu ở ngưỡng mắc cạn 0,15 m. Hai lớp bọt đổi phiên để vệt
+    // không bị kéo dài mãi khi tốc độ hoặc hướng dòng chảy thay đổi giữa hai đỉnh lưới.
     getCustomCode(t) {
       if (t === 'vertex') return {
-        CUSTOM_VERTEX_DEFINITIONS: 'attribute vec3 river; varying vec3 vRiver;',
+        CUSTOM_VERTEX_DEFINITIONS: `attribute vec3 river; varying vec3 vRiver;
+          #ifdef NTSRIVERFLOW
+          attribute vec3 riverFlow; varying vec3 vRiverFlow;
+          #endif
+        `,
         CUSTOM_VERTEX_UPDATE_POSITION: 'positionUpdated.y += uW2.x*(sin(positionUpdated.x*0.9+uW.x*1.7)+sin(positionUpdated.z*0.7-uW.x*1.3))*smoothstep(0.0,2.5,-river.z);',
-        CUSTOM_VERTEX_MAIN_END: 'vRiver = river;' };
+        CUSTOM_VERTEX_MAIN_END: `vRiver = river;
+          #ifdef NTSRIVERFLOW
+          vRiverFlow = riverFlow;
+          #endif
+        ` };
       return {
         CUSTOM_FRAGMENT_DEFINITIONS: `varying vec3 vRiver; uniform sampler2D uMirror;
+          #ifdef NTSRIVERFLOW
+          varying vec3 vRiverFlow;
+          #endif
           float nH(vec2 p){ p=floor(p+.5); vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
           float nN(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(nH(i),nH(i+vec2(1,0)),f.x),mix(nH(i+vec2(0,1)),nH(i+vec2(1,1)),f.x),f.y); }
           float dash(vec2 p, float sx, float sy, float th){ vec2 c=vec2(p.x/sx,p.y/sy); float row=floor(c.y); c.x+=nH(vec2(row,3.))*9.; vec2 id=vec2(floor(c.x),row), f=fract(c)-.5; float r=nH(id); float len=.18+.24*nH(id+vec2(41.,17.)); f.y+= .22*sin(f.x*4.+r*6.)+(r-.5)*.3; float w=.16*(1.-smoothstep(0.,len,abs(f.x))); return step(th,r)*smoothstep(w,w*.35,abs(f.y))*step(abs(f.x),len); }
           vec3 ntsExtra; float ntsMir;`,
         CUSTOM_FRAGMENT_MAIN_BEGIN: `if(uH0.z>0. && distance(vPositionW.xz,uH0.xy)<uH0.z) discard; if(uH1.z>0. && distance(vPositionW.xz,uH1.xy)<uH1.z) discard;`,
         CUSTOM_FRAGMENT_UPDATE_DIFFUSE: `{
-          float t=uW.x; vec2 r=vec2(vRiver.x-t*uW.z, vRiver.y); float e=vRiver.z;
+          float t=uW.x; vec2 r=vRiver.xy; float e=vRiver.z;
+          #ifndef NTSRIVERFLOW
+          r.x-=t*uW.z;
+          #endif
           float n=nN(r*vec2(.10,.22)+7.)*.6+nN(r*vec2(.3,.6))*.4;
           float sh=smoothstep(-4.2,-.2,e+ (n-.5)*1.6);
           vec3 c=mix(uDeep,uShallow,sh*.85+ (n-.5)*.55*(1.-sh));
+          #ifdef NTSRIVERFLOW
+          c=mix(c,vec3(.90,.79,.43),.55*(1.-smoothstep(.12,.20,vRiverFlow.z)));
+          vec2 velocity=vRiverFlow.xy;
+          float phase=fract(t*.5), other=fract(phase+.5);
+          float s1=dash(r-velocity*(2.*phase-1.),3.4,.62,.57);
+          float s2=dash(r-velocity*(2.*other-1.)+vec2(0.,31.),2.7,.48,.64);
+          float streak=mix(s1,s2,abs(2.*phase-1.))*smoothstep(.05,.5,length(velocity));
+          #else
           float s1=dash(r,3.4,.62,.62), s2=dash(r*vec2(1.,1.)+vec2(t*uW.z*.35,31.),1.7,.4,.76);
+          float streak=clamp(s1*.75+s2*.5,0.,1.);
+          #endif
           float dist=length(vEyePosition.xyz-vPositionW); float fade=1.-smoothstep(28.,85.,dist);
-          float fm=clamp(s1*.75+s2*.5,0.,1.)*uW.y*fade*smoothstep(.2,-1.2,e);
+          float fm=streak*uW.y*fade*(1.-smoothstep(-1.2,.2,e));
           float sb=e+.16*sin(vRiver.x*1.3+t*.9)+.12*sin(vRiver.x*3.1-t*1.4); float shore=(smoothstep(-.34,-.24,sb)-smoothstep(-.12,-.02,sb))*.8+ (smoothstep(-.95,-.88,sb)-smoothstep(-.82,-.75,sb))*.35;
           fm=max(fm,shore*step(e,.6)); c=mix(c,uFoam,clamp(fm,0.,1.)*.85);
           baseColor.rgb=c; ntsMir=uW.w*(1.-fm*.7);

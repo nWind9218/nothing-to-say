@@ -1,4 +1,4 @@
-# Trạng thái dự án: đã có và chưa có (2026-12-24)
+# Trạng thái dự án: đã có và chưa có (2026-12-25)
 
 Đọc trang này trước để biết phần nào dùng được ngay, phần nào mới là dữ liệu hoặc bản mẫu.
 
@@ -16,8 +16,8 @@
 ### 1. Dữ liệu map và dòng chảy, đủ 12 km
 
 - 6 màn, 10 trạm nghỉ, sinh theo Seed: [`src/map/levels.js`](../src/map/levels.js), bản tĩnh [`map-config-snapshot.json`](../src/map/data/map-config-snapshot.json).
-- Dòng nước v0.10, mạnh hơn v0.9 40%: dòng nền, dòng cua đẩy bờ, dòng xiên, ngược dòng, ghềnh, luồng xuôi, ống xả, cửa gắt, xoáy. Thông số tại [đặc tả cơ chế](map/mechanics-and-parameters.md).
-- Đổi độ mạnh mọi dòng nước bằng một số `FLOW_SCALE` trong [`build-levels.mjs`](../scripts/map/build-levels.mjs), rồi chạy `npm run map:rebuild`. Bộ kiểm định đang chốt giá trị của mức 1,4, nên cần sửa các số tương ứng trong `validate-campaign.mjs` khi đổi mức.
+- Dòng nước v0.10, mạnh hơn v0.9 40%: dòng nền, dòng cua đẩy bờ, dòng xiên, ngược dòng, ghềnh, luồng xuôi, ống xả và cửa gắt. Từ 25/12, vận tốc xoáy tra riêng theo chặng trong `STAGES`. Thông số tại [đặc tả cơ chế](map/mechanics-and-parameters.md).
+- Đổi độ mạnh các dòng nền ngoài bảng xoáy bằng `FLOW_SCALE` trong [`build-levels.mjs`](../scripts/map/build-levels.mjs), rồi chạy `npm run map:rebuild`. Bộ kiểm định đang chốt giá trị của mức 1,4, nên cần sửa các số tương ứng trong `validate-campaign.mjs` khi đổi mức.
 
 ### 2. Vật lý xuồng
 
@@ -30,15 +30,21 @@
 
 ### 4. Bản chơi hai người
 
+- [Bản cập nhật co-op](../web/update.html) và [GDD](coop-gdd.md) ngày 25/12 phân tách P1 điều hướng và P2 điều tốc, thêm hai cặp phao ở màn 1 và bốn cấp cho 18 xoáy theo 16 chặng. Trong Khám phá 12 km có thể chọn ghế và thử riêng tại từng mục tiêu, không ghi sao.
+- Đối chứng tự động trên [ba seed](bench/course-after.json) cho thấy bot phối hợp qua 18/18 lượt đường vòng và bám tim qua 0/18 lượt trọn màn. Chưa có số đo từ cặp người chơi thật.
+
 - Cách chạy, điều khiển, số đo và phần còn thiếu ở [Bản chơi hai người trên trình duyệt](game.md).
 - Cảnh cả 6 màn dựng bằng [`web/journey.mjs`](../web/journey.mjs) từ gói khung cảnh, nạp dần khi xuồng đi.
+- [Tuyến Blender và chế độ xem 12 km](game.md#dựng-và-xem-tuyến) có 6 mẫu kiến trúc riêng, 59 vị trí ở seed 20261223. Trạm hiện cờ lưu chặng và đồng hồ dừng riêng.
+- Trên 50 seed, 795 lõi ghềnh có vận tốc dọc −5,04 m/s sau khi loại phần dòng cộng trùng. 1.100 vùng trạm và bến có nước lặng.
+- Trên hai seed thử, bot đi sáu màn hết khoảng 57 phút qua cửa chính hoặc 61–62 phút đi vòng. Đây là thời gian mô phỏng.
 - Luật và vật lý của bản chơi nằm ở `src/game/`. `src/physics/` là mô hình đối chiếu.
 
 ## Chưa có
 
 ### Khung cảnh
 
-- [ ] Nét riêng cho từng màn. Cả sáu màn đang dùng chung màu sắc và kiểu bày của Rạch dừa Bến Tre.
+- [ ] Bảng màu riêng từng màn. Cả sáu màn giữ màu của Rạch dừa Bến Tre.
 - [ ] Hoạt cảnh trong file `.glb`. Các file hiện là dáng tĩnh.
 - [ ] Bản nhẹ cho điện thoại.
 
@@ -51,10 +57,9 @@
 ### Kiểm chứng
 
 - [ ] Chơi thử với người thật. Mức dòng +40% có thể quá khó ở khúc cua: người chơi giả lập loại khá hỏng khoảng 80%.
-- [ ] Xoáy nước gần như chưa khó hơn sau khi tăng dòng. Cần quyết định có tăng riêng lực hút hay không.
+- [ ] Thử với năm cặp mới để đo khả năng nhận biết bốn cấp xoáy, quyết định từng ghế và mức thử thách trước trạm 735 m. Xem [đề cương](coop-research.md).
 - [ ] Bốn khúc cua có dòng đẩy ngay sau xoáy ở màn 5 và 6 (`M5-CURRENT-388`, `M5-CURRENT-1315`, `M6-CURRENT-418`, `M6-CURRENT-1467`): Bạn Máy qua được cả bốn trên hai seed, nên có đường đi được. Độ khó với người thật chưa biết, ưu tiên thử màn 5 mét 1.298–1.383 và màn 6 mét 1.450–1.535.
-- [ ] Hai ghềnh mạnh hơn −5,04 m/s vì cộng thêm dòng ngược kế bên: màn 4 mét 1.941 (−5,73) và màn 6 mét 2.254 (−5,58). Bạn Máy qua được trong 9–10 giây. Cần quyết định giữ hay giảm.
-- [ ] Đo lại dự toán 60–90 phút theo dòng v0.10. Con số hiện tại tính từ v0.9.
+- [ ] Đo thời gian chiến dịch với người chơi thật trên dòng v0.10.
 - [ ] Đối chiếu vật lý với [đặc tả chính](https://claude.ai/artifact/7hv9U1bXA6wGgfki6GLBX2), vì chưa mở được khi làm phần này.
 - [ ] Thay các hệ số giả định (cản ngang, cản xoay, độ nảy, ma sát) bằng số đã chơi thử.
 

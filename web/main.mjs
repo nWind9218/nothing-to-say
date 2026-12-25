@@ -5,7 +5,7 @@
  * một chút để nội suy, và gửi thao tác chuột 60 lần mỗi giây.
  */
 import { createRiver, findLevel, clamp } from '/src/game/river.mjs';
-import { levelFor } from '/src/game/training.mjs';
+import { levelFor, training } from '/src/game/training.mjs';
 import { LEVEL_TEXT, failCard, winText } from '/src/game/text.mjs';
 import { createTrio } from '/src/characters/actions.mjs';
 import { openState, packInput, packState } from '/src/net/protocol.mjs';
@@ -13,6 +13,7 @@ import { createInput } from './input.mjs';
 import { createHud, NAMES } from './hud.mjs';
 import { online, practice } from './net.mjs';
 import { createWorld } from './world.mjs';
+import { createTour, routeShape } from './tour.mjs';
 
 const { min, max, hypot, abs, round } = Math;
 const $ = id => document.getElementById(id), all = q => [...document.querySelectorAll(q)];
@@ -20,7 +21,7 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem('nts:' + k
 // ?test: mở hai ghế trong một trình duyệt, không dừng khi mất tiêu điểm.
 const testing = new URLSearchParams(location.search).has('test') && 'test' + new URLSearchParams(location.search).get('test');
 const FAIL = { freeze: .6, replay: 3 };
-const TEXTS = [{ id: 0, name: 'Bến tập', goal: 'Làm quen tay chuột trên khúc sông 330 m.', tip: 'Hai đứa tập chèo, lái, ghé trạm rồi cập bến.' }, ...LEVEL_TEXT];
+const TEXTS = [{ id: 0, name: 'Bến tập', goal: 'Làm quen tay chuột trên khúc sông 330 m.', tip: 'Mũi lái, đuôi giữ ga. Tập ghé trạm rồi cập bến.' }, ...LEVEL_TEXT];
 const KICK = { version: 'Bản game vừa cập nhật. Tải lại trang nhé.', busy: 'Bạn tạo phòng hơi nhanh. Đợi một phút rồi thử lại.', link: 'Link mời bị thiếu hoặc sai. Nhờ bạn gửi lại.', gone: 'Phòng này đã đóng. Tạo phòng mới nhé.',
   full: 'Xuồng đủ hai người rồi.', moved: 'Bạn đang chơi ở cửa sổ khác.', flood: 'Kết nối gửi quá nhiều dữ liệu. Tải lại trang nhé.', broken: 'Phòng gặp lỗi. Tạo phòng mới giúp mình nhé.' };
 
@@ -28,10 +29,10 @@ const canvas = $('view');
 let world = null, audio = { unlock: async () => {}, frame() {}, event() {}, say() {}, set() {} };
 let link = null, me = null, info = null, level = null, river = null, runKey = '', solo = false, code = null;
 let frames = [], offset = 0, resync = true, pending = [], seq = 0, phaseAt = 0, lastView = null, cut = true, clips = null, unlocked = false;
-let demo = null, wasPhase = null;
+let demo = null, wasPhase = null, tour = null, fireworks = 0;
 const stats = { n: 0, dry: 0, silent: 0 };
 const hud = createHud({ store });
-const hand = createInput(canvas, { onPause: reason => { if (testing && ['focus', 'hidden'].includes(reason)) { hand.lock(); return; } link?.send({ t: 'pause', reason }); live(); }, onCall: shout });
+const hand = createInput(canvas, { onPause: reason => { if (tour?.drill.active) return tour.drill.pause(); if (testing && ['focus', 'hidden'].includes(reason)) { hand.lock(); return; } link?.send({ t: 'pause', reason }); live(); }, onCall: shout });
 const out = { calls: 0, callKind: 1, callX: 0, callY: 0 };
 
 // ---- Cài đặt ----
@@ -40,6 +41,7 @@ function applyOptions() {
   audio.set({ master: options.master, sfx: options.sfx, voice: options.voice, music: options.music });
   Object.assign(hand.settings, { sensitivity: options.sensitivity, pull: options.pull, toggle: options.toggle });
   if (world) world.calm = options.calm;
+  document.body.classList.toggle('calm', options.calm);
   document.body.classList.toggle('contrast', options.contrast); document.documentElement.style.setProperty('--size', options.size);
 }
 for (const el of all('#options input')) {
@@ -58,6 +60,7 @@ document.addEventListener('click', e => { if (e.target.closest('button')) audio.
 
 function home(text = '', bad = false) {
   opening++;
+  delete $('result').dataset.key; hud.clearDock(); $('hud').classList.remove('halted','after');
   link?.close(); link = null; info = null; me = null; frames = []; runKey = ''; hand.release(); live(); wasPhase = null;
   for (const id of ['failcard', 'pause', 'result']) $(id).hidden = true;
   hud.watching(false); note(text, bad); screen('home'); startDemo();
@@ -121,6 +124,8 @@ function onFrame(m) {
   if (!river || m[1] !== info?.epoch) return;
   const v = openState(m, river), now = performance.now() * .06, off = now - v.tick;
   if (frames.length && frames[0].epoch !== v.epoch) frames = [];
+  // Không nội suy xuyên đất liền khi nối lại ở vị trí xa hoặc nhảy cảnh thử.
+  if (frames.length && abs(frames.at(-1).s - v.s) > 28) { frames = []; resync = cut = true; }
   if (resync || !frames.length) { offset = off; resync = info.phase !== 'run'; } else offset = off < offset ? off : offset + (off - offset) * .01;
   frames.push(v);
   while (frames.length > 2 && frames[0].tick < v.tick - 230) frames.shift();
@@ -129,11 +134,11 @@ function onFrame(m) {
 function phase() {
   const { phase: now, run } = info, fresh = now !== wasPhase;
   if (run) {
-    const key = run.level + ':' + run.seed + ':' + (run.start?.section ?? 0) + ':' + (run.start?.fails ?? 0);
+    const key = run.id + ':' + run.level + ':' + run.seed + ':' + (run.start?.section ?? 0) + ':' + (run.start?.fails ?? 0);
     if (key !== runKey) {
-      runKey = key; demo = null; frames = []; pending = [];
+      runKey = key; demo = null; frames = []; pending = []; fireworks = 0; aim = null;
       level = levelFor(run.level, run.seed, findLevel); river = createRiver(level); world?.build(level); cut = true;
-      hud.begin(level, me, run.start?.fails ?? 0, solo); hud.gatesFrom(run.start?.gates);
+      hud.begin(level, me, run.start?.fails ?? 0, solo); hud.gatesFrom(run.gates ?? run.start?.gates);
       // Ở Bến tập, lời nhắc chuyển theo động tác thực tế của từng ghế.
       if (level.id && !run.start) hud.say(TEXTS[level.id].tip, 8);
     }
@@ -145,7 +150,7 @@ function phase() {
   if (now === 'run') resync = true;
   if (now === 'fail') { hand.release(); }
   if (now === 'result') { hand.release(); const s = store.get('stars') ?? {}; s[info.result.level] = max(s[info.result.level] ?? 0, info.result.stars); store.set('stars', s); }
-  if (now === 'lobby') { hand.release(); runKey = ''; frames = []; startDemo(); }
+  if (now === 'lobby') { hand.release(); delete $('result').dataset.key; hud.clearDock(); runKey = ''; frames = []; startDemo(); }
   if (now === 'held' || now === 'pause') hand.release();
   live();
 }
@@ -177,6 +182,8 @@ function paint() {
   if (p !== 'fail') $('failcard').hidden = true;
   $('failcard').querySelector('.row').hidden = p !== 'fail';
 }
+const routes = [training(), ...globalThis.MAP_DATA.levels];
+const shapes = new Map();
 function lobby(seats, other) {
   $('invite').hidden = solo; $('localonly').hidden = solo || !/^(localhost|127\.|\[::1\])/.test(location.hostname);
   for (const el of all('[data-seat]')) {
@@ -186,8 +193,19 @@ function lobby(seats, other) {
   }
   $('swap').textContent = info.swap === me ? 'Đã xin đổi chỗ' : info.swap === other ? 'Đồng ý đổi chỗ' : 'Đổi chỗ';
   const stars = store.get('stars') ?? {};
-  $('levels').replaceChildren(...TEXTS.map(t => { const b = document.createElement('button'), n = document.createElement('b'), name = document.createElement('span'), s = document.createElement('small'); n.textContent = t.id || 'Tập'; name.textContent = t.name; s.textContent = t.id in stars ? '★'.repeat(stars[t.id]) : ''; b.append(n, name, s); b.className = t.id === info.level ? 'on' : ''; b.onclick = () => link.send({ t: 'level', id: t.id }); return b; }));
-  const t = TEXTS[info.level], a = document.createElement('p'), b = document.createElement('p'); a.textContent = t.goal; b.textContent = t.tip; $('brief').replaceChildren(a, b);
+  $('levels').replaceChildren(...TEXTS.map(t => {
+    const b = document.createElement('button'), n = document.createElement('b'), name = document.createElement('span'), s = document.createElement('small');
+    const l = routes[t.id];
+    if (!shapes.has(t.id)) shapes.set(t.id, routeShape(l));
+    n.textContent = (t.id ? 'Màn ' + t.id : 'Tập') + ' · ' + l.length + ' m';
+    name.textContent = t.name; s.textContent = t.id in stars ? '★'.repeat(stars[t.id]) : '';
+    b.append(n, shapes.get(t.id), name, s); b.className = t.id === info.level ? 'on' : '';
+    b.setAttribute('aria-pressed', t.id === info.level);
+    b.onclick = () => order({ t: 'level', id: t.id }); return b;
+  }));
+  const t = TEXTS[info.level], a = document.createElement('p'), b = document.createElement('p'); a.textContent = t.goal;
+  b.textContent = solo && me === 'P2' && info.level >= 2 ? 'Bạn Máy cầm mũi ưu tiên đi vòng. Qua đường vòng chỉ được một sao.' : t.tip;
+  $('brief').replaceChildren(a, b);
   const ready = seats[me].ready; $('ready').textContent = ready ? 'Đang chờ bạn kia' : 'Sẵn sàng'; $('ready').classList.toggle('on', ready);
 }
 function result(r, seats, other) {
@@ -207,26 +225,35 @@ function result(r, seats, other) {
     box.querySelector('dl').replaceChildren(...facts.map(([k, v]) => { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; d.append(a, b); return d; }));
   }
   $('again').hidden = r.level >= 6; $('again').textContent = 'Đi tiếp màn ' + (r.level + 1);
-  $('resultfoot').textContent = seats[me].ready ? 'Đang chờ bạn kia đồng ý.' : seats[other].ready && !seats[other].bot ? `Bạn kia muốn đi màn ${info.level || 'tập'}.` : '';
+  $('resultfoot').textContent = info.votes.lobby?.includes(other) ? 'Bạn kia muốn về bến.' : seats[me].ready ? 'Đang chờ bạn kia đồng ý.' : seats[other].ready && !seats[other].bot ? `Bạn kia muốn đi màn ${info.level || 'tập'}.` : '';
 }
 
 // ---- Thao tác ----
-let aim = null, settle = 0;
+let aim = null;
 function shout(kind) { if (!lastView || !aim) return; out.calls++; out.callKind = kind; out.callX = aim.point.x - lastView.x; out.callY = aim.point.y - lastView.y; audio.event({ type: 'call', kind: kind === 2 ? 'slow' : 'look' }); }
 function sendInput() {
   if (!link || !seated || !lastView || !['run', 'count'].includes(info?.phase) || !hand.active || info.seats[me].away) return;
   const q = hand.state;
-  link.send(packInput(info.epoch, ++seq, { view: max(0, round(lastView.tick)), left: q.left, right: q.right, presses: q.presses, angle: aim?.angle ?? 0, pulls: q.pulls, weakPulls: q.weakPulls, ...out }));
+  link.send(packInput(info.epoch, ++seq, { view: max(0, round(lastView.tick)), left: q.left, right: q.right, presses: q.presses, angle: me === 'P1' && hand.aimed ? aim?.angle ?? 0 : 0,
+    pulls: q.pulls, weakPulls: q.weakPulls, pullPower: q.pullPower, pullPeak: q.pullPeak, ...out }));
 }
 setInterval(sendInput, 1000 / 60);
 
 // ---- Sự kiện trong chuyến ----
-function happen(e) {
-  if (!(e.type === 'pull' && me === 'P2')) audio.event(e);
-  const v = lastView, at = e.x !== undefined ? e : v;
+function happen(e, v = lastView, role = me, map = level, drill = false) {
+  // Sound the ratchet only when the simulation actually advances one notch.
+  audio.event(e);
+  const at = e.x !== undefined ? e : v;
   switch (e.type) {
     case 'line': hud.speak('Khoa', e.text, e.seconds + .6, e.shout); audio.say(e, { shout: e.shout, volume: ['sputter'].includes(v?.trio.P2.state) ? .2 : 1 }); break;
-    case 'hit': world.jolt(.35 + .12 * (e.speed ?? 2)); world.splash(v.x + 2 * Math.cos(v.yaw), v.y + 2 * Math.sin(v.yaw), 1.4); if (e.blocked) hud.say('Chống kịp!', 1.2); break;
+    case 'hit': {
+      const [x,y] = e.at ?? [v.x, v.y], speed = e.speed ?? 2;
+      world.jolt(.35 + .12 * speed);
+      world.splash(x, y, clamp(.45 + .4 * speed, .5, 2));
+      world.trip.impact(x, y, speed);
+      if (e.blocked && !e.broken) hud.say('Chống kịp!', 1.2);
+      break;
+    }
     case 'crack': hud.flash(); hud.say(`Xuồng nứt ${e.count}/3`, 2, { loud: true }); break;
     case 'near': hud.say('Suýt nữa!', 1); break;
     case 'gateClean': hud.gate(true); hud.say('Qua cửa sạch đẹp!', 2); break;
@@ -236,20 +263,40 @@ function happen(e) {
     case 'duckDead': world.splash(at.x, at.y, 1.2, [1, .95, .7]); world.jolt(.3); hud.say(`Trúng vịt rồi (${e.count}/3)`, 2, { loud: true }); break;
     case 'dirty': world.splash(v.x, v.y, 1.6, [.42, .34, .12]); hud.say('Nước xả tạt trúng Khoa', 2); break;
     case 'push': if (e.kind === 'sand') hud.say('Đã đẩy khỏi mép cát. Trả hướng về giữa luồng.', 2); break;
-    case 'stationRest': hud.say('Đã vá xuồng, Khoa được nghỉ. Hạ chân vịt và đi tiếp.', 2.6); break;
+    case 'stationEnter':
+      if (e.saved) {
+        hud.saved(map, e.section);
+        if (!options.calm) world.cheer(v.x, v.y, v.yaw);
+      }
+      break;
+    case 'stationRest': hud.say('Xuồng đã vá, Khoa đã nghỉ. Đi tiếp thôi!', 3.2); break;
     case 'buffaloRise': if (e.stage === 'bubbles') hud.say('Bong bóng kìa, có trâu!', 1.6); break;
-    case 'vortexEnter': hud.say('Vào vùng xoáy, giữ ga hướng ra ngoài', 2.2); break;
+    case 'warmupRow': {
+      const result = !e.onLine && !e.onPace ? 'Lệch làn và sai tốc' : !e.onLine ? 'Lệch làn' : !e.onPace ? 'Sai tốc' : 'Đúng cả làn và tốc!';
+      hud.say((e.index ? 'B' : 'A') + ' · ' + result + (e.slowed ? ' · Mất đà' : ''), 1.6);
+      break;
+    }
+    case 'rhythmRow': {
+      const hit = e.onLine && e.onPace;
+      const reason = !e.onLine && !e.onPace ? 'Lệch làn, sai tốc' : !e.onLine ? 'Lệch làn, trả lái!' : 'Sai tốc, mất đà!';
+      hud.say(hit ? 'Đúng nhịp! ' + e.hits + (drill ? '/2 hàng' : '/4 hàng') : reason + ' · Giận +12', 1.6);
+      break;
+    }
+    case 'vortexPhase':
+      if (e.phase === 'boost' && !options.calm) world.splash(v.x, v.y, .85);
+      break;
+    case 'vortexLeave': hud.say(e.tier === 1 ? 'Qua xoáy Chill!' : 'Đã ra khỏi vùng hút', 1.2); break;
     case 'rapidEnter': hud.say('Ghềnh ngược! Ga lớn, giữ thẳng', 2.2); break;
     case 'boostEnter': hud.say('Luồng xuôi, bám chắc!', 1.8); world.jolt(.3); break;
-    case 'windStart': hud.say('Gió tạt ngang, lái bù', 2); break;
+    case 'windStart': hud.say(role === 'P1' ? 'Gió tạt ngang, lái bù' : 'Gió tạt ngang, giữ ga đều', 2); break;
     case 'rescued': hud.say('Cứu được máy!', 1.6); break;
     case 'weak': hud.weak(); break;
     case 'restart': hud.say('Nổ máy rồi!', 1.4); world.jolt(.25); break;
-    case 'paddleBreak': hud.say('Rắc! Chèo gãy rồi', 2, { loud: true }); break;
+    case 'paddleBreak': hud.say('Rắc! Chèo gãy rồi', 2, { loud: true }); world.jolt(.45); break;
     case 'gripStart': world.splash(v.x, v.y, 2); break;
     case 'climbDone': hud.say('Khoa ngồi yên lại rồi', 1.8); break;
     case 'overdue': hud.say('Trễ giờ hẹn!', 2, { loud: true }); break;
-    case 'win': for (const k of [0, 500, 1000, 1600]) setTimeout(() => world.cheer(v.x, v.y), k); break;
+    case 'win': fireworks = options.calm ? 0 : 4; break;
     case 'fail': hud.flash(); world.jolt(1); break;
   }
 }
@@ -261,14 +308,7 @@ const PLAIN = new Set(['P1.idle', 'P1.row', 'P1.reverse', 'P1.raise', 'P1.brace'
 let own = null;
 function ownHands(view, dt) {
   const q = hand.state, angle = aim?.angle ?? 0;
-  if (me === 'P2') {
-    const engine = view.trio.P2;
-    if (['dead', 'pulling', 'restart'].includes(engine.state)) { own = null; return view; }
-    // Dự báo động tác tay theo giới hạn 90°/s như cần thật, kể cả đổi phía.
-    if (own?.epoch !== info.epoch || own.angle == null) own = { epoch: info.epoch, angle: engine.angle };
-    own.angle += clamp(clamp(angle, -40, 40) - own.angle, -90 * dt, 90 * dt);
-    return { ...view, trio: { ...view.trio, P2: { ...engine, angle: own.angle } } };
-  }
+  if (me === 'P2') return view;
   if (own?.epoch !== info.epoch || !own.trio) own = { epoch: info.epoch, trio: createTrio({ level: 1 }), spare: 0, presses: q.presses, tap: 0, clip: '' };
   own.tap += q.presses - own.presses; own.presses = q.presses; own.spare = min(.1, own.spare + dt);
   while (own.spare >= 1 / 60) {
@@ -282,12 +322,6 @@ function ownHands(view, dt) {
   if (!PLAIN.has(view.trio.P1.clip)) return view;
   return { ...view, trio: { ...view.trio, P1: { ...view.trio.P1, ...mine } } };
 }
-const heard = { pulls: 0 };
-function localSounds(v) {
-  const q = hand.state;
-  if (q.pulls > heard.pulls) audio.event({ type: 'pullLocal', kind: 'ok' });
-  heard.pulls = q.pulls;
-}
 
 // ---- Nội suy ----
 const mix = (a, b, k) => a + (b - a) * k, turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
@@ -299,11 +333,12 @@ function blend(a, b, k) {
     trio[role] = { ...p, time: same ? mix(p.time, q.time, k) : p.time + step, blend: q.blend >= p.blend ? mix(p.blend, q.blend, k) : p.blend };
     if ('angle' in p) trio[role].angle = mix(p.angle, q.angle, abs(q.angle - p.angle) > 180 ? 0 : k);
     if ('throttle' in p) { trio[role].throttle = mix(p.throttle, q.throttle, k); trio[role].depth = mix(p.depth, q.depth, k); }
+    if (role === 'P2' && same) trio.P2.pullPower = mix(p.pullPower, q.pullPower, k);
     if (role === 'NPC') { trio[role].bend = mix(p.bend, q.bend, k); trio[role].grip = mix(p.grip, q.grip, k); }
   }
   const seen = new Map(b.ducks.map(d => [d.key, d]));
   const v = { ...a, trio, yaw: turn(a.yaw, b.yaw, k), ducks: a.ducks.map(d => { const e = seen.get(d.key); return e ? { ...d, x: mix(d.x, e.x, k), y: mix(d.y, e.y, k) } : d; }) };
-  for (const key of ['tick', 'x', 'y', 'vx', 'vy', 'omega', 's', 'n', 'speed', 'water', 'lateral', 'wind', 'rain', 'heat', 'anger', 'clock']) v[key] = mix(a[key], b[key], k);
+  for (const key of ['tick', 'x', 'y', 'vx', 'vy', 'omega', 's', 'n', 'speed', 'water', 'lateral', 'wind', 'rain', 'heat', 'anger', 'clock', 'helm']) v[key] = mix(a[key], b[key], k);
   return v;
 }
 function sampleAt(list, tick) {
@@ -319,7 +354,7 @@ function sampleAt(list, tick) {
 async function startDemo() {
   try {
     const [{ createRun }, { createBot }] = await Promise.all([import('/src/game/run.mjs'), import('/src/game/bot.mjs')]);
-    if (info && info.phase !== 'lobby') return;
+    if (tour?.active || info && info.phase !== 'lobby') return;
     const run = createRun({ level: 1, seed: 100001 });
     demo = { run, bot: createBot(run, { gate: 'bypass' }), spare: 0, view: null };
     world?.build(run.level); cut = true;
@@ -338,10 +373,18 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = min(.1, (now - then) / 1000); then = now;
   if (!world) return;
+  if (tour?.active) return tour.draw(dt);
   hand.tick(); if (hand.active !== document.body.classList.contains('live')) live();
   fps += (1 / max(dt, .001) - fps) * .05;
   const p = info?.phase, playing = info && p !== 'lobby' && frames.length;
-  if (!playing) { if (demo) { world.show(stepDemo(dt), dt, { cut, idle: true }); cut = false; world.render(); audio.frame(dt, sound(demo.view, true)); } return; }
+  if (!playing) {
+    if (demo) {
+      const shot = { back: 5.75, up: 2.7, turn: -2.29, ahead: 0, pan: min(2.15, innerWidth / innerHeight * 1.2), look: 1.02, solo: true };
+      world.show(stepDemo(options.calm ? 0 : dt), dt, { cut, idle: true, shot });
+      cut = false; world.render(); audio.frame(dt, sound(demo.view, true));
+    }
+    return;
+  }
 
   let view, opts = { me, aim, brace: hand.state.right };
   const since = (now - phaseAt) / 1000;
@@ -355,15 +398,16 @@ function frame(now) {
     const left = p === 'count' ? Math.ceil(max(.01, info.left - since)) : '';
     if (left && left !== counted) audio.event({ type: 'count', kind: left });
     counted = left;
-    hand.pulling = me === 'P2' && ['dead', 'pulling'].includes(view.trio.P2.state);
-    // Vừa cầm chuột thì đặt con trỏ đúng hướng mũi xuồng, để khỏi mò xem đâu là đi thẳng.
-    settle = ['count', 'run'].includes(p) ? settle + 1 : 0;
-    if (settle >= 4 && hand.active && !hand.placed) { const w = world.spot(view.x + 10 * Math.cos(view.yaw), view.y + 10 * Math.sin(view.yaw)); hand.place(w.x, w.y); }
-    if (!hand.pulling || !aim) aim = world.aim(hand.state.x, hand.state.y, me, view);
+    hand.pulling = p === 'run' && me === 'P2' && ['dead', 'pulling'].includes(view.trio.P2.state);
+    if (!hand.pulling || !aim) aim = hand.readAim(world, me, view);
     opts.aim = aim;
     if (p === 'run') view = ownHands(view, dt);
-    hud.draw(view, dt, { cursor: hand.active ? hand.state : null, straight: aim?.angle === 0, solo, silent, count: left });
-    localSounds(view);
+    if (p === 'result') {
+      if (fireworks && since >= (4 - fireworks)*.52) { fireworks--; world.cheer(view.x,view.y,view.yaw); }
+      opts.shot = {back:7.6, up:4.1, ahead:1, pan:innerWidth > 900 ? 2.8 : 0, turn:-.7, solo:true};
+      opts.aim = null; opts.me = null;
+    }
+    hud.draw(view, p === 'run' ? dt : 0, { cursor: hand.active ? hand.state : null, straight: me === 'P1' && aim?.angle === 0, solo, silent, count: left });
   }
   lastView = view;
   world.show(view, p === 'pause' || p === 'held' ? 0 : dt, { ...opts, cut, idle: p !== 'run' }); cut = false;
@@ -397,7 +441,12 @@ function showFail(r) {
 function sound(v, paused) {
   const whirl = world.river.whirls.reduce((d, w) => min(d, hypot(w.x - v.x, w.y - v.y)), 99), stops = world.river.zones.filter(z => z.end > v.s && z.kind !== 'start');
   const { P2, NPC } = v.trio;
+  const r = world.river, a = r.at(v.s).a, forward = v.vx * Math.cos(a) + v.vy * Math.sin(a);
+  const ahead = r.rains.reduce((d,f) => f.s > v.s ? min(d,f.s - v.s) : d, Infinity);
+  const near = (items, range) => items.reduce((best, f) => max(best, 1 - max(0,f.s - v.s,v.s - (f.end ?? f.s)) / range),0);
+  const rainIn = !paused && forward > .1 ? ahead / forward : Infinity;
   return { speed: v.speed, water: v.water, throttle: P2.throttle, depth: P2.depth, engine: P2.state, heat: v.heat, anger: v.anger, grip: NPC.grip, npc: NPC.state, sand: v.sand.points / 21, vortex: whirl,
+    rainIn, rapidNear: near(r.rapids,45), pipeNear: near(r.pipes,24), duckNear: near(r.flocks,30), boost: near(r.boosts,1) > 0,
     wind: min(1, abs(v.wind) / 135), rain: v.rain, dockNear: stops.length ? clamp(1 - max(0, stops[0].start - v.s) / 60, 0, 1) : 0, paused };
 }
 
@@ -416,7 +465,10 @@ requestAnimationFrame(frame);
 try {
   const ready = await createWorld(canvas, k => { $('loading').firstElementChild.style.width = 100 * k + '%'; });
   world = ready; applyOptions(); $('loading').classList.add('done');
-  if (river && info?.run) { world.build(level); cut = true; } else await startDemo();
+  tour = createTour(world, hud, () => home(), () => options.calm, !link && !info, {
+    hand, live, happen, touch, sound: (v,dt,paused) => audio.frame(dt,sound(v,paused)),
+  });
+  if (river && info?.run) { world.build(level); cut = true; } else if (!tour.active) await startDemo();
   foresee();
   if (demo) { stepDemo(1 / 60); await world.warm(demo.view); }
   const gl = world.engine.getGlInfo();
