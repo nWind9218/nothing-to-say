@@ -25,33 +25,35 @@ Bản đưa ra Internet cần đặt sau một cổng HTTPS có chuyển tiếp 
 
 | | Điều hướng (mũi) | Điều tốc (đuôi) |
 | :--- | :--- | :--- |
-| Con trỏ | Hướng chèo, phía sau là chèo lùi | Hướng lái, tối đa 40° mỗi bên |
+| Con trỏ | Hướng chèo, phía sau là chèo lùi | Chỉ để gọi bạn nhìn. Không lái |
 | Bấm trái | Chèo thẳng để đẩy xuồng, chèo chếch để vừa đẩy vừa quay, chèo lùi để hãm | Hạ hoặc nhấc chân vịt |
-| Giữ phải | Chống chèo | Lên ga |
+| Giữ phải | Chống chèo | Lên ga. Chân vịt đẩy thẳng theo thân xuồng |
 | Kết hợp | Giữ phải rồi bấm trái để đẩy | Máy chết: giữ phải, giật chuột 4 lần |
 
 Chuột giữa hoặc Q để gọi bạn nhìn vào con trỏ, giữ lâu là xin đi chậm. Space thay chuột phải. Esc tạm dừng. F3 xem số hình mỗi giây, lệnh vẽ và độ trễ.
 
-Phòng mới chọn Bến tập. Các bài theo vai hướng dẫn điều khiển, đẩy khỏi cát bên phải, hãm xuồng vào trạm, phối hợp ở cua trái R30 và lách hai lối phao. Tập giữ 2–2,5 m/s theo bờ. Chậm xuống tối đa 1 m/s trong trạm hoặc bến đến. Xem [hướng dẫn chơi](huong-dan-choi.md) và [đoạn làm quen của màn 1](map/mechanics-and-parameters.md#chặng-làm-quen-và-đoạn-chuyển-màn-1).
+Phòng mới chọn Bến tập. Các bài theo vai hướng dẫn điều khiển, đẩy khỏi cát bên phải, hãm xuồng vào trạm, phối hợp ở cua trái R30 (người cầm máy giảm ga hoặc nhấc chân vịt, người chèo quay mũi) và lách hai lối phao. Tập giữ 2–2,5 m/s theo bờ. Chậm xuống tối đa 1 m/s trong trạm hoặc bến đến. Xem [hướng dẫn chơi](huong-dan-choi.md) và [đoạn làm quen của màn 1](map/mechanics-and-parameters.md#chặng-làm-quen-và-đoạn-chuyển-màn-1).
 
 ## Lực và phối hợp hai vai
 
-Đợt ngày 2026-12-24 thay các thông số sau để người chèo có thể đẩy xuồng và người cầm máy còn lái được khi nhả ga.
+Từ ngày 2026-12-25, theo quyết định của chủ dự án, chỉ Điều hướng đổi được hướng xuồng. Điều tốc hạ hoặc nhấc chân vịt, giữ ga và giật dây khi máy chết. Góc máy luôn bằng 0. Lực chèo giữ nguyên.
+
+Đợt ngày 2026-12-24 thay các thông số sau để người chèo có thể đẩy xuồng. Cột Hiện tại là bản đang chơi.
 
 | Thao tác | Trước | Hiện tại |
 | --- | --- | --- |
 | Chèo tiến và chếch | Lực dọc bằng 0 | 230 N ở 0°, giảm tuyến tính về 0 ở 90° |
 | Chèo sang một bên | 250 N từ 20°, tay đòn 2,2 m | 560 N từ 45°, tay đòn 1,75 m. Còn 115 N lực tiến ở 45° |
 | Chèo ra sau quá 120° | Hãm 200 N | Hãm 330 N |
-| Lái máy | Chỉ có lực đẩy theo ga | Chân vịt nhúng còn chịu tải nước khi xuồng trôi tới. Lực đẩy tối đa vẫn 2.500 N |
+| Lái máy | Chỉ có lực đẩy theo ga | Bỏ từ 2026-12-25. Chân vịt chỉ đẩy dọc thân xuồng, tối đa 2.500 N |
 
 Nhịp chèo có lực 0,4 giây, cách nhau ít nhất 0,625 giây. Khi gãy chèo, quạt bằng tay còn một phần tư lực. Đẩy khỏi điểm tựa vẫn là 900 N ở đầu xuồng với tay đòn 2,2 m.
 
-Với vận tốc dọc so với nước `u`, độ nhúng `d` và lực đẩy máy `T`, phần tải bù là `L = max(0, d × min(520, 130 × max(0, u)²) − T)`. Gọi `a` là nửa góc lái. Lực ngang tại đuôi là `−(T + L) sin(a)` và lực dọc là `T cos(a) − L sin²(a)`. Cách tính này tránh cộng hai lần áp lực lên chân vịt. Khi nhấc hẳn, cả hai lực bằng 0.
+Với vận tốc dọc so với nước `u`, ga `g` và độ nhúng `d`, lực đẩy máy là `T = 2500 g² d max(0, 1 − u/12)` N, hướng dọc thân xuồng. Chân vịt không tạo lực ngang ở đuôi. Khi nhấc hẳn hoặc máy tắt, T bằng 0.
 
-Bạn Máy cầm máy phụ lái tối đa 10° cùng chiều chèo khi đường trống. Khi người chơi buông tay, máy tính nốt lực của nhịp đang dở và đà quay để đưa xuồng về luồng. Trong chiến dịch, máy tự chỉnh tối đa 20° để người cầm chèo chọn đường. Máy có thể bẻ đủ 40° khi sắp va, mắc cạn hoặc đang ở Bến tập. Tốc độ tập mục tiêu là 2,4 m/s.
+Bạn Máy cầm máy chỉ lo ga, chân vịt và giật dây. Nó nhả ga khi người chèo đang hãm hoặc khi xuồng chạm cát, và ở Bến tập giữ ga thấp. Tốc độ tập mục tiêu là 2,4 m/s.
 
-Bạn Máy cầm chèo phụ hướng lái và quạt sửa khi người cầm máy trả lái mà mũi còn lệch quá 25°. Cả hai ưu tiên tránh va và cát. Khi máy giữ cả hai ghế, bộ dự báo ưu tiên dùng cần lái để giữ cua lúc chạy nhanh và dùng chèo để chỉnh ngang.
+Bạn Máy cầm chèo giữ hướng bằng chèo và ưu tiên tránh va, tránh cát. Khi máy giữ cả hai ghế, bộ dự báo chọn nhịp chèo và mức ga.
 
 Xem [tiêu chí nghiệm thu](../src/game/BALANCE-BRIEF.md) và [số đo trước và sau](../src/game/CODEX-REPLY.md#cân-bằng-hai-vai--2026-12-24). Các số đo bằng tay lái giả lập chỉ phản ánh những kiểu lái đã thử.
 
@@ -86,15 +88,31 @@ npm run game:test:balance
 npm run game:load -- 30 10
 ```
 
-`game:test:balance` kiểm thao tác buông chèo, trả lái và bỏ chèo khi ghép với Bạn Máy. Một lượt từ đầu đến cuối Bến tập kiểm cú đẩy ở bãi cát bên phải, chèo hãm, dừng tay 20 giây sau khi nghỉ ở trạm rồi chèo tiếp qua cua trái.
+`game:test:balance` kiểm luật chỉ Điều hướng lái được: đổi góc chuột của người cầm máy không làm khác một bước nào, trên nước thẳng và trên cả sáu màn với seed 100001 và 777123. P1 vẫn quay được mũi về hai phía.
 
-Bộ này còn có 12 ca N4 trên sáu màn với seed 100001 và 777123. Trong 12 ca này, bộ giải điều khiển cả hai ghế. Trước mỗi bước vật lý, bài kiểm đặt riêng góc lái P2 về 0°, giữ mọi lệnh khác. Mỗi lượt phải kết thúc bằng một mã thua trong 14 phút mô phỏng. Kẹt đến hết giờ cũng làm bài kiểm thất bại. Chạy `game:test:bots` với cấu hình mặc định để đối chiếu khi cả hai ghế được điều khiển đầy đủ.
+Bộ này có 20 ca đang để `todo`. Các ca đó cho P1 buông chèo rồi chờ Bạn Máy cầm máy lái giúp. Theo luật mới, không ai lái khi P1 buông chèo nên xuồng mắc cạn hoặc nằm trên cát. Cần chủ dự án chọn cách xử lý.
+
+### Khả năng về bến khi chỉ P1 lái, đo ngày 2026-12-25
+
+Bạn Máy cầm cả hai ghế, đi đường vòng, lực chèo 560 N và tay đòn 1,75 m, 10 seed mỗi màn, tính lượt đầu.
+
+| Màn | Chỉ P1 lái | Luật cũ |
+| ---: | ---: | ---: |
+| 1, 2, 3 | 10/10 mỗi màn | 10/10 mỗi màn |
+| 4 | 9/10 | 10/10 |
+| 5 | 7/10 | 10/10 |
+| 6 | 9/10 | 10/10 |
+| Tổng | 55/60 | 60/60 |
+
+Năm lượt thua đều về bến khi được hồi sinh tối đa bốn lần. Đi thẳng cửa đá thì Bạn Máy về bến 0/12, luật cũ đạt 12/12. Bộ lái cửa đá chưa được chỉnh cho luật mới, nên số này chưa cho biết người chơi có qua cửa được hay không. Chưa đo với người thật.
 
 Mở `/web/two.html` để thấy hai ghế trong một trang với hai kết nối thật. Trong bảng điều khiển trình duyệt, `await two.ready(0, { top: 3.5 })` cho tay lái giả chơi cả hai ghế. Thêm `?lag=120` để giả lập trễ mạng 120 ms.
 
 Mở `/?test=ten` để có `game.scene(...)`, đặt xuồng cạnh một mối nguy trong chế độ tập, và `voyage(...)`, cho máy lái cả hai ghế rồi tua nhanh trọn một màn. Xem [scenes.mjs](../web/scenes.mjs).
 
 ## Số đo ngày 2026-12-24 trước đợt cân bằng hai vai
+
+Các số đo dưới đây lấy trước ngày 2026-12-25, khi Điều tốc còn lái được.
 
 Đo trên máy phát triển, AMD Radeon 860M, cửa sổ 1280 × 733. Các dòng về máy chủ và độ trễ đo trước khi đổi cảnh, phần đó không đổi. Chưa đo trên máy khác và chưa có người thật chơi thử.
 

@@ -15,7 +15,9 @@ for (const level of [1, 2, 4, 5, 6]) {
     const lines = [];
     let contact, warning;
     for (let k = 1; k <= 540; k++) {
-      run.step({ P1: { ...idle }, P2: { ...idle, left: k === 1, right: true, pulls: 0, angle: level === 1 ? -12 : 0 } });
+      // Màn 1 đi qua cua đầu, P1 chèo phải để chân vịt cắm cát.
+      run.step({ P1: { ...idle, left: level === 1, angle: level === 1 ? -12 : 0 },
+        P2: { ...idle, left: k === 1, right: true, pulls: 0 } });
       const line = voice.step(dt, run);
       if (line) lines.push({ tick: k, id: line.id });
       const { x, y, yaw, s, trio } = run.state;
@@ -84,11 +86,13 @@ for (const cause of ['C1', 'C3']) {
     const audible = [];
     for (let k = 1; k <= 1450; k++) {
       const { s, n, yaw, omega, trio } = run.state;
-      const d = run.river.at(s + 13).a - Math.atan(.18 * (n - 2)) - yaw - .75 * omega;
-      const angle = Math.max(-40, Math.min(40, 88 * Math.atan2(Math.sin(d), Math.cos(d))));
+      // P1 chèo giữ đường vào đá. P2 chỉ giữ ga.
+      const d = run.river.at(s + 13).a - Math.atan(.18 * (n - 2.35)) - yaw - .75 * omega;
+      const angle = Math.max(-60, Math.min(60, 88 * Math.atan2(Math.sin(d), Math.cos(d))));
+      const P1 = cause === 'C3' ? { ...idle, left: Math.abs(angle) >= 10, angle } : { ...idle };
       const P2 = cause === 'C1' ? { ...idle, right: true, pulls: 0 }
-        : { left: k === 1, right: trio.P2.throttle < .68, angle, pulls: 0 };
-      run.step({ P1: { ...idle }, P2 });
+        : { ...idle, left: k === 1, right: trio.P2.throttle < .68, pulls: 0 };
+      run.step({ P1, P2 });
       if (probe(run)) audible.push(k);
       if (!run.events.some(e => e.type === 'sputter' && e.causes.includes(cause))) continue;
       assert.ok(audible.some(t => t < k - 90), 'Thoại bị tắt cả khi còn an toàn');

@@ -20,7 +20,7 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem('nts:' + k
 // ?test: mở hai ghế trong một trình duyệt, không dừng khi mất tiêu điểm.
 const testing = new URLSearchParams(location.search).has('test') && 'test' + new URLSearchParams(location.search).get('test');
 const FAIL = { freeze: .6, replay: 3 };
-const TEXTS = [{ id: 0, name: 'Bến tập', goal: 'Làm quen tay chuột trên khúc sông 330 m.', tip: 'Hai đứa tập chèo, lái, ghé trạm rồi cập bến.' }, ...LEVEL_TEXT];
+const TEXTS = [{ id: 0, name: 'Bến tập', goal: 'Làm quen tay chuột trên khúc sông 330 m.', tip: 'Hai đứa tập chèo, lên ga, ghé trạm rồi cập bến.' }, ...LEVEL_TEXT];
 const KICK = { version: 'Bản game vừa cập nhật. Tải lại trang nhé.', busy: 'Bạn tạo phòng hơi nhanh. Đợi một phút rồi thử lại.', link: 'Link mời bị thiếu hoặc sai. Nhờ bạn gửi lại.', gone: 'Phòng này đã đóng. Tạo phòng mới nhé.',
   full: 'Xuồng đủ hai người rồi.', moved: 'Bạn đang chơi ở cửa sổ khác.', flood: 'Kết nối gửi quá nhiều dữ liệu. Tải lại trang nhé.', broken: 'Phòng gặp lỗi. Tạo phòng mới giúp mình nhé.' };
 
@@ -241,7 +241,7 @@ function happen(e) {
     case 'vortexEnter': hud.say('Vào vùng xoáy, giữ ga hướng ra ngoài', 2.2); break;
     case 'rapidEnter': hud.say('Ghềnh ngược! Ga lớn, giữ thẳng', 2.2); break;
     case 'boostEnter': hud.say('Luồng xuôi, bám chắc!', 1.8); world.jolt(.3); break;
-    case 'windStart': hud.say('Gió tạt ngang, lái bù', 2); break;
+    case 'windStart': hud.say('Gió tạt ngang, chèo bù lại', 2); break;
     case 'rescued': hud.say('Cứu được máy!', 1.6); break;
     case 'weak': hud.weak(); break;
     case 'restart': hud.say('Nổ máy rồi!', 1.4); world.jolt(.25); break;
@@ -261,14 +261,7 @@ const PLAIN = new Set(['P1.idle', 'P1.row', 'P1.reverse', 'P1.raise', 'P1.brace'
 let own = null;
 function ownHands(view, dt) {
   const q = hand.state, angle = aim?.angle ?? 0;
-  if (me === 'P2') {
-    const engine = view.trio.P2;
-    if (['dead', 'pulling', 'restart'].includes(engine.state)) { own = null; return view; }
-    // Dự báo động tác tay theo giới hạn 90°/s như cần thật, kể cả đổi phía.
-    if (own?.epoch !== info.epoch || own.angle == null) own = { epoch: info.epoch, angle: engine.angle };
-    own.angle += clamp(clamp(angle, -40, 40) - own.angle, -90 * dt, 90 * dt);
-    return { ...view, trio: { ...view.trio, P2: { ...engine, angle: own.angle } } };
-  }
+  if (me === 'P2') return view;   // người cầm máy không lái, tay không đưa theo chuột
   if (own?.epoch !== info.epoch || !own.trio) own = { epoch: info.epoch, trio: createTrio({ level: 1 }), spare: 0, presses: q.presses, tap: 0, clip: '' };
   own.tap += q.presses - own.presses; own.presses = q.presses; own.spare = min(.1, own.spare + dt);
   while (own.spare >= 1 / 60) {
@@ -362,7 +355,7 @@ function frame(now) {
     if (!hand.pulling || !aim) aim = world.aim(hand.state.x, hand.state.y, me, view);
     opts.aim = aim;
     if (p === 'run') view = ownHands(view, dt);
-    hud.draw(view, dt, { cursor: hand.active ? hand.state : null, straight: aim?.angle === 0, solo, silent, count: left });
+    hud.draw(view, dt, { cursor: hand.active ? hand.state : null, straight: me === 'P1' && aim?.angle === 0, solo, silent, count: left });
     localSounds(view);
   }
   lastView = view;

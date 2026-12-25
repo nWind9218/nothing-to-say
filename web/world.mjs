@@ -239,7 +239,7 @@ export async function createWorld(canvas, progress = () => {}) {
     for (const role of ['P1', 'P2']) {
       const { dot, way } = marks[role], mine = role === me, angle = mine && aim ? aim.angle : view.aim[role], base = role === 'P1' ? 2.2 : -2.2;
       const a = yaw + (role === 'P2' ? clamp(angle, -40, 40) : angle) * PI / 180, on = !!me && crash == null;
-      dot.isVisible = on && mine && !!aim?.point; way.isVisible = on;
+      dot.isVisible = on && mine && !!aim?.point; way.isVisible = on && role === 'P1';   // chân vịt luôn đẩy thẳng, ghế đuôi không có mũi tên hướng
       if (dot.isVisible) dot.position.copyFrom(V(aim.point.x, aim.point.y, .12));
       const from = role === 'P1' ? [x + c * base, y + s * base] : [x + c * 3.1, y + s * 3.1], d = role === 'P1' ? 2.4 : 1.9;
       way.position.copyFrom(V(from[0] + cos(a) * d, from[1] + sin(a) * d, .115)); way.rotation.y = a;

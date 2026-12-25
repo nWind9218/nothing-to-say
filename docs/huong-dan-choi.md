@@ -18,7 +18,7 @@ Mở [trang chơi trên máy này](http://127.0.0.1:4200/). Giữ cửa sổ Pow
 
 ## 2. Vào xuồng
 
-**Tập một mình.** Trong mục **Tập một mình với Bạn Máy**, chọn **Cầm máy** để học lái hoặc **Cầm chèo** để tập điều hướng. Bạn Máy đảm nhiệm ghế còn lại. Phòng mới chọn sẵn **Tập**. Bấm **Sẵn sàng** để vào Bến tập dài 330 m.
+**Tập một mình.** Trong mục **Tập một mình với Bạn Máy**, chọn **Cầm máy** để học giữ ga hoặc **Cầm chèo** để tập điều hướng. Bạn Máy đảm nhiệm ghế còn lại. Phòng mới chọn sẵn **Tập**. Bấm **Sẵn sàng** để vào Bến tập dài 330 m.
 
 Ở Bến tập, bạn có thể ngừng chèo để đọc lời nhắc, Bạn Máy sẽ giúp giữ xuồng trong luồng. Khi sang màn 1, bạn cầm chèo cần chủ động chọn đường. Chèo sớm trước khúc cua, nhất là khi đi vòng ngoài xoáy.
 
@@ -39,19 +39,21 @@ Nếu hai người ở hai mạng khác nhau, cần máy chủ công khai hỗ t
 
 | Thao tác | P1 · Điều hướng ở mũi | P2 · Điều tốc ở đuôi |
 | --- | --- | --- |
-| Di chuột | Trỏ về hướng muốn chèo. Trỏ ra sau để chèo lùi | Rê trái hoặc phải để lái, tối đa 40° mỗi bên. Đưa về chữ “thẳng” để trả lái |
-| Bấm trái | Chèo thẳng để đẩy xuồng, chèo chếch để vừa đẩy vừa quay, chèo ngang để dạt và quay, chèo lùi để hãm | Hạ hoặc nhấc chân vịt. Khi nhúng, tay lái vẫn ăn nước lúc xuồng còn trôi tới |
-| Giữ phải | Chống chèo trước khi va | Tăng ga. Thả ra để giảm ga |
+| Di chuột | Trỏ về hướng muốn chèo. Trỏ ra sau để chèo lùi | Không lái xuồng. Chỉ dùng để gọi bạn nhìn |
+| Bấm trái | Chèo thẳng để đẩy xuồng, chèo chếch để vừa đẩy vừa quay, chèo ngang để dạt và quay, chèo lùi để hãm | Hạ hoặc nhấc chân vịt. Nhấc lên để xuồng chậm lại |
+| Giữ phải | Chống chèo trước khi va | Tăng ga, xuồng được đẩy thẳng. Thả ra để giảm ga |
 | Phối hợp | Khi sát đá hoặc bờ cát, trỏ vào điểm tựa, giữ phải rồi bấm trái để đẩy xuồng ra | Khi máy chết, giữ phải và giật chuột nhanh 4 nhịp riêng biệt |
+
+Chỉ người chèo đổi được hướng xuồng. Người cầm máy giúp bằng cách chỉnh tốc độ: nhả ga hoặc nhấc chân vịt trước cua gắt và vật cản để bạn kịp quay mũi.
 
 **Q hoặc chuột giữa** gọi bạn nhìn vào con trỏ. Giữ lâu để xin đi chậm. **Space** thay chuột phải. **Esc** tạm dừng và nhả chuột. Bấm **Chơi tiếp** để trở lại. **F3** hiện hiệu năng và độ trễ. Trong **Cài đặt** có thể chỉnh độ nhạy, độ dài cú giật dây và âm lượng.
 
 ## 4. Chuyến đầu tiên
 
-1. **Rời bến.** P2 đặt hướng thẳng, bấm trái hạ chân vịt rồi giữ phải tăng ga. P1 trỏ phía trước và chèo từng nhịp. Tập chạy khoảng 2–2,5 m/s để còn thời gian chỉnh hướng.
+1. **Rời bến.** P2 bấm trái hạ chân vịt rồi giữ phải tăng ga. P1 trỏ phía trước và chèo từng nhịp. Tập chạy khoảng 2–2,5 m/s để còn thời gian chỉnh hướng.
 2. **Thử đẩy khỏi cát.** Bãi cát tập nằm bên phải, khoảng 135–154 m. P2 nhả ga và nhấc chân vịt nếu chạm cát. Khi mũi sát mép cát, P1 trỏ về điểm tựa, giữ phải rồi bấm trái để đẩy ra chỗ sâu.
 3. **Phanh trước cờ xanh.** P2 nhả ga và nhấc chân vịt, P1 trỏ ra sau và chèo lùi. Vào vùng trạm là lưu mốc ngay. Giữ tốc độ so với bờ không quá 1 m/s liên tục 2 giây để vá xuồng và giúp Khoa bớt giận. Nếu Khoa đang bám mạn, giữ xuồng êm ở tốc độ đó ít nhất 3 giây để anh ấy leo lên. Khoa có thể leo ở trạm nghỉ hoặc bến cuối.
-4. **Tập cua và phao.** Qua trạm là cua trái bán kính 30 m. P1 chèo chếch trái, P2 nhả bớt ga và lái cùng phía rồi cả hai trả dần về thẳng. Chừa chỗ cho đuôi xuồng văng ra ngoài cua. Sau cua, qua hai cổng phao lệch nhau. Đợi cả đuôi lọt qua cổng đầu rồi đổi hướng. Phao tập chạm được mà không làm hư xuồng.
+4. **Tập cua và phao.** Qua trạm là cua trái bán kính 30 m. P1 chèo chếch trái rồi trả dần về thẳng, P2 nhả ga hoặc nhấc chân vịt cho bạn quay mũi, qua cua thì hạ lại. Chừa chỗ cho đuôi xuồng văng ra ngoài cua. Sau cua, qua hai cổng phao lệch nhau. Đợi cả đuôi lọt qua cổng đầu rồi đổi hướng. Phao tập chạm được mà không làm hư xuồng.
 5. **Cập bến cuối.** Hãm như khi ghé trạm, giữ tối đa 1 m/s so với bờ trong 2 giây và chờ Khoa ngồi lại nếu anh ấy đang bám mạn.
 
 Khi vào chiến dịch, tránh lõi xoáy, đá, gỗ trôi, trâu và đàn vịt. Trước ghềnh, để máy nguội rồi lấy đà. Nghe máy lọc xọc thì kiểm tra nhiệt và chân vịt. Nếu máy đã tắt, giữ phải và giật dây bốn nhịp.

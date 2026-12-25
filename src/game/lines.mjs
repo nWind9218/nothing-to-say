@@ -359,7 +359,8 @@ export function createVoice(seed) {
       const miss = driving && P1.clip === 'P1.miss';
       if (miss && !missed) offer('H03');
       missed = miss;
-      if (event('gateTouched') && P1.angle * P2.angle < 0) offer('H04');
+      // Máy đang đẩy thẳng hết sức mà người chèo còn kéo sang một bên.
+      if (event('gateTouched') && driving && Math.abs(P1.angle) >= 15) offer('H04');
       if (event('duckScare')) offer('H05');
       const buffalo = event('buffaloRise');
       if (buffalo && (buffalo.stage == null || buffalo.stage === 'up')) offer('H06');

@@ -1,5 +1,5 @@
 // Các tình huống người chơi và Bạn Máy phối hợp do evaluator nêu.
-// Một lần bấm rồi đọc lời nhắc phải an toàn trên Bến tập.
+// Từ 2026-12-25 chỉ P1 lái. P2 chỉ nhấc/hạ chân vịt, lên ga và giật dây.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRun } from '../../src/game/run.mjs';
@@ -7,6 +7,10 @@ import { createBot } from '../../src/game/bot.mjs';
 import { training } from '../../src/game/training.mjs';
 
 const idle = { left: false, right: false, angle: 0 };
+// Quyết định 2026-12-25 bỏ quyền lái của P2. Các ca dưới đây đo khi P1 buông chèo
+// mà trước đó Bạn Máy ở P2 tự lái về. Giữ nguyên yêu cầu, đánh dấu todo chờ chủ dự án.
+const NOBODY_STEERS = 'Chờ chủ dự án quyết định: P2 không còn lái nên khi P1 buông chèo không ai sửa được hướng';
+
 function release(at, side, change) {
   const run = createRun({ level: training() }), bot = createBot(run);
   for (let i = 0; i < 400 * 60 && !run.state.result; i++) {
@@ -20,9 +24,9 @@ function release(at, side, change) {
   assert.equal(result, 'win', `${result ?? 'kẹt'} ở ${s.toFixed(1)} m`);
 }
 
-test('Bến tập · P1 ngồi yên từ đầu', () => release(Infinity, 0, false));
+test('Bến tập · P1 ngồi yên từ đầu', { todo: NOBODY_STEERS }, () => release(Infinity, 0, false));
 
-test('Bến tập · đẩy cát, hãm ở trạm, đọc hướng dẫn 20 giây rồi chèo qua cua trái', () => {
+test('Bến tập · đẩy cát, hãm ở trạm, đọc hướng dẫn 20 giây rồi chèo qua cua trái', { todo: NOBODY_STEERS }, () => {
   const run = createRun({ level: training() }), bot = createBot(run);
   let requested = false, pushed = false, braked = false, turned = false;
   let leaveAt = Infinity;
@@ -63,25 +67,59 @@ test('Bến tập · đẩy cát, hãm ở trạm, đọc hướng dẫn 20 giâ
   assert.equal(run.state.result, 'win', `${run.state.result ?? 'kẹt'} ở ${run.state.s.toFixed(1)} m`);
 });
 
-// N4 theo solo.mjs của evaluator. Giữ nguyên mọi lệnh trừ góc lái P2.
-// Đối chứng đủ hai ghế ở cùng màn, seed và nhánh vòng nằm trong game:test:bots.
+// Luật mới: góc chuột của P2 không có tác dụng ở bất cứ đâu.
+function assertSameMotion(a, b, label) {
+  for (const key of ['x', 'y', 'yaw', 'vx', 'vy', 'omega', 'heat', 'result']) {
+    if (!Object.is(a.state[key], b.state[key])) assert.fail(`${label} · bước ${a.state.tick} · lệch ${key}`);
+  }
+}
+
+// Sông thẳng, không vật cản.
+const straight = () => createRun({ level: { ...training(), features: [] } });
+
+for (const angle of [-40, 40, 180]) {
+  test(`Luật P2 · góc ${angle}°, hết ga, chân vịt dưới nước · giống hệt góc 0° và mũi không đổi`, () => {
+    const zero = straight(), turned = straight();
+    const { yaw } = zero.state;
+    for (let i = 0; i < 6 * 60; i++) {
+      const P2 = { left: i === 0, right: true, pulls: 0 };
+      zero.step({ P1: idle, P2: { ...P2, angle: 0 } });
+      turned.step({ P1: idle, P2: { ...P2, angle } });
+      assertSameMotion(zero, turned, 'P2');
+    }
+    assert.deepStrictEqual(turned.state, zero.state);
+    assert.equal(turned.state.trio.P2.angle, 0);
+    assert.ok(turned.state.trio.P2.depth > .5 && turned.state.trio.P2.throttle > .9 && turned.state.speed > 1,
+      'Máy phải đang đẩy');
+    assert.ok(Math.abs(turned.state.yaw - yaw) < 1e-9 && Math.abs(turned.state.omega) < 1e-9, 'Mũi xuồng đổi hướng');
+  });
+}
+
+for (const side of [-1, 1]) {
+  test(`Luật P1 · chèo vẫn bẻ được mũi sang ${side > 0 ? 'trái' : 'phải'} khi máy đẩy`, () => {
+    const run = straight();
+    const { yaw } = run.state;
+    for (let i = 0; i < 2 * 60; i++) {
+      run.step({ P1: { ...idle, left: true, angle: 60 * side }, P2: { left: i === 0, right: true, pulls: 0, angle: -40 * side } });
+    }
+    assert.ok(side * (run.state.yaw - yaw) * 180 / Math.PI >= 20);
+  });
+}
+
+// Cùng lệnh của Bạn Máy trên cả sáu màn, một bên bị chèn góc P2 bất kỳ.
 for (let level = 1; level <= 6; level++) {
   for (const seed of [100001, 777123]) {
-    test(`N4 · màn ${level} · P2 giữ ga, khóa góc lái ở 0° · ${seed}`, () => {
-      const run = createRun({ level, seed }), bot = createBot(run, { gate: 'bypass' });
-      let requestedTurn = false, powered = false, rowed = false;
-      for (let i = 0; i < 14 * 60 * 60 && !run.state.result; i++) {
+    test(`Luật P2 · màn ${level} · góc P2 ±40° không đổi lượt chơi · ${seed}`, () => {
+      const zero = createRun({ level, seed }), turned = createRun({ level, seed });
+      const bot = createBot(zero, { gate: 'bypass' });
+      for (let i = 0; i < 14 * 60 * 60 && !zero.state.result; i++) {
         const { P1, P2 } = bot.act();
-        requestedTurn ||= P2.angle !== 0;
-        rowed ||= P1.left && !P1.right;
-        run.step({ P1, P2: { ...P2, angle: 0 } });
-        const engine = run.state.trio.P2;
-        powered ||= engine.depth > .5 && engine.throttle > 0;
+        assert.equal(P2.angle, 0);
+        zero.step({ P1, P2 });
+        turned.step({ P1, P2: { ...P2, angle: (i % 180 < 90 ? 40 : -40) } });
+        assertSameMotion(zero, turned, 'P2');
       }
-      const { result, s } = run.state;
-      assert.ok(requestedTurn && powered && rowed, 'Phải có lệnh lái bị chặn, chân vịt ăn nước có ga và P1 có chèo');
-      assert.ok(['F1', 'F2', 'F3', 'F4', 'F5', 'F7', 'F8'].includes(result),
-        `P2 không lái mà kết quả là ${result ?? 'kẹt'} ở ${s.toFixed(1)} m`);
+      assert.deepStrictEqual(turned.state, zero.state);
     });
   }
 }
@@ -89,55 +127,25 @@ for (let level = 1; level <= 6; level++) {
 // Tắt P1 sau khi gọi act() không kiểm được đường điều khiển ghép với người.
 // Ở chiến dịch, bot biết P1 đang ngồi yên vẫn phải để P1 chọn hướng.
 for (const seed of [100001, 777123]) {
-  test(`Màn 1 · Bạn Máy không tự lái trọn màn khi P1 bỏ chèo · ${seed}`, () => {
-    const run = createRun({ level: 1, seed }), bot = createBot(run);
-    for (let i = 0; i < 14 * 60 * 60 && !run.state.result; i++) {
-      const { P2 } = bot.act({ P1: idle });
-      if (run.state.s < 60) assert.ok(Math.abs(P2.angle) <= 20);
-      run.step({ P1: idle, P2 });
-    }
-    assert.ok(run.state.s > 60, 'Bạn Máy vẫn phải đưa xuồng rời bến');
-    assert.notEqual(run.state.result, 'win');
-  });
+  test(`Màn 1 · Bạn Máy không tự lái trọn màn khi P1 bỏ chèo · ${seed}`,
+    { todo: `${NOBODY_STEERS}. Đo được: F5 ở 50,8 m, chưa qua mốc 60 m` }, () => {
+      const run = createRun({ level: 1, seed }), bot = createBot(run);
+      for (let i = 0; i < 14 * 60 * 60 && !run.state.result; i++) {
+        const { P2 } = bot.act({ P1: idle });
+        assert.equal(P2.angle, 0);
+        run.step({ P1: idle, P2 });
+      }
+      assert.ok(run.state.s > 60, 'Bạn Máy vẫn phải đưa xuồng rời bến');
+      assert.notEqual(run.state.result, 'win');
+    });
 }
 
 for (const side of [-1, 1]) {
   const direction = side > 0 ? 'trái' : 'phải';
   for (const at of [5, 9, 15, 25]) {
-    test(`Bến tập · giây ${at}, P1 chèo ${direction} 1 giây rồi buông`, () => release(at, side, false));
+    test(`Bến tập · giây ${at}, P1 chèo ${direction} 1 giây rồi buông`,
+      { todo: NOBODY_STEERS }, () => release(at, side, false));
     test(`Bến tập · giây ${at}, P1 chèo ${direction} 1,5 giây rồi đổi bên 2,5 giây và buông`,
-      () => release(at, side, true));
+      { todo: NOBODY_STEERS }, () => release(at, side, true));
   }
-  // Lái hơi lệch từ đầu như trong poke.mjs để mũi vượt 25° lúc trả lái.
-  for (const [at, initial, angles] of [[9, 0, [0, 7, -7]], [8, 7, [5, 6, 7, 8]]]) {
-    for (const angle of angles) {
-      test(`Bến tập · giây ${at}, P2 bẻ hết ${direction} 2 giây rồi trả về ${side * angle}°`,
-        () => checkReturn(at, side * initial, side, side * angle));
-    }
-  }
-}
-
-function checkReturn(at, initial, side, angle) {
-  const run = createRun({ level: training() }), bot = createBot(run);
-  let corrections = 0;
-  for (let i = 0; i < 26 * 60; i++) {
-    const t = i - at * 60;
-    const P2 = { left: i === 0, right: run.state.speed < 4.3, pulls: 0,
-      angle: t < 0 ? initial : t < 120 ? side * 40 : angle };
-    const before = run.state;
-    if (t === 0) assert.ok(before.speed > 4.1 && before.speed < 4.8);
-    const error = (before.yaw - before.bearing) * 180 / Math.PI;
-    if (initial && t === 120) assert.ok(side * error > 25, 'Phải thử đúng tình huống mũi lệch quá 25°');
-    if (t === 360) assert.ok(Math.abs(error) < 20, 'Sau 4 giây mũi phải trở về gần hướng sông');
-    const { P1 } = bot.act({ P2 });
-    run.step({ P1, P2 });
-    // Một lệnh giữ chuột có thể kéo dài nhiều khung hình. Chỉ đếm khi bắt đầu nhịp mới.
-    const paddle = run.state.trio.P1;
-    if (t >= 120 && t < 300 && before.trio.P1.clip !== 'P1.row' &&
-        paddle.clip === 'P1.row' && side * paddle.angle < 0) corrections++;
-    assert.equal(run.state.result, null);
-    assert.equal(run.state.sand.points, 0);
-  }
-  assert.ok(corrections >= 2, 'Cần quạt sửa nhiều hơn một lần sau khi trả lái');
-  assert.ok(run.state.s > 100, 'Phải qua được đá đầu');
 }

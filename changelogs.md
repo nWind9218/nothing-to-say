@@ -2,6 +2,9 @@
 
 ## Chưa phát hành
 
+- **Điều tốc không còn lái**, theo quyết định của chủ dự án ngày 2026-12-25. Người ngồi đuôi chỉ hạ hoặc nhấc chân vịt, giữ ga và giật dây khi máy chết. Chân vịt luôn đẩy thẳng theo thân xuồng, chỉ Điều hướng đổi được hướng. Lực chèo giữ nguyên. Sửa bài tập, lời nhắc, thẻ thua, Cách chơi và câu H04 theo luật mới, ẩn mũi tên hướng và chữ “thẳng” của ghế đuôi. Ngừng dùng phần quyền lái P2 của đặc tả v0.5, kế nhiệm là [bản chơi](docs/game.md).
+- Bạn Máy lái chỉ bằng chèo. Khi cầm cả hai ghế và đi đường vòng, về bến 55/60 lượt đầu trên sáu màn, luật cũ 60/60. Bộ lái qua thẳng cửa đá chưa chỉnh lại, hiện 0/12. Sửa bài kiểm theo luật mới, 20 ca P1 buông chèo để `todo` chờ quyết định. Xem [số đo](docs/game.md#khả-năng-về-bến-khi-chỉ-p1-lái-đo-ngày-2026-12-25).
+
 - Chia Vo-xuong.zip thành bốn phần trong Git thường. npm ci tự ghép và kiểm tra SHA-256 trên máy cộng tác viên.
 
 - Tập hợp nguồn Blender, GLB, phim và GIF trong [thư mục nhân vật](art/characters/README.md). Git lưu trực tiếp đủ 69 tệp của gói Vo-xuong trong review/ để cộng tác viên dùng ngay. Thêm [hướng dẫn mở game, chơi cùng bạn và tính sao](docs/huong-dan-choi.md).

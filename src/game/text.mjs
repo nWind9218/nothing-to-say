@@ -23,7 +23,7 @@ export const LEVEL_TEXT = [
   {
     id: 5, name: 'Ngã ba gió chướng',
     goal: 'Đưa Khoa qua bốn xoáy trên tuyến sông dài 2,3 km.',
-    tip: 'Khi gió đẩy ngang, lái bù nhẹ và chừa chỗ cho đuôi xuồng.',
+    tip: 'Khi gió đẩy ngang, chèo bù nhẹ và chừa chỗ cho đuôi xuồng.',
   },
   {
     id: 6, name: 'Thượng nguồn xoáy sâu',
@@ -48,7 +48,7 @@ const advice = {
     'Giữ tốc độ không quá 1 m/s trong 3 giây tại trạm.'],
   F2: ['Chống chèo về phía vật cản và nhả ga trước khi va.',
     'Giơ chèo sớm chừng nửa giây trước cú va.'],
-  F3: ['Chèo chếch ra ngoài và tăng ga theo hướng rời tâm xoáy.',
+  F3: ['Chèo chếch ra ngoài, mũi hướng khỏi tâm xoáy thì tăng ga.',
     'Ra khỏi bán kính 5 m trước khi đủ 8 giây.'],
   F4: ['Chèo lùi, nhả ga rồi lách sang phía trống của đàn vịt.',
     'Sau luồng xuôi, hãm sớm khi thấy đàn vịt ở phía trước.'],
